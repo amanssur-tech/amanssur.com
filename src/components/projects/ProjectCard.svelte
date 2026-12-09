@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { SIZES, srcsetFor } from '../../lib/responsive';
+
   export let slug: string;
   export let title: string;
   export let description: string;
@@ -8,14 +10,14 @@
   const fallbackImage = '/images/og-banner.jpg';
   const imageSrc = heroImage?.length ? heroImage : fallbackImage;
 
+  // WebP with a JPEG fallback; see WorkDetail for why AVIF was dropped.
   const buildImageSet = (src: string) => {
     const match = src.match(/\.(avif|webp|jpe?g)$/i);
     if (!match) {
-      return { avif: src, webp: src, jpg: src };
+      return { webp: src, jpg: src };
     }
     const base = src.slice(0, -match[0].length);
     return {
-      avif: `${base}.avif`,
       webp: `${base}.webp`,
       jpg: `${base}.jpg`,
     };
@@ -25,19 +27,23 @@
 </script>
 
 <a
-  href={`/portfolio/${slug}`}
+  href={`/projects/${slug}`}
   class="group block rounded-3xl border border-black/10 bg-white/90 p-4 text-left shadow-lg shadow-black/5 transition hover:-translate-y-1 hover:shadow-xl dark:border-white/10 dark:bg-zinc-900/70 dark:shadow-black/60"
   aria-label={`View project ${title}`}
 >
   <div class="relative overflow-hidden rounded-2xl bg-linear-to-br from-slate-100 to-white dark:from-zinc-800 dark:to-zinc-900">
     <picture>
-      <source srcset={light.avif} type="image/avif" />
-      <source srcset={light.webp} type="image/webp" />
+      <source
+        srcset={srcsetFor(light.webp) ?? light.webp}
+        sizes={SIZES.card}
+        type="image/webp"
+      />
       <img
         src={light.jpg}
         alt={`${title} preview`}
         loading="lazy"
         decoding="async"
+        sizes={SIZES.card}
         class="aspect-video w-full object-cover transition duration-700 group-hover:scale-[1.02]"
       />
     </picture>

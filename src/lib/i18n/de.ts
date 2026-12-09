@@ -3,7 +3,7 @@ export default {
     title:
       "Amanullah Manssur | Solutions Engineer",
     description:
-      "Solutions Engineer für Enterprise SaaS, Technical Pre-Sales, Systemintegration und Automatisierung. Portfolio, Projekte und Lebenslauf im Überblick.",
+      "Solutions Engineer für Enterprise SaaS, Technical Pre-Sales, Systemintegration und Automatisierung. Projekte, Fallstudien und Lebenslauf im Überblick.",
   },
   hero: {
     heading: "Hi, ich bin Amanullah",
@@ -15,27 +15,30 @@ export default {
     heading: "Über mich",
     paragraphs: [
       "Ich bin Solutions Engineer mit Erfahrung in Enterprise SaaS, technischer Beratung und Softwareentwicklung. Ich verbinde Technical Pre-Sales mit praktischer Entwicklungsarbeit und helfe Unternehmen, ihre Anforderungen in praktische Integrationen, Daten-Workflows und Automatisierungslösungen zu übersetzen.",
-      "Aktuell arbeite ich als Technical Consultant bei Commanders Act und berate Kunden in ganz Europa zu technischen Fragestellungen. Mein Hintergrund umfasst außerdem die unabhängige Beratung von KMU zu Weblösungen – von der Entwicklung maßgeschneiderter Webanwendungen über die Integration von Geschäftssystemen bis zur Automatisierung von Workflows. In meiner Arbeit setze ich auf praxisnahe Lösungen, skalierbare Systeme und konkrete Ergebnisse.",
+      "Aktuell arbeite ich als Technical Consultant bei Commanders Act und konzipiere und implementiere Enterprise-SaaS-Lösungen für Kunden in ganz Europa. Mein Hintergrund umfasst außerdem die unabhängige Beratung von KMU zu Weblösungen – von der Entwicklung maßgeschneiderter Webanwendungen über die Integration von Geschäftssystemen bis zur Automatisierung von Workflows. In meiner Arbeit setze ich auf praxisnahe Lösungen, skalierbare Systeme und konkrete Ergebnisse.",
     ],
     cta: "Lebenslauf ansehen",
   },
   projects: {
-    heading: "Ausgewählte Projekte",
-    paragraph:
-      "Ein Blick darauf, wie ich arbeite: das Problem, die Entscheidungen und die Kompromisse, nicht nur das fertige Ergebnis. Automatisierung, Datenvisualisierung und Werkzeuge für Entwickler, jeweils mit den Belegen dahinter. Kundenprojekte findest du bei ",
     github:
       "Ich veröffentliche auch Anleitungen, Code-Snippets und Automatisierungs-Demos auf ",
-    viewAll: "Alle Projekte ansehen",
-    empty: "Neue Projekte sind in Vorbereitung – bald mehr.",
+  },
+  selectedWork: {
+    heading: "Ausgewählte Arbeiten",
+    paragraph: "Eine Auswahl dessen, was ich baue, untersuche und schreibe.",
+    project: "Projekt",
+    article: "Artikel",
+    allProjects: "Alle Projekte",
+    allArticles: "Alle Artikel",
+    empty: "Noch nichts ausgewählt.",
   },
   work: {
-    metaTitle: "Portfolio | Amanullah Manssur",
+    metaTitle: "Projekte | Amanullah Manssur",
     metaDescription:
       "Technische Fallstudien zu Workflow-Automatisierung, Datenvisualisierung und Entwicklerwerkzeugen: Problemstellung, technische Entscheidungen, Umsetzung und Ergebnisse.",
-    heading: "Portfolio",
-    tagline: "Fallstudien",
+    heading: "Projekte",
     paragraph:
-      "Diese Fallstudien zeigen, wie ich an technische Herausforderungen herangehe – von der Anforderungsanalyse über das Lösungsdesign bis hin zu Umsetzung und Validierung. Jede dokumentiert die technischen Entscheidungen, Kompromisse und Ergebnisse hinter dem jeweiligen Projekt.",
+      "Eine Sammlung von Projekten, die zeigt, wie ich an technische Herausforderungen herangehe: Lösungsdesign, Umsetzung und die Entscheidungen dahinter.",
     empty: "Noch keine veröffentlichten Projekte. Schau bald wieder vorbei.",
     detail: {
       label: "Fallstudie",
@@ -44,6 +47,23 @@ export default {
       live: "Live-Demo öffnen",
       repo: "Quellcode auf GitHub",
       back: "← Zurück zur Übersicht",
+    },
+  },
+  articles: {
+    metaTitle: "Artikel | Amanullah Manssur",
+    metaDescription:
+      "Ideen, Einblicke und Perspektiven zu Technik, Engineering und darüber hinaus.",
+    heading: "Artikel",
+    paragraph:
+      "Ideen, Einblicke und Perspektiven zu Technik, Engineering und darüber hinaus.",
+    empty: "Noch nichts veröffentlicht – der erste Text ist in Arbeit.",
+    readTime: "Min.",
+    readTimeLong: "Min. Lesezeit",
+    updatedOn: "Aktualisiert",
+    allLanguages: "Alle",
+    filterLabel: "Nach Sprache filtern",
+    detail: {
+      back: "← Alle Artikel",
     },
   },
   contact: {
@@ -107,7 +127,8 @@ export default {
   navlinks: {
     sitename: "Amanullah Manssur",
     about: { name: "Über", href: "/#about" },
-    projects: { name: "Portfolio", href: "/portfolio" },
+    projects: { name: "Projekte", href: "/projects" },
+    articles: { name: "Artikel", href: "/articles" },
     contact: { name: "Kontakt", href: "/#contact" },
     cv: { name: "Lebenslauf", href: "/cv" },
   },

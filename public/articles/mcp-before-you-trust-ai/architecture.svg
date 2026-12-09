@@ -1,0 +1,76 @@
+<svg font-family="-apple-system, &quot;system-ui&quot;, &quot;Segoe UI&quot;, sans-serif" font-weight="430" data-d-component="svg" fill="currentColor" style="color:rgb(55, 53, 47)" viewBox="0 0 360 254" width="100%" xmlns="http://www.w3.org/2000/svg">
+<style>
+  /* The dark palette is generated from the light one: each colour keeps its hue
+     and has its OKLCH lightness remapped into the dark range, so text lands
+     around L .92 and surfaces around L .22-.28. */
+  @media (prefers-color-scheme: dark) {
+    /* the three client boxes are the keyword white, and the label colour rides
+       on currentColor from the root style attribute */
+    [fill="white"] { fill: #181a1d; }
+    svg { color: #e8e9ea !important; }
+    [fill="#243548"] { fill: #dde6f3; }
+    [stroke="#243548"] { stroke: #dde6f3; }
+    [fill="#526578"] { fill: #8da5bd; }
+    [stroke="#526578"] { stroke: #8da5bd; }
+    [fill="#60768a"] { fill: #7a94ac; }
+    [stroke="#60768a"] { stroke: #7a94ac; }
+    [fill="#77889d"] { fill: #687b90; }
+    [stroke="#77889d"] { stroke: #687b90; }
+    [fill="#b3c2d0"] { fill: #64748b; }
+    [stroke="#b3c2d0"] { stroke: #64748b; }
+    [fill="#e7eef4"] { fill: #2b333b; }
+    [stroke="#e7eef4"] { stroke: #2b333b; }
+    [fill="#f1f4f6"] { fill: #25272a; }
+    [stroke="#f1f4f6"] { stroke: #25272a; }
+    [fill="#f1f5f9"] { fill: #1f2226; }
+    [stroke="#f1f5f9"] { stroke: #1f2226; }
+    [fill="#ffffff"] { fill: #1b1b1b; }
+    [stroke="#ffffff"] { stroke: #1b1b1b; }
+  }
+</style>
+  <rect width="360" height="254" rx="5" fill="#ffffff"/>
+  <defs>
+    <marker id="v4arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10Z" fill="#60768a"/>
+    </marker>
+  </defs>
+  <g font-family="Arial, sans-serif" text-anchor="middle" fill="#243548">
+    <text x="180" y="16" font-size="12" font-weight="600">User</text>
+    <path d="M180 21 V34" stroke="#60768a" marker-end="url(#v4arrow)"/>
+    <rect x="10" y="36" width="340" height="75" rx="7" fill="#f1f5f9" stroke="#b3c2d0"/>
+    <text x="180" y="53" font-size="14" font-weight="600">AI application / MCP host</text>
+    <text x="180" y="68" font-size="10" fill="#526578">Model orchestration &amp; write approval</text>
+    <rect x="19" y="81" width="100" height="22" rx="4" fill="white" stroke="#77889d"/>
+    <text x="69" y="95" font-size="10" font-weight="600">CRM client</text>
+    <path d="M69 103 V140" stroke="#60768a" marker-end="url(#v4arrow)"/>
+    <text x="79" y="129" font-size="9" text-anchor="start" fill="#526578">MCP</text>
+    <rect x="19" y="141" width="100" height="27" rx="4" fill="#e7eef4"/>
+    <text x="69" y="157" font-size="10" font-weight="600">CRM server</text>
+    <path d="M69 168 V199" stroke="#60768a" marker-end="url(#v4arrow)"/>
+    <text x="79" y="187" font-size="8.5" text-anchor="start" fill="#526578">CRM API</text>
+    <rect x="19" y="200" width="100" height="23" rx="4" fill="#f1f4f6"/>
+    <text x="69" y="214" font-size="10">CRM</text>
+    <rect x="130" y="81" width="100" height="22" rx="4" fill="white" stroke="#77889d"/>
+    <text x="180" y="95" font-size="10" font-weight="600">Usage client</text>
+    <path d="M180 103 V140" stroke="#60768a" marker-end="url(#v4arrow)"/>
+    <text x="190" y="129" font-size="9" text-anchor="start" fill="#526578">MCP</text>
+    <rect x="130" y="141" width="100" height="27" rx="4" fill="#e7eef4"/>
+    <text x="180" y="157" font-size="10" font-weight="600">Usage server</text>
+    <path d="M180 168 V199" stroke="#60768a" marker-end="url(#v4arrow)"/>
+    <text x="190" y="187" font-size="8.5" text-anchor="start" fill="#526578">SQL</text>
+    <rect x="130" y="200" width="100" height="23" rx="4" fill="#f1f4f6"/>
+    <text x="180" y="214" font-size="10">Warehouse</text>
+    <rect x="241" y="81" width="100" height="22" rx="4" fill="white" stroke="#77889d"/>
+    <text x="291" y="95" font-size="10" font-weight="600">Support client</text>
+    <path d="M291 103 V140" stroke="#60768a" marker-end="url(#v4arrow)"/>
+    <text x="301" y="129" font-size="9" text-anchor="start" fill="#526578">MCP</text>
+    <rect x="241" y="141" width="100" height="27" rx="4" fill="#e7eef4"/>
+    <text x="291" y="157" font-size="10" font-weight="600">Support server</text>
+    <path d="M291 168 V199" stroke="#60768a" marker-end="url(#v4arrow)"/>
+    <text x="301" y="187" font-size="8.5" text-anchor="start" fill="#526578">Internal API</text>
+    <rect x="241" y="200" width="100" height="23" rx="4" fill="#f1f4f6"/>
+    <text x="291" y="214" font-size="10">Support system</text>
+    <text x="180" y="236" font-size="8.5" fill="#526578">Authorization: user, tenant, record and field access</text>
+    <text x="180" y="248" font-size="8.5" fill="#526578">Audit logging across the workflow</text>
+  </g>
+</svg>

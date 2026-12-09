@@ -1,7 +1,7 @@
 {
   "name": "Amanullah Manssur",
   "short_name": "amanssur",
-  "description": "Personal portfolio of Amanullah Manssur, Solutions Engineer — enterprise SaaS, technical pre-sales, systems integration and automation.",
+  "description": "Personal site of Amanullah Manssur, Solutions Engineer — enterprise SaaS, technical pre-sales, systems integration and automation.",
   "lang": "en",
   "dir": "ltr",
   "id": "/",
@@ -51,9 +51,9 @@
       "icons": [{ "src": "/favicons/AM-Logo-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Portfolio",
-      "short_name": "Portfolio",
-      "url": "/portfolio",
+      "name": "Projects",
+      "short_name": "Projects",
+      "url": "/projects",
       "icons": [{ "src": "/favicons/AM-Logo-192.png", "sizes": "192x192" }]
     },
     {

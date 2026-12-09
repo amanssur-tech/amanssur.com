@@ -1,24 +1,24 @@
 ## Das Problem
 
-Anfragen kommen über den Weg, der gerade am nächsten liegt: ein Formular, eine E-Mail, eine Nachricht im Team-Channel, ein Zettel, der nach einem Telefonat weitergegeben wird. Sie sind selten vollständig, jedes Mal anders formuliert und unterschiedlich dringend. Danach sitzt jemand da, liest alles durch, überlegt, worum es eigentlich geht, entscheidet, wer es übernimmt, und muss auch noch daran denken, später nachzufragen.
+Anfragen kommen dort an, wo es gerade am einfachsten ist. Ein Formular, eine E-Mail, eine Nachricht im Team-Channel, ein Zettel nach einem Telefonat. Selten vollständig, jedes Mal anders formuliert, unterschiedlich dringend.
 
-Genau an dieser Stelle verlieren kleine Teams Zeit. Nicht, weil die Arbeit schwer wäre, sondern weil die Erfassung nicht geregelt ist. Zwei ähnliche Anfragen werden unterschiedlich behandelt. Eine unvollständige Anfrage liegt in der Warteschlange und sieht aus wie eine, mit der man sofort loslegen könnte. Ob nachgefragt wird, hängt davon ab, ob jemand daran denkt. Und hinterher kann niemand sagen, warum ein Vorgang dort gelandet ist, wo er liegt.
+Danach sitzt jemand da, liest alles, überlegt, worum es geht, entscheidet, wer es übernimmt, und muss später daran denken nachzufragen. Genau dort verlieren kleine Teams Zeit. Eine unvollständige Anfrage liegt in der Warteschlange und sieht aus wie eine fertige. Nachfragen hängt davon ab, ob jemand daran denkt. Und hinterher weiß niemand, warum ein Vorgang dort liegt, wo er liegt.
 
-Ich wollte eine kleine Version davon bauen, die tatsächlich funktioniert: ein privates Formular, ein fester Satz Regeln, ein Datensatz pro Anfrage, eine Benachrichtigung und eine tägliche Prüfung für alles, was liegen bleibt.
+Ich wollte eine kleine Version, die tatsächlich funktioniert: ein privates Formular, feste Regeln, ein Datensatz pro Anfrage, eine Benachrichtigung, eine tägliche Prüfung für alles, was liegen bleibt.
 
 ## Was es macht
 
-Herein kommt man nur über ein privates n8n-Formular. Jede Anfrage erreicht das System also in derselben Form, egal wo sie zuerst zur Sprache kam. Beim Absenden räumt der Workflow die Eingaben auf, vergibt eine Vorgangsnummer, wählt eine Kategorie und legt Priorität und Zuständigkeit fest. Dann schreibt er eine Zeile in Google Sheets und postet eine Karte in den Slack-Channel. Ein zweiter Workflow läuft einmal am Tag, liest alle offenen Vorgänge und erinnert an die, bei denen seit einer Weile nichts passiert ist.
+Herein kommt man nur über ein privates n8n-Formular, jede Anfrage hat damit dieselbe Form. Beim Absenden vergibt der Workflow eine Vorgangsnummer, wählt Kategorie, Priorität und Zuständigkeit, schreibt eine Zeile in Google Sheets und postet eine Karte in Slack.
 
-Der Ablauf ist immer derselbe: erfassen, einordnen, zuweisen, festhalten, benachrichtigen, nachfassen.
+Ein zweiter Workflow läuft einmal am Tag, liest alle offenen Vorgänge und erinnert an die, bei denen nichts passiert.
 
 <a href="/portfolio/case-intake-form.webp"><img src="/portfolio/case-intake-form.webp" alt="Das private Formular: Name, E-Mail, Quelle, Zusammenfassung, Details, Wunschtermin, Kategorie-Hinweis und Anhangs-URL" class="form-shot" /></a>
 
-*Das Formular. Acht Felder, vier davon Pflicht. Mehr brauchte ich nicht, um eine Anfrage einzuordnen und weiterzugeben. Fehlt etwas, wird es markiert und nicht geraten.*
+*Acht Felder, vier Pflicht. Mehr brauchte ich nicht, um eine Anfrage einzuordnen. Fehlt etwas, wird es markiert statt geraten.*
 
 ## Die Regeln
 
-Die Einordnung übernimmt kein Modell, sondern ein fester Satz Regeln. So kann jeder, der die Warteschlange bearbeitet, eine Entscheidung nachlesen, hinterfragen und ändern.
+Kein Modell, sondern Regeln. Wer die Warteschlange bearbeitet, kann eine Entscheidung nachlesen, hinterfragen und ändern.
 
 | Kategorie | Erkannt, wenn | Zuständig |
 | --- | --- | --- |
@@ -34,15 +34,17 @@ Die Einordnung übernimmt kein Modell, sondern ein fester Satz Regeln. So kann j
 | Medium | der Wunschtermin innerhalb von drei Tagen liegt oder die Kategorie Access beziehungsweise Data ist |
 | Low | weder Termindruck noch eine dringliche Formulierung vorliegt |
 
-Den Unterschied machen vor allem zwei Regeln. Priorität und Vollständigkeit sind getrennte Felder. Eine dringende Anfrage ohne Details bleibt auf High, während ihr Status auf Waiting for Info springt. Beides steht nebeneinander, statt dass eines das andere verdrängt. Meine erste Version hatte beides in einer einzigen Priorität „Needs Info“ zusammengefasst und damit die Dringlichkeit unterschlagen. Außerdem geht ein ausdrücklich gewählter Hinweis vor einem Stichwort, auch über Kategorien hinweg: Wer Data auswählt, hat Vorrang vor dem Wort invoice in der Beschreibung.
+Priorität und Vollständigkeit sind getrennte Felder. Eine dringende Anfrage ohne Details bleibt High, ihr Status springt auf Waiting for Info — beides steht nebeneinander. Meine erste Version hatte beides in einer Priorität „Needs Info“ zusammengefasst und damit die Dringlichkeit verloren.
+
+Ein ausdrücklicher Hinweis geht außerdem vor einem Stichwort, auch über Kategorien hinweg. Wer Data wählt, gewinnt gegen das Wort invoice.
 
 [![Der Workflow für den Eingang](/portfolio/case-intake-canvas.webp)](/portfolio/case-intake-canvas.webp)
 
-*Der Workflow für den Eingang: Formular, Aufbereitung, Einordnung, Speicherung, Slack-Karte. Die Notizen auf dem Canvas sind die Begründung. Sie stehen neben der Logik statt in einem Dokument, das niemand aufschlägt.*
+*Formular, Aufbereitung, Einordnung, Speicherung, Slack-Karte. Die Notizen auf dem Canvas sind die Begründung, direkt neben der Logik.*
 
 ## Was der Test zeigt
 
-Regeln sind schnell geschrieben und an den Rändern schnell falsch. Deshalb habe ich sechs Anfragen durch das laufende Formular geschickt, alle auf Englisch. Fünf für die Fälle, die abgedeckt sein sollen, und eine, die absichtlich widersprüchliche Signale schickt.
+Sechs Anfragen durch das laufende Formular, alle auf Englisch. Fünf normale Fälle, eine mit absichtlich widersprüchlichen Signalen.
 
 | Testanfrage | Kategorie | Priorität | Status | Zuständig |
 | --- | --- | --- | --- | --- |
@@ -53,52 +55,52 @@ Regeln sind schnell geschrieben und an den Rändern schnell falsch. Deshalb habe
 | "Not sure who handles this one" | General Ops | Low | New | Ops Triage |
 | ASAP: invoice export is wrong, finance is blocked | Data | High | Waiting for Info | Data Ops |
 
-Auf die zweite Zeile kommt es mir an. Eine Rechnungsbeschwerde ohne Details hat weder Frist noch dringliche Formulierung. Sie steht deshalb auf Low, ihr Status ist Waiting for Info. Sie landet bei der Person, die nachfragen muss, und nicht in einer Warteschlange, in der sie aussieht, als könnte es sofort losgehen.
+Auf die zweite Zeile kommt es mir an. Eine Rechnungsbeschwerde ohne Details hat weder Frist noch dringliche Formulierung, also Low und Waiting for Info — sie landet bei der Person, die nachfragen muss, statt fertig auszusehen.
 
-An der letzten Zeile ist meine erste Version gescheitert. Sie enthält invoice, was nach Billing klingt. Die anfragende Person hat aber Data ausgewählt, und dieser Hinweis sticht das Stichwort. Zugleich steht ASAP darin, ohne dass Details folgen. Das Ergebnis ist High und blockiert in einem. Genau diese Kombination ist der Grund, warum Priorität und Status zwei getrennte Felder sind.
+An der letzten Zeile ist meine erste Version gescheitert. Sie enthält invoice, also Billing, aber die anfragende Person hat Data gewählt, und der Hinweis sticht. Dazu ASAP ohne Details: High und blockiert gleichzeitig.
 
-Die Tabelle hat außerdem einen echten Fehler aufgedeckt. Meine erste Version hat „kein Wunschtermin“ als sehr große negative Zahl behandelt. Anfragen ohne Datum galten dadurch als überfällig und kamen als High heraus. Zwei der sechs Vorgänge oben waren falsch, bis ich das korrigiert habe.
+Die Tabelle hat noch einen echten Fehler gefunden. Meine erste Version hat „kein Wunschtermin“ als sehr große negative Zahl behandelt, also galten Anfragen ohne Datum als überfällig und kamen als High heraus. Zwei der sechs waren falsch, bis ich das korrigiert habe.
 
-Zur Laufzeit: Über die dreizehn aufgezeichneten Durchläufe dauerte die komplette Ausführung vom Absenden bis zum Slack-Post zwischen 1,5 und 3,8 Sekunden, im Median 2,4. Der Großteil davon entfällt auf die beiden API-Aufrufe, nicht auf die Einordnung.
+Laufzeit: vom Absenden bis zum Slack-Post 1,5 bis 3,8 Sekunden über dreizehn Durchläufe, Median 2,4. Fast alles davon sind die zwei API-Aufrufe.
 
 [![Die Vorgänge in Google Sheets](/portfolio/case-intake-sheet.webp)](/portfolio/case-intake-sheet.webp)
 
 *Die sechs Vorgänge, wie sie in der Tabelle stehen. Dieselbe Zeile, die der Nachfass-Lauf am nächsten Tag liest, und dieselbe Nummer, die in Slack auftaucht.*
 
-[![Die Slack-Benachrichtigung](/portfolio/case-intake-slack.webp)](/portfolio/case-intake-slack.webp)
+<a href="/portfolio/case-intake-slack.webp"><img src="/portfolio/case-intake-slack.webp" alt="Die Slack-Benachrichtigung" class="slack-shot" /></a>
 
-*Die Benachrichtigung, wie sie im gemeinsamen Channel steht: Zuständigkeit, Priorität, Status, anfragende Person und der Grund für die Zuweisung.*
+*Zuständigkeit, Priorität, Status, anfragende Person und der Grund für die Zuweisung, wie gepostet.*
 
 ## Das Nachfassen
 
-Eine Benachrichtigung ist noch kein Nachfassen. Der zweite Workflow läuft jeden Tag um neun, liest die offenen Vorgänge und erinnert an jene, bei denen eine Rückmeldung aussteht, die als High seit mehr als einem Tag offen sind oder die insgesamt länger als drei Tage liegen.
+Eine Benachrichtigung ist noch kein Nachfassen. Der zweite Workflow läuft jeden Tag um neun, liest die offenen Vorgänge und erinnert, wenn eine Rückmeldung aussteht, ein High-Vorgang länger als einen Tag offen ist oder ein Vorgang insgesamt länger als drei Tage liegt.
 
 [![Der Nachfass-Workflow](/portfolio/case-intake-followup.webp)](/portfolio/case-intake-followup.webp)
 
-*Der Nachfass-Lauf. Die Erinnerung geht zuerst raus, der Eintrag entsteht erst, wenn Slack sie angenommen hat. Beim dritten Mal wird nicht mehr erinnert, sondern eskaliert.*
+*Die Erinnerung geht zuerst raus, der Eintrag entsteht erst, wenn Slack sie angenommen hat. Beim dritten Mal wird nicht mehr erinnert, sondern eskaliert.*
 
-Der Eintrag entsteht nach dem Versand, nicht gleichzeitig damit. Scheitert die Anfrage an Slack, bleibt `last_follow_up_at` unverändert, `follow_up_count` wird nicht erhöht, die Wartezeit beginnt nicht von vorn, und der nächste Lauf versucht es erneut. Würde beides zugleich geschrieben, zählte die Tabelle eine Erinnerung, die nie ankam, und wartete danach einen Tag, bevor sie es erneut versucht.
+Der Eintrag entsteht nach dem Versand, nicht gleichzeitig. Scheitert Slack, bleibt `last_follow_up_at` unverändert, `follow_up_count` wird nicht erhöht, und der nächste Lauf versucht es erneut. Sonst zählt die Tabelle eine Erinnerung, die nie ankam.
 
-Die Wartezeit kam später. Die erste Version hatte keine: Sie lief stündlich und schickte für jeden passenden Vorgang eine Erinnerung. Für einen einzigen Vorgang kamen so in nicht einmal zwei Tagen 46 Erinnerungen zusammen. Eine Erinnerung, die ständig kommt, ist so gut wie keine, weil irgendwann niemand mehr in den Channel schaut.
+Die Wartezeit kam später. Die erste Version lief stündlich und schickte für jeden passenden Vorgang eine Erinnerung: 46 Erinnerungen für einen einzigen Vorgang in nicht einmal zwei Tagen. Eine Erinnerung, die ständig kommt, ist so gut wie keine.
 
 ## Entscheidungen und Kompromisse
 
-**Google Sheets statt Datenbank.** Ein System für Vorgänge will eigentlich eine Datenbank. Für eine erste Version hat die Tabelle trotzdem Vorteile: Wer die Warteschlange bearbeitet, kann direkt hineinschauen, es braucht keine Infrastruktur, und der Stand jedes Vorgangs ist ohne Oberfläche sichtbar. Der Preis dafür ist echt: keine Transaktionen, keine Rechte jenseits der Datei und kein strukturiertes Audit-Log. Auf Postgres würde ich wechseln, sobald zwei Personen denselben Vorgang gleichzeitig bearbeiten müssen oder jemand ein Audit-Log braucht, das belastbar ist und nicht nur lesbar.
+**Google Sheets statt Datenbank.** Die Tabelle ist einsehbar für die Leute, die die Warteschlange bearbeiten, braucht keine Infrastruktur und zeigt jeden Vorgang ohne Oberfläche. Keine Transaktionen, keine Rechte jenseits der Datei, kein Audit-Log. Auf Postgres würde ich wechseln, sobald zwei Personen denselben Vorgang bearbeiten.
 
-**Regeln statt Sprachmodell.** Ein Modell würde mit mehrdeutigen Anfragen flexibler umgehen. Es brächte aber auch Auswertung und Monitoring mit, die diese Demo nicht hat, und machte jede Entscheidung schwerer zu verteidigen. Auch Regeln scheitern. Sie scheitern nur an einer Stelle, auf die ich zeigen kann. Im Betrieb muss auf die Frage „Warum ist das bei Finance gelandet?“ eine Antwort passen, die in einen Satz geht.
+**Regeln statt Sprachmodell.** Ein Modell würde mit mehrdeutigen Anfragen flexibler umgehen, bräuchte aber Auswertung und Monitoring, die diese Demo nicht hat, und jede Entscheidung wird schwerer zu verteidigen. „Warum ist das bei Finance gelandet?“ muss in einen Satz passen.
 
-**Privat gebaut, öffentlich beschrieben.** Ein offen erreichbares Formular bedeutet Spam, Rate Limits und einen öffentlichen Schreibweg in eine Tabelle. Nichts davon macht den Teil besser, der es wert ist, gezeigt zu werden: das Design und die Belege.
+**Privat gebaut, öffentlich beschrieben.** Ein offenes Formular bedeutet Spam, Rate Limits und einen öffentlichen Schreibweg in eine Tabelle. Nichts davon macht den Teil besser, der es wert ist, gezeigt zu werden.
 
-**Eine Obergrenze für Erinnerungen.** Es gibt drei Anläufe, und der dritte ist keine Erinnerung mehr. Er landet im selben Channel und bei derselben zuständigen Person, aber der Text ist eine Eskalation und kein freundlicher Hinweis. Der Vorgang wird auf Escalated gesetzt, damit der Lauf ihn nicht weiter bearbeitet. Wer auch das letzte Stück automatisiert, bekommt ein System, das nur noch nervt, statt die Sache an einen Menschen abzugeben.
+**Eine Obergrenze für Erinnerungen.** Drei Anläufe, und der dritte ist eine Eskalation statt eines Hinweises. Der Vorgang wird auf Escalated gesetzt, damit der Lauf ihn in Ruhe lässt. Wer das letzte Stück automatisiert, bekommt ein System, das nervt, statt die Sache zurückzugeben.
 
 ## Was ich für den Echtbetrieb nachrüsten würde
 
-**Sicherheit und Berechtigungen.** Anmeldung und Rollen, damit niemand, der eine Anfrage stellt, die Warteschlange sieht und niemand außerhalb seiner Kategorie zuweist. Ein echtes Audit-Log, das bei jeder Statusänderung festhält, wer sie wann vorgenommen hat, und nicht nur den letzten Stand der Zeile.
+**Sicherheit.** Anmeldung und Rollen, damit niemand, der eine Anfrage stellt, die Warteschlange sieht, und niemand außerhalb seiner Kategorie zuweist. Ein Audit-Log mit Person und Zeitpunkt bei jeder Statusänderung.
 
-**Daten und Zustellung.** Wiederholversuche und Idempotenz beim Schreiben in die Tabelle, denn eine doppelte Vorgangsnummer ist schlimmer als ein fehlgeschlagener Schreibvorgang. Dieselbe Lücke gibt es beim Erinnern: Nimmt Slack eine Nachricht an und scheitert danach der Schreibvorgang, schickt der nächste Lauf sie noch einmal. Üblich ist dagegen ein Outbox-Muster mit einem Idempotency-Key pro Vorgang und Versuch. Wirklich genau einmal zugestellt wird es aber nur, wenn auch der Empfänger doppelte Nachrichten erkennt.
+**Zustellung.** Wiederholversuche und Idempotenz beim Schreiben in die Tabelle, denn eine doppelte Vorgangsnummer ist schlimmer als ein fehlgeschlagener Schreibvorgang. Dieselbe Lücke beim Erinnern: Nimmt Slack eine Nachricht an und scheitert danach der Schreibvorgang, schickt der nächste Lauf sie noch einmal.
 
-**Betrieb.** Rückmeldung des Status aus Slack, damit ein Vorgang dort geschlossen wird, wo das Gespräch ohnehin läuft. Prüfung der Formulardaten, bevor sie an die Einordnung gehen. Und eine Überwachung des Workflows selbst, damit ein abgelaufener Zugang noch am selben Tag auffällt und nicht erst beim nächsten Blick.
+**Betrieb.** Status aus Slack zurückschreiben, damit ein Vorgang dort geschlossen wird, wo das Gespräch läuft. Prüfung der Formulardaten vor der Einordnung. Und eine Überwachung des Workflows, damit ein abgelaufener Zugang am selben Tag auffällt.
 
 ## Was es nicht ist
 
-Es ist kein Produkt für Vorgangsverwaltung und läuft nicht im Echtbetrieb. Es läuft auf meinem Rechner gegen eine geteilte Tabelle, mit erfundenen Anfragen. Es ist eine funktionierende Demo des Ablaufs (erfassen, entscheiden, zuweisen, benachrichtigen, nachfassen) und klein genug, um sie vollständig zu erklären.
+Kein Produkt für Vorgangsverwaltung, und nicht im Echtbetrieb. Es läuft auf meinem Rechner gegen eine geteilte Tabelle, mit erfundenen Anfragen — eine funktionierende Demo des Ablaufs, klein genug, um sie vollständig zu erklären.

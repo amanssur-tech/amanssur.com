@@ -18,17 +18,21 @@ export type TranslationSchema = {
     cta: string;
   };
   projects: {
+    github: string;
+  };
+  selectedWork: {
     heading: string;
     paragraph: string;
-    github: string;
-    viewAll: string;
+    project: string;
+    article: string;
+    allProjects: string;
+    allArticles: string;
     empty: string;
   };
   work: {
     metaTitle: string;
     metaDescription: string;
     heading: string;
-    tagline: string;
     paragraph: string;
     empty: string;
     detail: {
@@ -37,6 +41,21 @@ export type TranslationSchema = {
       tech: string;
       live: string;
       repo: string;
+      back: string;
+    };
+  };
+  articles: {
+    metaTitle: string;
+    metaDescription: string;
+    heading: string;
+    paragraph: string;
+    empty: string;
+    readTime: string;
+    readTimeLong: string;
+    updatedOn: string;
+    allLanguages: string;
+    filterLabel: string;
+    detail: {
       back: string;
     };
   };
@@ -95,6 +114,7 @@ export type TranslationSchema = {
     sitename: string;
     about: { name: string; href: string };
     projects: { name: string; href: string };
+    articles: { name: string; href: string };
     contact: { name: string; href: string };
     cv: { name: string; href: string };
   };

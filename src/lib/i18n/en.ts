@@ -3,7 +3,7 @@ export default {
     title:
       "Amanullah Manssur | Solutions Engineer",
     description:
-      "Solutions Engineer specializing in enterprise SaaS, technical pre-sales, systems integration and automation. Explore my portfolio, projects and CV.",
+      "Solutions Engineer specializing in enterprise SaaS, technical pre-sales, systems integration and automation. Explore my projects, case studies and CV.",
   },
   hero: {
     heading: "Hi, I’m Amanullah",
@@ -15,26 +15,29 @@ export default {
     heading: "About Me",
     paragraphs: [
       "I’m a Solutions Engineer with a background in enterprise SaaS, technical consulting and software development. I combine technical pre-sales with hands-on engineering, helping businesses translate their requirements into practical integrations, data workflows and automation solutions.",
-      "I currently work as a Technical Consultant at Commanders Act, delivering technical consulting for clients across Europe. My background also includes independent web solutions consulting for SMEs, from developing tailored web applications to integrating business systems and automating workflows. Across my work, I focus on practical solutions, scalable systems and tangible results.",
+      "I currently work as a Technical Consultant at Commanders Act, designing and implementing enterprise SaaS solutions for clients across Europe. My background also includes independent web solutions consulting for SMEs, from developing tailored web applications to integrating business systems and automating workflows. Across my work, I focus on practical solutions, scalable systems and tangible results.",
     ],
     cta: "View my CV",
   },
   projects: {
-    heading: "Selected Work",
-    paragraph:
-      "A closer look at how I build: the problem, the decisions and the trade-offs, rather than just the finished screens. Automation, data visualization and developer tooling, each written up with the evidence behind it. Client work lives at ",
     github: "I also publish guides, code snippets, and automation demos on ",
-    viewAll: "See all projects",
-    empty: "New projects are on the way — stay tuned.",
+  },
+  selectedWork: {
+    heading: "Selected Work",
+    paragraph: "A selection of what I build, explore and write about.",
+    project: "Project",
+    article: "Article",
+    allProjects: "All projects",
+    allArticles: "All articles",
+    empty: "Nothing selected yet.",
   },
   work: {
-    metaTitle: "Portfolio | Amanullah Manssur",
+    metaTitle: "Projects | Amanullah Manssur",
     metaDescription:
       "Technical case studies in workflow automation, data visualization and developer tooling. Explore the problems, engineering decisions, implementations and results.",
-    heading: "Portfolio",
-    tagline: "Case Studies",
+    heading: "Projects",
     paragraph:
-      "These case studies explore how I approach technical challenges, from understanding requirements and designing solutions to implementation and validation. Each documents the engineering decisions, trade-offs and results behind the project.",
+      "A collection of projects showcasing my approach to technical challenges, solution design, implementation and engineering decisions.",
     empty: "No published projects yet. Check back soon.",
     detail: {
       label: "Case Study",
@@ -43,6 +46,23 @@ export default {
       live: "Launch live demo",
       repo: "View source on GitHub",
       back: "← Back to all projects",
+    },
+  },
+  articles: {
+    metaTitle: "Articles | Amanullah Manssur",
+    metaDescription:
+      "Ideas, insights and perspectives on technology, engineering and beyond.",
+    heading: "Articles",
+    paragraph:
+      "Ideas, insights and perspectives on technology, engineering and beyond.",
+    empty: "Nothing published yet — the first piece is in the works.",
+    readTime: "min",
+    readTimeLong: "min read",
+    updatedOn: "Updated",
+    allLanguages: "All",
+    filterLabel: "Filter by language",
+    detail: {
+      back: "← All articles",
     },
   },
   contact: {
@@ -103,7 +123,8 @@ export default {
   navlinks: {
     sitename: "Amanullah Manssur",
     about: { name: "About", href: "/#about" },
-    projects: { name: "Portfolio", href: "/portfolio" },
+    projects: { name: "Projects", href: "/projects" },
+    articles: { name: "Articles", href: "/articles" },
     contact: { name: "Contact", href: "/#contact" },
     cv: { name: "CV", href: "/cv" },
   },

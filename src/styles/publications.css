@@ -1,0 +1,395 @@
+/* src/styles/publications.css */
+
+/* ---------------------------
+   Detail-page surface.
+   A 2,000px band (1,000 down to gray-950, 1,000 back up) that starts 275px into
+   a 2,500px tile and then repeats. Pixel stops, so the band keeps its size on a
+   9,000px case study exactly as it does on a 1,600px article; percentages would
+   stretch it. Values picked in the tuner: repeat 2500, fade start 275.
+--------------------------- */
+.detail-surface {
+  background-color: #ffffff;
+  background-image:
+    /* floor: whatever phase the band is in, the last 320px settle on the base
+       colour, so a short article never ends on a near-black edge above a white
+       footer */
+    linear-gradient(to bottom, rgba(255, 255, 255, 0) 0, #ffffff 100%),
+    linear-gradient(
+      to bottom,
+      #ffffff 0,
+      #ffffff 275px,
+      #f1f5f9 1275px,
+      #ffffff 2275px,
+      #ffffff 2500px
+    );
+  background-size: 100% 320px, 100% 2500px;
+  background-repeat: no-repeat, repeat-y;
+  background-position: 0 100%, 0 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  .detail-surface {
+    background-color: oklch(0.21 0.006 285.885);
+    background-image:
+      linear-gradient(
+        to bottom,
+        rgba(24, 24, 27, 0) 0,
+        oklch(0.21 0.006 285.885) 100%
+      ),
+      linear-gradient(
+        to bottom,
+        oklch(0.21 0.006 285.885) 0,
+        oklch(0.21 0.006 285.885) 275px,
+        oklch(0.13 0.028 261.692) 1275px,
+        oklch(0.21 0.006 285.885) 2275px,
+        oklch(0.21 0.006 285.885) 2500px
+      );
+    background-size: 100% 320px, 100% 2500px;
+    background-repeat: no-repeat, repeat-y;
+    background-position: 0 100%, 0 0;
+  }
+}
+
+/* ---------------------------
+   Long-form body copy: portfolio case studies and articles.
+--------------------------- */
+
+@layer components {
+  .prose {
+    /* the article is a flex child with auto margins, so it sizes to its content;
+       a wide table would otherwise push the whole page sideways on mobile */
+    @apply w-full min-w-0;
+  }
+
+  .prose img {
+    @apply mt-7 mb-3 w-full h-auto rounded-2xl border border-black/10 bg-zinc-100 dark:border-white/10 dark:bg-zinc-900;
+  }
+
+  /* Full-page captures can be 2,400px tall and would run for three screens.
+     Cap the box, keep the top, crop the tail; clicking the figure opens the
+     whole thing in the lightbox. Short figures are untouched by the cap. */
+  .prose img {
+    max-height: 700px;
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  /* the fade is applied at runtime to images the cap actually crops, so a
+     500px chart never gets its bottom faded for no reason */
+  .prose img.is-tall {
+    -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
+  }
+
+  /* the Slack feed has short lines and reads better inset than at column width */
+  .prose img.slack-shot {
+    max-width: 730px;
+    margin-inline: auto;
+  }
+
+  /* Small diagrams keep their designed size: stretched to the full column a
+     520px-wide SVG makes its own labels absurdly large. Their caption travels
+     with them, so it cannot drift out to the full column's left edge. */
+  .prose img.diagram {
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .prose figure.diagram {
+    max-width: 560px;
+    margin: 1.75rem auto;
+  }
+
+  .prose figure.diagram img {
+    margin: 0;
+  }
+
+  .prose figure.diagram figcaption {
+    @apply mt-2 text-center text-sm leading-normal text-zinc-600 dark:text-zinc-400;
+  }
+
+  /* The cover sits directly under the divider as the article's opening image. */
+  .prose figure.article-cover {
+    margin: 0 0 1.75rem;
+  }
+
+  .prose figure.article-cover img {
+    margin: 0;
+  }
+
+  /* In dark mode a white screenshot glares. Dip the whole image by 15%: enough
+     to take the bite off, not enough to wash out the small UI text inside it.
+     Hover restores true colours, as does the lightbox, which sits outside
+     .prose. Images that carry their own dark palette (the diagrams) and
+     artwork that is already dark (the cover) are left alone. */
+  @media (prefers-color-scheme: dark) {
+    .prose img {
+      filter: brightness(0.85);
+      transition: filter 200ms ease;
+    }
+
+    .prose img.adapts,
+    .prose figure.article-cover img {
+      filter: none;
+    }
+
+    .prose img:hover {
+      filter: brightness(1);
+    }
+  }
+
+  /* portrait screenshots (forms) read badly at full column width */
+  .prose img.form-shot {
+    @apply block w-full max-w-[440px] mx-auto;
+  }
+
+
+  /* captions: the italic line directly under an image. Scoped to a paragraph
+     that follows an image — a piece that opens with an italic paragraph is
+     prose, not a caption. */
+  .prose img + em,
+  .prose p:has(img) + p > em:only-child {
+    @apply block mb-7 text-sm leading-normal not-italic text-zinc-600 dark:text-zinc-400;
+  }
+
+  .prose table {
+    @apply block w-full max-w-full overflow-x-auto border-collapse my-6 text-[0.9375rem];
+  }
+
+  .prose thead th {
+    @apply text-left font-semibold whitespace-nowrap px-3.5 py-2.5 border-b border-black/20 dark:border-white/20;
+  }
+
+  .prose tbody td {
+    @apply px-3.5 py-2.5 align-top border-b border-black/[0.07] dark:border-white/[0.08];
+  }
+
+  .prose tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  @media (max-width: 640px) {
+    .prose table {
+      @apply text-[0.8125rem];
+    }
+
+    .prose thead th {
+      @apply whitespace-normal px-[0.45rem] py-2;
+    }
+
+    .prose tbody td {
+      @apply px-[0.45rem] py-2 break-words;
+    }
+  }
+
+  /* inline links stay monochrome but readable; image links are excluded so no
+     rule is painted under a screenshot */
+  .prose a:not(:has(img)) {
+    @apply underline decoration-black/25 underline-offset-4 transition hover:decoration-black/70 dark:decoration-white/30 dark:hover:decoration-white/80;
+  }
+
+  /* article images open in place, not in a new tab */
+  .prose a img {
+    cursor: zoom-in;
+  }
+
+  .article-lightbox {
+    @apply fixed inset-0 z-[100] flex h-full w-full items-center justify-center p-6;
+    background: rgba(9, 9, 11, 0.93);
+    backdrop-filter: blur(3px);
+    /* native <dialog>: the UA gives it width/height fit-content, which would
+       shrink the backdrop to the image, and its own border and margins */
+    border: 0;
+    margin: 0;
+    max-width: none;
+    max-height: none;
+  }
+
+  /* The UA hides a closed dialog, but the author-level `display: flex` above
+     would win over that UA rule, so restate it with a dialog-specific selector. */
+  dialog.article-lightbox:not([open]) {
+    display: none;
+  }
+
+  /* the overlay already paints its own background */
+  dialog.article-lightbox::backdrop {
+    background: transparent;
+  }
+
+  .article-lightbox img {
+    @apply h-auto w-auto max-h-[88vh] max-w-[92vw] rounded-xl;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  }
+
+  /* A vector has no useful intrinsic pixel size, so it used to open at its
+     document width — sometimes smaller than it already sits in the column.
+     Scale it up instead: that is the whole point of clicking a diagram. */
+  .article-lightbox img[src$='.svg'] {
+    width: min(92vw, 1100px);
+    height: auto;
+  }
+
+  .article-lightbox__close {
+    @apply absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full text-2xl leading-none text-white transition;
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .article-lightbox__close:hover {
+    background: rgba(255, 255, 255, 0.22);
+  }
+}
+
+/* Interface text that runs right-to-left takes Vazirmatn. The serif prose
+   rules below out-specify this for article paragraphs, which is the split we
+   want: Vazirmatn for chrome, Parastoo for running text. */
+:dir(rtl) {
+  font-family: "Vazirmatn", system-ui, sans-serif;
+}
+
+/* ---------------------------
+   Editorial body type — article pages only.
+
+   An article is read; a case study is skimmed for figures and highlights, so
+   the serif stops at the article boundary. Headings, captions, tables and
+   code keep their sans and mono faces: only running text, lists and real
+   quotations take the serif.
+--------------------------- */
+.prose.prose-article {
+  --prose-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  /* a serif sets smaller than its nominal size; 1.17rem (18.72px) matches the
+     sans at 16 and sits just under a 4% step up from it */
+  font-size: 1.17rem;
+}
+
+/* Persian and Dari bring their own script faces: Parastoo for prose, with
+   Vazirmatn behind it. Forcing the Latin serif on them would set the language
+   in the wrong type tradition. */
+.prose.prose-article:lang(fa),
+.prose.prose-article:lang(prs),
+.prose.prose-article:lang(ps) {
+  --prose-serif: "Parastoo", "Vazirmatn", "Noto Naskh Arabic", serif;
+}
+
+.prose.prose-article > p,
+.prose.prose-article > ul,
+.prose.prose-article > ol,
+.prose.prose-article > ul li,
+.prose.prose-article > ol li,
+.prose.prose-article > blockquote,
+.prose.prose-article > blockquote p {
+  font-family: var(--prose-serif);
+}
+
+/* A quoted system record is interface material, not prose: it keeps the sans
+   face it had before the article body went serif. */
+.prose.prose-article > blockquote.ticket,
+.prose.prose-article > blockquote.ticket p {
+  font-family: var(--font-sans);
+}
+
+/* ---------------------------
+   Article body typography.
+
+   Kept outside @layer components on purpose. Both wrappers put `space-y-6` on
+   the article, and Tailwind's space utilities live in the utilities layer, which
+   beats every layered rule regardless of specificity. These rules started life
+   in WorkDetail's scoped <style> block, which was unlayered, so staying unlayered
+   is what preserves the original rhythm: 40px above an h2, 16px below a
+   paragraph, 8px between list items.
+--------------------------- */
+
+.prose h2 {
+  margin-top: 2.25rem;
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: inherit;
+}
+
+.prose h3 {
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.prose p {
+  margin-bottom: 1rem;
+  line-height: 1.7;
+}
+
+.prose ul,
+.prose ol {
+  margin: 1rem 0;
+  /* inline-start so the gutter follows the text direction: left in LTR,
+     right in RTL, where the markers actually sit */
+  padding-inline-start: 1.25rem;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+/* Tailwind's preflight sets list-style: none on ol, so numbered lists lose
+   their numbers unless this rule exists */
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li {
+  margin-bottom: 0.5rem;
+}
+
+.prose strong {
+  font-weight: 600;
+}
+
+/* An article can be written in any language, and the UI language has nothing to
+   do with it. `dir="auto"` on the container flips RTL pieces, but code and
+   preformatted text stay left-to-right whatever surrounds them. */
+.prose pre,
+.prose code {
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+}
+
+/* A real quotation: serif, with the classic left rule. */
+.prose blockquote:not(.ticket) {
+  @apply my-7 border-l-2 border-black/15 py-1 pl-5 text-zinc-700 dark:border-white/20 dark:text-zinc-300;
+}
+
+.prose blockquote:not(.ticket) p {
+  @apply mb-2;
+}
+
+.prose blockquote:not(.ticket) p:last-child {
+  @apply mb-0;
+}
+
+/* An incident record quoted in full: a bordered card rather than a pull
+   quote, with its own metadata, title, divider and warning line. Nothing
+   else on the site uses blockquotes today. */
+.prose blockquote.ticket {
+  @apply my-7 rounded-xl border border-black/10 bg-black/[0.02] px-5 py-4 text-[0.9375rem] leading-relaxed text-zinc-700 dark:border-white/15 dark:bg-white/[0.03] dark:text-zinc-300;
+}
+
+.prose blockquote.ticket p {
+  @apply mb-0;
+}
+
+.prose blockquote.ticket .ticket-meta {
+  @apply mb-1 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400;
+}
+
+.prose blockquote.ticket .ticket-title {
+  @apply mb-1.5 text-lg font-semibold text-gray-900 dark:text-zinc-200;
+}
+
+.prose blockquote.ticket .ticket-rule {
+  @apply my-2.5 border-0 border-t border-black/10 dark:border-white/15;
+}
+
+.prose blockquote.ticket .ticket-note {
+  @apply mt-2.5 italic text-red-700 dark:text-[#f87171];
+}

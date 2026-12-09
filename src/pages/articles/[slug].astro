@@ -1,0 +1,37 @@
+---
+export const prerender = false;
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { resolveLang } from '../../lib/lang';
+import type { Lang } from '../../lib/i18n';
+import { translations } from '../../lib/i18n';
+import { getCollection } from 'astro:content';
+import { articleKey } from '../../lib/articles';
+import ImageLightbox from '../../components/ui/ImageLightbox.astro';
+
+const { slug } = Astro.params;
+const articles = await getCollection('articles');
+const article = slug ? articles.find((entry) => articleKey(entry) === slug) : undefined;
+
+if (!article || !article.data.published) {
+  return Astro.redirect('/404', 404);
+}
+
+const lang =
+  ((Astro.locals as Record<string, unknown>).lang as Lang | undefined) ??
+  resolveLang({ cookies: Astro.cookies, acceptLanguage: Astro.request.headers.get('accept-language') });
+
+const copy = translations[lang].articles;
+const metaTitle = `${article.data.title} | ${copy.metaTitle}`;
+---
+
+<BaseLayout
+  lang={lang}
+  page="articledetail"
+  articleEntry={article}
+  metaTitle={metaTitle}
+  metaDescription={article.data.description}
+  ogImage={article.data.cover}
+  ogImageAlt={article.data.title}
+/>
+
+<ImageLightbox />

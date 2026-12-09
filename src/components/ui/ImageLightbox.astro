@@ -1,0 +1,136 @@
+---
+// Click-to-enlarge for images inside .prose. Shared by case studies and
+// articles. A native <dialog> does the heavy lifting: showModal() gives focus
+// containment, an inert background and Escape without hand-written key handling.
+---
+<script is:inline>
+  // Article images open in a lightbox. Delegated from document so it keeps
+  // working when Svelte swaps the article body on a language change.
+  (() => {
+    const LABELS = {
+      en: { close: 'Close image', dialog: 'Enlarged image' },
+      de: { close: 'Bild schließen', dialog: 'Vergrößerte Abbildung' },
+    };
+
+    let dialog = null;
+    let lastFocus = null;
+    let previousOverflow = '';
+
+    const labels = () => {
+      const lang = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
+      return LABELS[lang] ?? LABELS.en;
+    };
+
+    const teardown = () => {
+      if (!dialog) return;
+      const el = dialog;
+      const restoreTo = lastFocus;
+      dialog = null;
+      lastFocus = null;
+      el.remove();
+      document.documentElement.style.overflow = previousOverflow;
+      if (restoreTo && restoreTo.focus) restoreTo.focus();
+    };
+
+    // Cleanup runs synchronously here, not on the dialog's `close` event:
+    // Chromium does not fire that event for a programmatic close(), so a
+    // listener-based teardown silently never runs.
+    const close = () => {
+      if (!dialog) return;
+      if (dialog.open) dialog.close();
+      teardown();
+    };
+
+    const open = (src, alt, trigger) => {
+      close();
+      // restore focus to the link that was clicked, not to whatever the click
+      // happened to focus (a programmatic or middle click focuses nothing)
+      lastFocus = trigger || document.activeElement;
+      previousOverflow = document.documentElement.style.overflow;
+
+      const t = labels();
+      dialog = document.createElement('dialog');
+      dialog.className = 'article-lightbox';
+      dialog.setAttribute('aria-label', alt || t.dialog);
+
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = alt || '';
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'article-lightbox__close';
+      button.setAttribute('aria-label', t.close);
+      button.textContent = '\u00d7';
+      button.addEventListener('click', close);
+
+      dialog.append(img, button);
+
+      // a click on the backdrop lands on the dialog element itself
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) close();
+      });
+
+      // Escape: intercept so the teardown above always runs
+      dialog.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        close();
+      });
+
+      // safety net in case a browser closes the dialog on its own
+      dialog.addEventListener('close', teardown);
+
+      document.body.append(dialog);
+      document.documentElement.style.overflow = 'hidden';
+      dialog.showModal();
+      button.focus();
+    };
+
+    // Mark the images that the 640px cap is actually cropping, so only those fade
+    // at the bottom. A short chart must not lose its bottom edge to the mask.
+    const markTall = () => {
+      document.querySelectorAll('.prose img').forEach((img) => {
+        if (!img.naturalWidth || !img.clientWidth) return;
+        const uncapped = img.clientWidth * (img.naturalHeight / img.naturalWidth);
+        img.classList.toggle('is-tall', uncapped > img.clientHeight + 2);
+      });
+    };
+
+    let markQueued = false;
+    const scheduleMark = () => {
+      if (markQueued) return;
+      markQueued = true;
+      requestAnimationFrame(() => {
+        markQueued = false;
+        markTall();
+      });
+    };
+
+    markTall();
+    window.addEventListener('load', scheduleMark);
+    window.addEventListener('resize', scheduleMark);
+    // images decode after the markup arrives; re-check each one as it loads
+    document.addEventListener('load', (event) => {
+      if (event.target instanceof HTMLImageElement) scheduleMark();
+    }, true);
+    // Svelte swaps the body on a language change
+    new MutationObserver(scheduleMark).observe(document.body, { childList: true, subtree: true });
+
+    document.addEventListener('click', (event) => {
+      // leave new-tab and new-window gestures to the browser
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const link = target.closest('.prose a[href]');
+      if (!link) return;
+      const href = link.getAttribute('href') || '';
+      if (!/\.(avif|webp|jpe?g|png|svg)$/i.test(href)) return;
+      const img = link.querySelector('img');
+      event.preventDefault();
+      open(href, img ? img.alt : '', link);
+    });
+  })();
+</script>

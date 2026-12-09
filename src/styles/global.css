@@ -1,6 +1,60 @@
 @import "tailwindcss";
 @import "./cv.css";
-@import "./project.css";
+@import "./publications.css";
+
+/* ---------------------------
+   Source Serif 4 — the article body face.
+
+   Self-hosted, latin subset, variable weight 200–700, roman and italic. Two
+   ~50 KB files, and the browser only downloads them on a page that actually
+   uses the family: the article detail page and nowhere else.
+--------------------------- */
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("/fonts/SourceSerif4-Roman.woff2") format("woff2");
+  font-weight: 200 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("/fonts/SourceSerif4-Italic.woff2") format("woff2");
+  font-weight: 200 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* ---------------------------
+   Persian faces.
+
+   Parastoo for running prose, Vazirmatn for interface text — the same split
+   the Latin side makes with Source Serif 4 and the sans stack. Neither file is
+   fetched until a page actually renders RTL content.
+--------------------------- */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Parastoo";
+  src: url("/fonts/Parastoo.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Parastoo";
+  src: url("/fonts/Parastoo-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 /* ---------------------------
    Global base styles

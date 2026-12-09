@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { srcsetFor } from '../lib/responsive';
   import { getContext } from 'svelte';
-  import MarkdownIt from 'markdown-it';
+  import { renderPlain } from '../lib/markdown';
   import { getProps } from '../lib/i18n';
   import type { Lang } from '../lib/i18n';
   import type { Writable } from 'svelte/store';
@@ -21,7 +22,6 @@
     '**GitHub:**': '/icons/github.svg',
   };
 
-  const md = new MarkdownIt({ html: true, linkify: false, breaks: false });
 
   function buildCvHtml(language: Lang) {
     let mdRaw: string = language === 'de' ? (CV_DE as string) : (CV_EN as string);
@@ -43,7 +43,7 @@
 
     const flush = () => {
       if (buffer.length === 0) return;
-      const html = md.render(buffer.join('\n'));
+      const html = renderPlain(buffer.join('\n'));
       if (current === 'intro') introParts.push(html);
       else if (current === 'left') leftParts.push(html);
       else rightParts.push(html);
@@ -140,17 +140,15 @@
   <div class="cv-container">
     <div class="cv-inner">
       {#if showPhoto}
-        <picture>
-          <source srcset="/images/cv-photo.avif" type="image/avif" />
-          <source srcset="/images/cv-photo.webp" type="image/webp" />
-          <img
-            src="/images/cv-photo.jpg"
-            alt="Amanullah Manssur"
-            class="cv-photo"
-            loading="lazy"
-            decoding="async"
-          />
-        </picture>
+        <img
+          src="/images/cv-photo.webp"
+          srcset={srcsetFor('/images/cv-photo.webp') ?? undefined}
+          sizes="274px"
+          alt="Amanullah Manssur"
+          class="cv-photo"
+          loading="lazy"
+          decoding="async"
+        />
       {/if}
 
       <div class="cv-fonts">

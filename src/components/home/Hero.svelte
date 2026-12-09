@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { srcsetFor } from '../../lib/responsive';
   import { getProps } from '../../lib/i18n';
   import { getContext } from 'svelte';
   import type { Lang } from '../../lib/i18n';
@@ -28,35 +29,41 @@
 
     <!-- Image -->
     <div class="flex justify-center md:justify-end">
-      <picture>
-        <source srcset="/images/hero-photo.avif" type="image/avif" />
-        <img src="/images/hero-photo.webp" alt="Amanullah Manssur" 
-          class="hero-photo w-[320px] h-auto transform md:-translate-y-6 drop-shadow-[0_10px_15px_rgba(0,0,0,0.25)] dark:opacity-85 dark:drop-shadow-[0_10px_15px_rgba(255,255,255,0.25)]"
-          loading="eager" decoding="async"
-        />
-      </picture>
+      <img
+        src="/images/hero-photo.webp"
+        srcset={srcsetFor('/images/hero-photo.webp') ?? undefined}
+        sizes="320px"
+        alt="Amanullah Manssur"
+        class="hero-photo w-[320px] h-auto transform md:-translate-y-6 drop-shadow-[0_10px_15px_rgba(0,0,0,0.25)] dark:opacity-85 dark:drop-shadow-[0_10px_15px_rgba(255,255,255,0.25)]"
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
     </div>
   </div>
 </section>
 
 <style>
   /* The portrait is cropped by its own frame at the bottom (torso) and on the
-     left (upper arm). Fade both edges into the page so neither ends in a hard
-     cut. The mask only carries alpha, so a single rule serves light and dark.
+     left (upper arm). Fade all three edges into the page so none ends in a
+     hard cut. The mask only carries alpha, so a single rule serves light and
+     dark.
 
-     Both fades are the same length in pixels: 15% of the portrait's 427px
-     height is 64px, and 20% of its 320px width is also 64px. Keep the two
-     stops in sync if the rendered size ever changes. */
+     Bottom: 48px (calc keeps it exact if the portrait is resized). Left: 10% of
+     its 320px width (32px). Right: 5% (16px), just enough to soften the
+     shoulder. */
   .hero-photo {
     -webkit-mask-image:
-      linear-gradient(to bottom, rgba(0, 0, 0, 1) 85%, rgba(0, 0, 0, 0) 100%),
-      linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 20%);
+      linear-gradient(to bottom, rgba(0, 0, 0, 1) calc(100% - 48px), rgba(0, 0, 0, 0) 100%),
+      linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 10%),
+      linear-gradient(to left, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 5%);
     -webkit-mask-repeat: no-repeat;
     -webkit-mask-size: 100% 100%;
     -webkit-mask-composite: source-in;
     mask-image:
-      linear-gradient(to bottom, rgba(0, 0, 0, 1) 85%, rgba(0, 0, 0, 0) 100%),
-      linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 20%);
+      linear-gradient(to bottom, rgba(0, 0, 0, 1) calc(100% - 48px), rgba(0, 0, 0, 0) 100%),
+      linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 10%),
+      linear-gradient(to left, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 5%);
     mask-repeat: no-repeat;
     mask-size: 100% 100%;
     mask-composite: intersect;

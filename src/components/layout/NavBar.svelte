@@ -13,7 +13,7 @@
   $: {
     const nav = getProps($lang, 'navlinks');
     sitename = nav.sitename;
-    links = [nav.about, nav.projects, nav.contact, nav.cv];
+    links = [nav.about, nav.projects, nav.articles, nav.cv, nav.contact];
   }
 
   let menuOpen = false;

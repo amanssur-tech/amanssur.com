@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="297" viewBox="0 0 520 297" role="img" aria-labelledby="title desc">
+<style>
+  /* The dark palette is generated from the light one: each colour keeps its hue
+     and has its OKLCH lightness remapped into the dark range, so text lands
+     around L .92 and surfaces around L .22-.28. */
+  @media (prefers-color-scheme: dark) {
+    [fill="#163B57"] { fill: #dde6f3; }
+    [stroke="#163B57"] { stroke: #dde6f3; }
+    [fill="#45647B"] { fill: #94aabd; }
+    [stroke="#45647B"] { stroke: #94aabd; }
+    [fill="#526F84"] { fill: #94aabd; }
+    [stroke="#526F84"] { stroke: #94aabd; }
+    [fill="#63819A"] { fill: #688ba8; }
+    [stroke="#63819A"] { stroke: #688ba8; }
+    [fill="#67480D"] { fill: #e5c28a; }
+    [stroke="#67480D"] { stroke: #e5c28a; }
+    [fill="#CBDBE7"] { fill: #2a3944; }
+    [stroke="#CBDBE7"] { stroke: #2a3944; }
+    [fill="#DCE7EE"] { fill: #252f35; }
+    [stroke="#DCE7EE"] { stroke: #252f35; }
+    [fill="#ECD5A1"] { fill: #705526; }
+    [stroke="#ECD5A1"] { stroke: #705526; }
+    [fill="#EDF3F8"] { fill: #1f2428; }
+    [stroke="#EDF3F8"] { stroke: #1f2428; }
+    [fill="#FFF"] { fill: #1b1b1b; }
+    [stroke="#FFF"] { stroke: #1b1b1b; }
+    [fill="#FFF4DE"] { fill: #29200c; }
+    [stroke="#FFF4DE"] { stroke: #29200c; }
+  }
+</style>
+  <title id="title">Illustrative CRM change review</title>
+  <desc id="desc">A proposed change to deal REN-4821 for Northstar Components from Review to Negotiation. Only an authorized account owner may approve the reviewed version v42. The request is awaiting review.</desc>
+  <rect width="520" height="297" rx="18" fill="#EDF3F8"/>
+  <rect x="12" y="12" width="496" height="273" rx="13" fill="#FFF" stroke="#CBDBE7"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#163B57">
+    <text x="34" y="41" fill="#45647B" font-size="15" font-weight="700" letter-spacing=".65">ILLUSTRATIVE CRM CHANGE REVIEW</text>
+    <text x="34" y="76" font-size="25" font-weight="700">Northstar Components</text>
+    <text x="34" y="102" fill="#45647B" font-size="17">Deal REN-4821</text>
+    <path d="M34 118H486" stroke="#DCE7EE"/>
+    <g fill="#526F84" font-size="15" font-weight="700" letter-spacing=".35">
+      <text x="34" y="148">CURRENT STAGE</text>
+      <text x="291" y="148">PROPOSED STAGE</text>
+    </g>
+    <g font-size="25" font-weight="700">
+      <text x="34" y="182">Review</text>
+      <text x="291" y="182">Negotiation</text>
+    </g>
+    <path d="M222 173H264M258 167L264 173L258 179" fill="none" stroke="#63819A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="34" y="211" width="452" height="52" rx="7" fill="#FFF4DE" stroke="#ECD5A1"/>
+    <text x="47" y="232" fill="#67480D" font-size="16" font-weight="700">Approval required</text>
+    <text x="47" y="251" fill="#67480D" font-size="16">Authorized account owner only · Version v42</text>
+  </g>
+</svg>

@@ -1,10 +1,11 @@
 <script lang="ts">
   import { getContext } from 'svelte';
-  import MarkdownIt from 'markdown-it';
+  import { renderProse } from '../lib/markdown';
   import type { CollectionEntry } from 'astro:content';
   import { getProps, type Lang } from '../lib/i18n';
   import type { Writable } from 'svelte/store';
   import { getProjectMeta } from '../content/projects';
+  import { SIZES, srcsetFor } from '../lib/responsive';
 
   type EntryWithDe = CollectionEntry<'projects'> & { bodyDe?: string };
   export let projectEntry: EntryWithDe | null = null;
@@ -13,7 +14,6 @@
   let workCopy = getProps('en', 'work');
   $: workCopy = getProps($lang, 'work');
 
-  const md = new MarkdownIt({ html: true, linkify: true, breaks: true });
 
   const entryMeta = projectEntry ? getProjectMeta(projectEntry.id) : undefined;
 
@@ -22,19 +22,23 @@
   $: features = entryMeta ? entryMeta.copy[$lang].features : [];
   $: tech = entryMeta?.tech ?? [];
   $: bodyHtml = projectEntry
-    ? md.render($lang === 'de' && projectEntry.bodyDe ? projectEntry.bodyDe : projectEntry.body)
+    ? renderProse($lang === 'de' && projectEntry.bodyDe ? projectEntry.bodyDe : projectEntry.body, {
+        sizes: SIZES.caseStudy,
+      })
     : '';
   const fallbackImage = '/images/og-banner.jpg';
   const heroImage = entryMeta?.heroImage || fallbackImage;
 
+  // WebP is what every browser gets; the JPEG beside it is only the fallback for
+  // browsers that predate WebP (and the file social crawlers share). AVIF is gone
+  // from the project: it bought little over WebP and doubled every asset.
   const buildImageSet = (src: string) => {
     const match = src.match(/\.(avif|webp|jpe?g)$/i);
     if (!match) {
-      return { avif: src, webp: src, jpg: src };
+      return { webp: src, jpg: src };
     }
     const base = src.slice(0, -match[0].length);
     return {
-      avif: `${base}.avif`,
       webp: `${base}.webp`,
       jpg: `${base}.jpg`,
     };
@@ -43,9 +47,9 @@
   $: lightImage = buildImageSet(heroImage);
 </script>
 
-<section class="bg-linear-to-b from-white to-slate-100 pb-24 pt-16 dark:from-zinc-900 dark:to-zinc-950">
+<section class="detail-surface pb-24 pt-16">
   <div class="mx-auto flex max-w-5xl flex-col gap-8 px-6">
-    <a href="/portfolio" class="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-gray-600 transition hover:text-gray-900 dark:text-gray-300 dark:hover:text-white">
+    <a href="/projects" class="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-gray-600 transition hover:text-gray-900 dark:text-gray-300 dark:hover:text-white">
       {workCopy.detail.back}
     </a>
 
@@ -59,13 +63,17 @@
           <div>
             <div class="overflow-hidden rounded-3xl border border-black/10 bg-slate-100 shadow-inner shadow-black/5 dark:border-white/10 dark:bg-zinc-800/70">
               <picture>
-                <source srcset={lightImage.avif} type="image/avif" />
-                <source srcset={lightImage.webp} type="image/webp" />
+                <source
+                  srcset={srcsetFor(lightImage.webp) ?? lightImage.webp}
+                  sizes={SIZES.projectHero}
+                  type="image/webp"
+                />
                 <img
                   src={lightImage.jpg}
                   alt={`${title} hero`}
                   loading="lazy"
                   decoding="async"
+                  sizes={SIZES.projectHero}
                   class="w-full object-cover"
                 />
               </picture>
@@ -126,7 +134,7 @@
       </div>
 
       {#if bodyHtml}
-        <article class="article-body mx-auto mt-12 max-w-4xl space-y-6 text-left text-gray-700 dark:text-gray-200 lg:hyphens-none">
+        <article class="prose mx-auto mt-0 max-w-4xl space-y-6 text-[1.1rem] text-left text-gray-800 dark:text-gray-200 lg:hyphens-none">
           {@html bodyHtml}
         </article>
       {/if}
@@ -136,33 +144,3 @@
   </div>
 </section>
 
-<style>
-  .article-body :global(h2) {
-    margin-top: 2.5rem;
-    margin-bottom: 1rem;
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: inherit;
-  }
-  .article-body :global(h3) {
-    margin-top: 2rem;
-    margin-bottom: 0.75rem;
-    font-size: 1.25rem;
-    font-weight: 600;
-  }
-  .article-body :global(p) {
-    margin-bottom: 1rem;
-    line-height: 1.7;
-  }
-  .article-body :global(ul) {
-    margin: 1rem 0;
-    padding-left: 1.25rem;
-    list-style: disc;
-  }
-  .article-body :global(li) {
-    margin-bottom: 0.5rem;
-  }
-  .article-body :global(strong) {
-    font-weight: 600;
-  }
-</style>

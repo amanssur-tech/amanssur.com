@@ -1,0 +1,43 @@
+Third-party font notices
+========================
+
+All fonts on this site are self-hosted from /fonts. Nothing is loaded from a
+third-party server at runtime.
+
+The fonts below are licensed under the SIL Open Font License, Version 1.1.
+The full licence text is in OFL-1.1.txt in this folder.
+
+Source Serif 4
+  Copyright 2014 - 2023 Adobe (http://www.adobe.com/), with Reserved Font Name
+  'Source'. All Rights Reserved. Source is a trademark of Adobe in the United
+  States and/or other countries.
+  Upstream: https://github.com/adobe-fonts/source-serif
+  Files: SourceSerif4-Roman.woff2, SourceSerif4-Italic.woff2
+
+Vazirmatn
+  Copyright 2015 The Vazirmatn Project Authors
+  (https://github.com/rastikerdar/vazirmatn)
+  Upstream: https://github.com/rastikerdar/vazirmatn
+  Files: Vazirmatn-Variable.woff2
+
+Parastoo
+  Copyright (c) 2015, Saber Rastikerdar (saber.rastikerdar@gmail.com)
+  Upstream: https://github.com/rastikerdar/parastoo-font
+  Files: Parastoo.woff2, Parastoo-Bold.woff2
+
+Syne
+  Copyright 2019 The Syne Project Authors
+  (https://gitlab.com/bonjour-monde/fonderie/syne-typeface)
+  Upstream: https://gitlab.com/bonjour-monde/fonderie/syne-typeface
+  Files: Syne-Variable.ttf, Syne.css
+
+CvTilde
+  Tilde outline derived from Syne (SIL OFL 1.1) by Bonjour Monde.
+  See cv-tilde.LICENSE.txt in the parent folder.
+  Files: cv-tilde.ttf
+
+The OFL permits embedding and redistribution of the font software as long as the
+copyright notice and this licence travel with it, the fonts are not sold on their
+own, and any derivative that keeps a Reserved Font Name is renamed. None of the
+files above has been modified; the WOFF2 files were converted from the upstream
+TTF/OTF sources without glyph changes.

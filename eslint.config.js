@@ -17,6 +17,17 @@ export default [
   ...tseslint.configs.recommended,
 
   {
+    // Plain Node scripts and config files: an .mjs file has no ambient globals,
+    // so `console`, `URL` and friends would otherwise trip no-undef.
+    files: ["**/*.{js,mjs}"],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
+  },
+
+  {
     files: ["**/*.svelte"],
     languageOptions: {
       parser: svelteParser,

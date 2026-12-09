@@ -1,7 +1,6 @@
 <script lang="ts">
   import { getContext } from 'svelte';
-  import MarkdownIt from 'markdown-it';
-  import anchor from 'markdown-it-anchor';
+  import { renderAnchored } from '../../lib/markdown';
   import type { Lang } from '../../lib/i18n';
   import type { Writable } from 'svelte/store';
 
@@ -9,12 +8,11 @@
   import Legal_EN from '../../content/legal.md?raw';
   import Legal_DE from '../../content/legal-de.md?raw';
 
-  const md = new MarkdownIt({ html: true, linkify: false, breaks: false }).use(anchor, { slugify: (s: string) => s.toLowerCase().replace(/\s+/g, '-') });
-  let introHtml = md.render(Legal_EN as string);
+  let introHtml = renderAnchored(Legal_EN as string);
 
   $: {
     const mdRaw: string = $lang === 'de' ? (Legal_DE as string) : (Legal_EN as string);
-    introHtml = md.render(mdRaw);
+    introHtml = renderAnchored(mdRaw);
   }
 </script>
 

@@ -311,6 +311,12 @@
     .cv-right h3 {
       color: var(--color-cvbluelight);
     }
+    /* #525252 is a light-mode value: on the dark sheet it dropped to 2.27:1 for the
+       dates and locations, so they get their own dark tone (6.9:1). The prefix matches
+       the specificity of the nested light rule. */
+    .cv-right .role-head em {
+      color: #a1a1aa;
+    }
   }
 
   /* ---------------------------

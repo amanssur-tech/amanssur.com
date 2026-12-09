@@ -1,11 +1,12 @@
 ---
-import HR from '../roots/HR.svelte';
+import Root from './Root.svelte';
 import { translations } from '../lib/i18n';
 import { getProjectMeta } from '../content/projects';
 import type { CollectionEntry } from 'astro:content';
 
 type LangKey = keyof typeof translations;
 type ProjectEntry = CollectionEntry<'projects'>;
+type ArticleEntry = CollectionEntry<'articles'>;
 
 const {
   lang = 'en',
@@ -13,33 +14,47 @@ const {
   noindex = false,
   projects = [],
   projectEntry = null,
+  articles = [],
+  articleEntry = null,
   metaTitle,
   metaDescription,
   ogImage,
+  ogImageAlt,
 } = Astro.props as {
   lang?: LangKey;
   page?: string;
   noindex?: boolean;
   projects?: ProjectEntry[];
   projectEntry?: ProjectEntry | null;
+  articles?: ArticleEntry[];
+  articleEntry?: ArticleEntry | null;
   metaTitle?: string;
   metaDescription?: string;
   ogImage?: string;
+  ogImageAlt?: string;
 };
 
 const defaultMeta = translations[lang].meta ?? { title: '', description: '' };
 const title = metaTitle ?? defaultMeta.title;
 const usesCvSheet = page === 'cv' || page.startsWith('test');
 const description = metaDescription ?? defaultMeta.description;
-const ogImageUrl = ogImage ?? 'https://amanssur.com/images/og-banner.jpg';
+const ogImageUrl = ogImage
+  ? ogImage.startsWith('http')
+    ? ogImage
+    : `https://amanssur.com${ogImage}`
+  : 'https://amanssur.com/images/og-banner.jpg';
+// the 1200×630 dimensions belong to the default banner; a cover has its own ratio
+const ogImageIsDefault = !ogImage;
+const ogImageAltText = ogImageAlt ?? 'Amanullah Manssur, Solutions Engineer';
 
 // Breadcrumbs and the project ItemList are built here as real objects and
-// serialised, because expressions inside an is:inline <script> are emitted
-// verbatim rather than evaluated.
+// serialised, because Astro emits the contents of an inline script tag
+// verbatim instead of evaluating the expressions inside it.
 type Crumb = { '@type': 'ListItem'; position: number; name: string; item: string };
 
 const pageLabel: Record<string, string> = {
-  work: 'Portfolio',
+  work: 'Projects',
+  articles: 'Articles',
   cv: 'CV',
   legal: 'Legal',
 };
@@ -62,13 +77,30 @@ if (page === 'workdetail') {
     {
       '@type': 'ListItem',
       position: 2,
-      name: 'Portfolio',
-      item: 'https://amanssur.com/portfolio',
+      name: 'Projects',
+      item: 'https://amanssur.com/projects',
     },
     {
       '@type': 'ListItem',
       position: 3,
       name: (projectEntry && getProjectMeta(projectEntry.id)?.copy[lang].title) ?? 'Case Study',
+      item: `https://amanssur.com${Astro.url.pathname}`,
+    },
+  );
+}
+
+if (page === 'articledetail') {
+  crumbs.push(
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Articles',
+      item: 'https://amanssur.com/articles',
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: articleEntry?.data.title ?? 'Article',
       item: `https://amanssur.com${Astro.url.pathname}`,
     },
   );
@@ -84,14 +116,14 @@ const itemListLd =
     ? {
         '@context': 'https://schema.org',
         '@type': 'ItemList',
-        name: 'Portfolio Projects',
+        name: 'Projects',
         description: 'Projects and case studies by Amanullah Manssur.',
-        url: 'https://amanssur.com/portfolio',
+        url: 'https://amanssur.com/projects',
         numberOfItems: projects.length,
         itemListElement: projects.map((project, index) => ({
           '@type': 'ListItem',
           position: index + 1,
-          url: `https://amanssur.com/portfolio/${project.slug}`,
+          url: `https://amanssur.com/projects/${project.slug}`,
         })),
       }
     : null;
@@ -121,7 +153,17 @@ const itemListLd =
     {usesCvSheet && (
       <link rel="preload" href="/fonts/Syne-Variable.ttf" as="font" type="font/ttf" crossorigin />
     )}
-    <link rel="preload" href="/images/hero-photo.avif" as="image" />
+    {/* the portrait only exists on the home page — preloading it everywhere
+        downloaded 130KB on every other route for nothing */}
+    {page === 'home' && (
+      <link
+        rel="preload"
+        href="/images/hero-photo.webp"
+        as="image"
+        type="image/webp"
+        fetchpriority="high"
+      />
+    )}
 
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -134,9 +176,9 @@ const itemListLd =
     <meta property="og:url" content={`https://amanssur.com${Astro.url.pathname}`} />
     <meta property="og:site_name" content="Amanullah Manssur" />
     <meta property="og:image" content={ogImageUrl} />
-    <meta property="og:image:alt" content="Amanullah Manssur, Solutions Engineer" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAltText} />
+    {ogImageIsDefault && <meta property="og:image:width" content="1200" />}
+    {ogImageIsDefault && <meta property="og:image:height" content="630" />}
     <meta property="og:locale" content={lang === 'de' ? 'de_DE' : 'en_US'} />
     <meta property="og:locale:alternate" content={lang === 'de' ? 'en_US' : 'de_DE'} />
 
@@ -144,7 +186,7 @@ const itemListLd =
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
-    <meta name="twitter:image:alt" content="Amanullah Manssur, Solutions Engineer" />
+    <meta name="twitter:image:alt" content={ogImageAltText} />
     <meta name="twitter:site" content="@ManssurMedia" />
     <meta name="twitter:creator" content="@ManssurMedia" />
     <style is:global>
@@ -159,7 +201,7 @@ const itemListLd =
         "@type": "Person",
         "name": "Amanullah Manssur",
         "url": "https://amanssur.com",
-        "image": "https://amanssur.com/images/hero-photo.avif",
+        "image": "https://amanssur.com/images/hero-photo.webp",
         "jobTitle": "Solutions Engineer",
         "worksFor": [
           {
@@ -178,7 +220,7 @@ const itemListLd =
           "https://linkedin.com/in/amanssur",
           "https://x.com/manssurmedia"
         ],
-        "description": "Solutions Engineer specializing in enterprise SaaS, technical pre-sales, systems integration and automation. Portfolio, case studies and CV.",
+        "description": "Solutions Engineer specializing in enterprise SaaS, technical pre-sales, systems integration and automation. Projects, case studies and CV.",
         "knowsAbout": [
           "Technical Pre-Sales",
           "Enterprise SaaS",
@@ -194,7 +236,7 @@ const itemListLd =
           "name": "University of Cologne"
         },
         "knowsLanguage": ["English", "German", "Persian (Dari)"],
-        "subjectOf": "https://amanssur.com/portfolio",
+        "subjectOf": "https://amanssur.com/projects",
         "about": "Solutions engineering, technical pre-sales, systems integration, workflow automation and case studies"
       }
     </script>
@@ -245,12 +287,13 @@ const itemListLd =
       {
         "@context": "https://schema.org",
         "@type": "SiteNavigationElement",
-        "name": ["About", "Portfolio", "Contact", "CV"],
+        "name": ["About", "Projects", "Articles", "CV", "Contact"],
         "url": [
           "https://amanssur.com/#about",
-          "https://amanssur.com/portfolio",
-          "https://amanssur.com/#contact",
-          "https://amanssur.com/cv"
+          "https://amanssur.com/projects",
+          "https://amanssur.com/articles",
+          "https://amanssur.com/cv",
+          "https://amanssur.com/#contact"
         ]
       }
     </script>
@@ -283,6 +326,6 @@ const itemListLd =
     </script>
   </head>
   <body class={`${page}`}>
-    <HR lang={lang} page={page} projects={projects} projectEntry={projectEntry} client:load />
+    <Root lang={lang} page={page} projects={projects} projectEntry={projectEntry} articles={articles} articleEntry={articleEntry} client:load />
   </body>
 </html>

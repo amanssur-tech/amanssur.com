@@ -1,0 +1,123 @@
+{
+  "/portfolio/case-intake-automation.webp": {
+    "width": 1671,
+    "variants": [
+      360,
+      720,
+      1080,
+      1440
+    ]
+  },
+  "/portfolio/viz-dashboard.webp": {
+    "width": 1672,
+    "variants": [
+      360,
+      720,
+      1080,
+      1440
+    ]
+  },
+  "/portfolio/before-after.webp": {
+    "width": 1585,
+    "variants": [
+      360,
+      720,
+      1080
+    ]
+  },
+  "/portfolio/case-intake-canvas.webp": {
+    "width": 1600,
+    "variants": [
+      360,
+      720,
+      1080
+    ]
+  },
+  "/portfolio/case-intake-followup.webp": {
+    "width": 1600,
+    "variants": [
+      360,
+      720,
+      1080
+    ]
+  },
+  "/portfolio/case-intake-form.webp": {
+    "width": 880,
+    "variants": [
+      360,
+      720
+    ]
+  },
+  "/portfolio/case-intake-sheet.webp": {
+    "width": 1400,
+    "variants": [
+      360,
+      720,
+      1080
+    ]
+  },
+  "/portfolio/case-intake-slack.webp": {
+    "width": 1400,
+    "variants": [
+      360,
+      720,
+      1080
+    ]
+  },
+  "/portfolio/tree-pdf.webp": {
+    "width": 1792,
+    "variants": [
+      360,
+      720,
+      1080,
+      1440
+    ]
+  },
+  "/portfolio/tree-render.webp": {
+    "width": 1792,
+    "variants": [
+      360,
+      720,
+      1080,
+      1440
+    ]
+  },
+  "/portfolio/viz-case-studies.webp": {
+    "width": 1792,
+    "variants": [
+      360,
+      720,
+      1080,
+      1440
+    ]
+  },
+  "/portfolio/viz-line-chart.webp": {
+    "width": 1792,
+    "variants": [
+      360,
+      720,
+      1080,
+      1440
+    ]
+  },
+  "/articles/mcp-before-you-trust-ai/cover.webp": {
+    "width": 1200,
+    "variants": [
+      360,
+      720
+    ]
+  },
+  "/images/hero-photo.webp": {
+    "width": 900,
+    "variants": [
+      360,
+      720
+    ]
+  },
+  "/images/cv-photo.webp": {
+    "width": 550,
+    "variants": [
+      360
+    ]
+  }
+}

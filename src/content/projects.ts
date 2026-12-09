@@ -22,7 +22,6 @@ const Project = z.object({
   hideLiveUrl: z.boolean().optional(),
   hideRepoUrl: z.boolean().optional(),
   published: z.boolean(),
-  selected: z.boolean(),
   copy: z.object({
     en: Copy,
     de: Copy,
@@ -34,13 +33,12 @@ export type ProjectMeta = z.infer<typeof Project>;
 export const projectMeta = z.record(z.string(), Project).parse({
   "case-intake-automation": {
     tech: ["n8n", "Google Sheets", "Slack", "JavaScript", "Workflow Design"],
-    liveUrl: "https://amanssur.com/portfolio/case-intake-automation",
+    liveUrl: "https://amanssur.com/projects/case-intake-automation",
     repoUrl: "https://github.com/amanssur-tech",
-    heroImage: "/portfolio/case-intake-automation.avif",
+    heroImage: "/portfolio/case-intake-automation.webp",
     hideLiveUrl: true,
     hideRepoUrl: true,
     published: true,
-    selected: true,
     copy: {
       en: {
         title: "Case Intake and Routing Automation",
@@ -69,9 +67,8 @@ export const projectMeta = z.record(z.string(), Project).parse({
     liveUrl: "https://marketplace.visualstudio.com/items?itemName=amanssur.vscode-tree-markdown",
     liveLabel: { en: "Open in VS Code Marketplace", de: "Im VS Code Marketplace öffnen" },
     repoUrl: "https://github.com/amanssur-tech/tree-markdown-parser",
-    heroImage: "/portfolio/before-after.avif",
+    heroImage: "/portfolio/before-after.webp",
     published: true,
-    selected: true,
     copy: {
       en: {
         title: "Tree Markdown Parser",
@@ -99,9 +96,8 @@ export const projectMeta = z.record(z.string(), Project).parse({
     tech: ["React", "Vite", "TypeScript", "D3.js", "Tailwind CSS", "Framer Motion", "React Router", "i18next", "Vercel"],
     liveUrl: "https://viz.amanssur.com",
     repoUrl: "https://github.com/amanssur-tech/d3-visualizations",
-    heroImage: "/portfolio/viz-dashboard.avif",
+    heroImage: "/portfolio/viz-dashboard.webp",
     published: true,
-    selected: true,
     copy: {
       en: {
         title: "D3 Visualizations Dashboard",

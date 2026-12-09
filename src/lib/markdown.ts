@@ -1,0 +1,71 @@
+import MarkdownIt from 'markdown-it';
+import anchor from 'markdown-it-anchor';
+import { SIZES, sizesForClass, srcsetFor } from './responsive';
+
+/**
+ * Markdown rendering for every surface on the site.
+ *
+ * Two flavours, because these documents are not the same kind of text:
+ * `prose` is long-form copy (articles, case studies), where a bare URL should
+ * become a link and a single newline should break the line; `plain` is
+ * structured documents (CV, legal pages), where neither is wanted.
+ * `anchored` is `plain` plus heading ids, for documents whose own table of
+ * contents links into them.
+ *
+ * The instances are created once per module and reused — markdown-it's render
+ * call is stateless, so sharing them across components and requests is safe.
+ */
+const prose = new MarkdownIt({ html: true, linkify: true, breaks: true });
+const plain = new MarkdownIt({ html: true, linkify: false, breaks: false });
+const anchored = new MarkdownIt({ html: true, linkify: false, breaks: false }).use(anchor, {
+  slugify: (title: string) => title.toLowerCase().replace(/\s+/g, '-'),
+});
+
+export type ProseOptions = {
+  /** the `sizes` value that matches this column's CSS cap; see lib/responsive */
+  sizes?: string;
+};
+
+/**
+ * Upgrades every raster `<img>` the writers put in a document:
+ *
+ * - `srcset`/`sizes` from the generated ladder, so each screen downloads the
+ *   width it can actually show (a 390px phone was pulling 1792px screenshots)
+ * - `loading="lazy"` below the fold, `eager` + `fetchpriority="high"` for an
+ *   image marked `data-eager` (the article cover, which is the LCP element)
+ * - `decoding="async"`, so decoding never blocks the first paint
+ *
+ * Vectors are left alone: an SVG has no useful pixel width to ladder.
+ */
+function upgradeImages(html: string, sizes: string): string {
+  return html.replace(/<img\b([^>]*)>/gi, (match, rawAttrs: string) => {
+    let attrs = rawAttrs;
+    const src = /\bsrc="([^"]+)"/i.exec(attrs)?.[1];
+    if (!src || /\.svg(\?|$)/i.test(src)) return match;
+
+    const eager = /\s*\bdata-eager\b/.test(attrs);
+    attrs = attrs.replace(/\s*\bdata-eager\b/, '');
+
+    // a trailing slash would end up in the middle of the attribute list
+    const selfClosing = /\/\s*$/.test(attrs);
+    if (selfClosing) attrs = attrs.replace(/\/\s*$/, '');
+
+    if (!/\bsrcset=/i.test(attrs)) {
+      const srcset = srcsetFor(src);
+      if (srcset) attrs += ` srcset="${srcset}" sizes="${sizesForClass(attrs, sizes)}"`;
+    }
+
+    if (!/\bloading=/i.test(attrs)) {
+      attrs += eager ? ' loading="eager" fetchpriority="high"' : ' loading="lazy"';
+    }
+    if (!/\bdecoding=/i.test(attrs)) attrs += ' decoding="async"';
+
+    return `<img${attrs}${selfClosing ? ' /' : ''}>`;
+  });
+}
+
+export const renderProse = (source: string, options: ProseOptions = {}) =>
+  upgradeImages(prose.render(source), options.sizes ?? SIZES.article);
+
+export const renderPlain = (source: string) => plain.render(source);
+export const renderAnchored = (source: string) => anchored.render(source);
