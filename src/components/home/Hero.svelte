@@ -14,7 +14,7 @@
 
 <section class="min-h-screen flex flex-col items-center justify-center py-24 px-6 text-center hyphens-none">
   
-  <div class="mx-auto max-w-4xl grid grid-cols-1 md:grid-cols-[1fr_auto] gap-0 items-center">
+  <div class="mx-auto max-w-4xl grid grid-cols-1 md:grid-cols-[1fr_auto] gap-0 items-center md:-translate-y-10">
     
     <!-- Text -->
     <div class="text-center">

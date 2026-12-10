@@ -107,5 +107,17 @@
     {:else}
       <p class="mt-12 text-base text-gray-600 dark:text-gray-300">{copy.empty}</p>
     {/if}
+
+    <p class="mt-12 text-base italic text-gray-700 dark:text-gray-300">
+      {copy.medium}
+      <a
+        href="https://medium.com/@amanssur"
+        target="_blank"
+        rel="noopener"
+        class="inline-flex items-center gap-1 underline nav-hover"
+      >
+        Medium
+      </a>.
+    </p>
   </div>
 </section>

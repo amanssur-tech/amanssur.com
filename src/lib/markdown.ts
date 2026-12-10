@@ -1,6 +1,6 @@
 import MarkdownIt from 'markdown-it';
 import anchor from 'markdown-it-anchor';
-import { SIZES, sizesForClass, srcsetFor } from './responsive';
+import { SIZES, ogImageFor, sizesForClass, srcsetFor } from './responsive';
 
 /**
  * Markdown rendering for every surface on the site.
@@ -50,16 +50,27 @@ function upgradeImages(html: string, sizes: string): string {
     const selfClosing = /\/\s*$/.test(attrs);
     if (selfClosing) attrs = attrs.replace(/\/\s*$/, '');
 
-    if (!/\bsrcset=/i.test(attrs)) {
-      const srcset = srcsetFor(src);
-      if (srcset) attrs += ` srcset="${srcset}" sizes="${sizesForClass(attrs, sizes)}"`;
-    }
+    const sizesAttr = sizesForClass(attrs, sizes);
+    const srcset = /\bsrcset=/i.test(attrs) ? null : srcsetFor(src);
+    const jpeg = ogImageFor(src);
 
     if (!/\bloading=/i.test(attrs)) {
       attrs += eager ? ' loading="eager" fetchpriority="high"' : ' loading="lazy"';
     }
     if (!/\bdecoding=/i.test(attrs)) attrs += ' decoding="async"';
 
+    // An image with a JPEG twin is emitted as <picture>: the WebP ladder goes on
+    // the <source>, the JPEG becomes the plain <img>. Browsers that cannot decode
+    // WebP then still get a picture instead of nothing.
+    if (jpeg) {
+      attrs = attrs.replace(/\bsrc="[^"]*"/i, `src="${jpeg}"`);
+      const source = srcset
+        ? `<source srcset="${srcset}" sizes="${sizesAttr}" type="image/webp">`
+        : '';
+      return `<picture>${source}<img${attrs}${selfClosing ? ' /' : ''}></picture>`;
+    }
+
+    if (srcset) attrs += ` srcset="${srcset}" sizes="${sizesAttr}"`;
     return `<img${attrs}${selfClosing ? ' /' : ''}>`;
   });
 }

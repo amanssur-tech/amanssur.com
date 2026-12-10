@@ -1,5 +1,6 @@
 ---
 import Root from './Root.svelte';
+import { dimensionsFor, ogImageFor, srcsetFor } from '../lib/responsive';
 import { translations } from '../lib/i18n';
 import { getProjectMeta } from '../content/projects';
 import type { CollectionEntry } from 'astro:content';
@@ -38,13 +39,15 @@ const defaultMeta = translations[lang].meta ?? { title: '', description: '' };
 const title = metaTitle ?? defaultMeta.title;
 const usesCvSheet = page === 'cv' || page.startsWith('test');
 const description = metaDescription ?? defaultMeta.description;
-const ogImageUrl = ogImage
-  ? ogImage.startsWith('http')
-    ? ogImage
-    : `https://amanssur.com${ogImage}`
+// Link previews always get the JPEG twin, never the WebP: og:image is decoded by
+// whatever the crawler is, and several of them still refuse WebP. An image with
+// no twin falls back to the site banner rather than advertising a 404.
+const ogImagePath = ogImageFor(ogImage);
+const ogImageUrl = ogImagePath
+  ? `https://amanssur.com${ogImagePath}`
   : 'https://amanssur.com/images/og-banner.jpg';
-// the 1200×630 dimensions belong to the default banner; a cover has its own ratio
-const ogImageIsDefault = !ogImage;
+const ogImageIsDefault = !ogImagePath;
+const ogImageSize = ogImageIsDefault ? { width: 1200, height: 628 } : dimensionsFor(ogImage);
 const ogImageAltText = ogImageAlt ?? 'Amanullah Manssur, Solutions Engineer';
 
 // Breadcrumbs and the project ItemList are built here as real objects and
@@ -161,6 +164,8 @@ const itemListLd =
         href="/images/hero-photo.webp"
         as="image"
         type="image/webp"
+        imagesrcset={srcsetFor('/images/hero-photo.webp') ?? undefined}
+        imagesizes="320px"
         fetchpriority="high"
       />
     )}
@@ -176,9 +181,10 @@ const itemListLd =
     <meta property="og:url" content={`https://amanssur.com${Astro.url.pathname}`} />
     <meta property="og:site_name" content="Amanullah Manssur" />
     <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:alt" content={ogImageAltText} />
-    {ogImageIsDefault && <meta property="og:image:width" content="1200" />}
-    {ogImageIsDefault && <meta property="og:image:height" content="630" />}
+    {ogImageSize && <meta property="og:image:width" content={String(ogImageSize.width)} />}
+    {ogImageSize && <meta property="og:image:height" content={String(ogImageSize.height)} />}
     <meta property="og:locale" content={lang === 'de' ? 'de_DE' : 'en_US'} />
     <meta property="og:locale:alternate" content={lang === 'de' ? 'en_US' : 'de_DE'} />
 

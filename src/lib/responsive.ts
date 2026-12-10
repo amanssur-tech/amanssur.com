@@ -13,7 +13,7 @@ import manifest from './image-manifest.json';
  * the real cap is what lets the browser pick a smaller file on every screen,
  * not just on phones.
  */
-type Entry = { width: number; variants: number[] };
+type Entry = { width: number; height?: number; variants: number[]; jpeg?: string | null };
 
 const images = manifest as Record<string, Entry>;
 
@@ -49,6 +49,29 @@ export function srcsetFor(src: string | null | undefined): string | null {
   parts.push(`${src} ${entry.width}w`);
 
   return parts.join(', ');
+}
+
+/**
+ * The JPEG twin, for `og:image` and every other link preview.
+ *
+ * WebP is what the site renders, but a share card is decoded by whoever the
+ * crawler is — Slack, LinkedIn, WhatsApp, mail clients — and a fair number of
+ * them still refuse WebP. So previews always get the JPEG, and an image with no
+ * twin returns null so the caller can fall back to the site banner instead of
+ * advertising a URL that would 404.
+ */
+export function ogImageFor(src: string | null | undefined): string | null {
+  if (!src) return null;
+  if (/\.jpe?g$/i.test(src)) return src;
+  return images[src]?.jpeg ?? null;
+}
+
+/** Intrinsic size of a known image, for `og:image:width`/`height`. */
+export function dimensionsFor(src: string | null | undefined): { width: number; height: number } | null {
+  if (!src) return null;
+  const entry = images[src];
+  if (!entry?.height) return null;
+  return { width: entry.width, height: entry.height };
 }
 
 /**

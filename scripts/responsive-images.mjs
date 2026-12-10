@@ -8,7 +8,7 @@
 // Needs `cwebp` (brew install webp) and macOS `sips` for the intrinsic size.
 
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -39,11 +39,20 @@ const SOURCES = [
 // original — upscaling would add bytes and no detail
 const LADDER = [360, 720, 1080, 1440, 1792];
 
-function intrinsicWidth(file) {
-  const out = execFileSync('sips', ['-g', 'pixelWidth', file], { encoding: 'utf8' });
-  const m = /pixelWidth:\s*(\d+)/.exec(out);
-  if (!m) throw new Error(`cannot read width of ${file}`);
-  return Number(m[1]);
+function dimensions(file) {
+  const out = execFileSync('sips', ['-g', 'pixelWidth', '-g', 'pixelHeight', file], { encoding: 'utf8' });
+  const w = /pixelWidth:\s*(\d+)/.exec(out);
+  const h = /pixelHeight:\s*(\d+)/.exec(out);
+  if (!w || !h) throw new Error(`cannot read dimensions of ${file}`);
+  return { width: Number(w[1]), height: Number(h[1]) };
+}
+
+// The JPEG twin is what link previews get: og:image must not be WebP, because
+// several crawlers and chat clients still do not decode it.
+function jpegTwin(src, file) {
+  const candidate = file.replace(/\.webp$/, '.jpg');
+  if (candidate === file || !existsSync(candidate)) return null;
+  return src.replace(/\.webp$/, '.jpg');
 }
 
 function variantPath(src, width) {
@@ -55,7 +64,7 @@ const manifest = {};
 
 for (const src of SOURCES) {
   const file = join(PUBLIC, src.replace(/^\//, ''));
-  const width = intrinsicWidth(file);
+  const { width, height } = dimensions(file);
   const variants = [];
 
   for (const target of LADDER) {
@@ -65,8 +74,12 @@ for (const src of SOURCES) {
     variants.push(target);
   }
 
-  manifest[src] = { width, variants };
-  console.log(`${src.padEnd(52)} ${width}px  variants: ${variants.join(', ') || 'none'}`);
+  const jpeg = jpegTwin(src, file);
+  manifest[src] = { width, height, variants, jpeg };
+  console.log(
+    `${src.padEnd(52)} ${width}x${height}  variants: ${variants.join(', ') || 'none'}` +
+      `  og:${jpeg ?? 'none'}`,
+  );
 }
 
 writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);

@@ -13,7 +13,7 @@ OUT="project_contents.txt"
     echo "$n"
   }
 
-  tree -I 'dist|node_modules' -fi --noreport \
+  tree -I 'dist|node_modules|Test-*.svelte|test-*.md|test-*.astro|test.css' -fi --noreport \
   | while IFS= read -r path; do
       if [[ -d $path ]]; then
         printf '%s\n' "$path"
@@ -41,16 +41,23 @@ OUT="project_contents.txt"
     ! -path "*/node_modules/*" \
     ! -path "*/dist/*" \
     ! -path "*/.git/*" \
+    ! -path "*/.local/*" \
     ! -path "*/.astro/*" \
     ! -path "*/.wrangler/*" \
+    ! -path "*/src/wrappers/Test-*.svelte" \
+    ! -path "*/src/content/test-*.md" \
+    ! -path "*/src/pages/test-*.astro" \
+    ! -path "*/src/styles/test.css" \
     ! -name ".*" \
     ! -name "package-lock.json" \
+    ! -name "pnpm-lock.yaml" \
     ! -name "*.svg" \
     ! -name "*.jpg" \
     ! -name "*.webp" \
     ! -name "*.pdf" \
     ! -name "*.avif" \
     ! -name "*.ttf" \
+    ! -name "*.woff2" \
     ! -name "*.d.ts" \
     ! -name "*.ico" \
     ! -name "*.png" \

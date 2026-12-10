@@ -4,7 +4,7 @@
   import type { Lang } from '../../lib/i18n';
   import type { Writable } from 'svelte/store';
   import LanguageToggle from '../ui/LanguageToggle.svelte';
-  const page = getContext<string>("page");
+
   const lang = getContext('lang') as Writable<Lang>;
 
   let sitename = '';
@@ -21,141 +21,164 @@
     menuOpen = !menuOpen;
   }
 
-  let scrollPercent = 0;
-  let bgColor = '';
+  /* Which nav item is "you are here". Four routes answer from the URL; the home
+     page has no item for the hero, so it answers from what is under the middle
+     of the viewport instead — nothing at the top, About once that section fills
+     the screen, Contact at the bottom. */
+  let active: string | null = null;
 
-  // Only add window-related code if running in the browser (not SSR)
-  if (typeof window !== 'undefined') {
-    function handleScroll() {
-      const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const scrollTop = window.scrollY || document.documentElement.scrollTop;
-      const fullHeight = document.documentElement.scrollHeight;
-      scrollPercent = fullHeight > 0 ? scrollTop / fullHeight : 0;
-
-      if (!isDark) {
-        // Light mode (original logic)
-        if (scrollPercent < 0.223) {
-          bgColor = 'rgb(255,255,255)';
-        } else if (scrollPercent < 0.424) {
-          const t = (scrollPercent - 0.223) / (0.424 - 0.223);
-          const r = 255 - (255 - 241) * t;
-          const g = 255 - (255 - 245) * t;
-          const b = 255 - (255 - 249) * t;
-          bgColor = `rgb(${r},${g},${b})`; // white -> slate-100
-        } else if (scrollPercent < 0.684) {
-          const t = (scrollPercent - 0.424) / (0.684 - 0.424);
-          const r = 241 + (255 - 241) * t;
-          const g = 245 + (255 - 245) * t;
-          const b = 249 + (255 - 249) * t;
-          bgColor = `rgb(${r},${g},${b})`; // slate-100 -> white
-        } else {
-          bgColor = 'rgb(255,255,255)';
-        }
-      } else {
-        // Dark mode (zinc-900 #18181B to gray-950 #040813)
-        // #18181B = rgb(24,24,27)
-        // #040813 = rgb(4,8,19)
-        if (scrollPercent < 0.223) {
-          bgColor = 'rgb(24,24,27)';
-        } else if (scrollPercent < 0.424) {
-          const t = (scrollPercent - 0.223) / (0.424 - 0.223);
-          const r = 24 - (24 - 4) * t;
-          const g = 24 - (24 - 8) * t;
-          const b = 27 - (27 - 19) * t;
-          bgColor = `rgb(${r},${g},${b})`; // zinc-900 -> gray-950
-        } else if (scrollPercent < 0.684) {
-          const t = (scrollPercent - 0.424) / (0.684 - 0.424);
-          const r = 4 + (24 - 4) * t;
-          const g = 8 + (24 - 8) * t;
-          const b = 19 + (27 - 19) * t;
-          bgColor = `rgb(${r},${g},${b})`; // gray-950 -> zinc-900
-        } else {
-          bgColor = 'rgb(24,24,27)';
-        }
-      }
-    }
-
-    onMount(() => {
-      window.addEventListener('scroll', handleScroll, { passive: true });
-      // Listen to color scheme changes in real time
-      if (window.matchMedia) {
-        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', handleScroll);
-      }
-      handleScroll();
-    });
-
-    onDestroy(() => {
-      window.removeEventListener('scroll', handleScroll);
-      if (window.matchMedia) {
-        window.matchMedia('(prefers-color-scheme: dark)').removeEventListener('change', handleScroll);
-      }
-    });
+  function keyFor(href: string): string {
+    return href.startsWith('/#') ? href.slice(2) : (href.replace(/^\//, '').split('/')[0] ?? '');
   }
+
+  function keyFromPath(): string | null {
+    const path = location.pathname.replace(/\/+$/, '') || '/';
+    if (path === '/projects') return 'projects';
+    if (path === '/articles') return 'articles';
+    if (path === '/cv') return 'cv';
+    return null;
+  }
+
+  let spyTargets: { key: string; el: HTMLElement }[] = [];
+
+  function update() {
+    const fromPath = keyFromPath();
+    if (fromPath || !spyTargets.length) {
+      if (active !== fromPath) active = fromPath;
+      return;
+    }
+    const line = window.scrollY + window.innerHeight * 0.35;
+    let next: string | null = null;
+    for (const t of spyTargets) {
+      if (t.el.getBoundingClientRect().top + window.scrollY <= line) next = t.key;
+    }
+    if (active !== next) active = next;
+  }
+
+  onMount(() => {
+    spyTargets = ['about', 'contact']
+      .map((key) => ({ key, el: document.getElementById(key) }))
+      .filter((t): t is { key: string; el: HTMLElement } => t.el !== null);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+  });
+
+  onDestroy(() => {
+    if (typeof window === 'undefined') return;
+    window.removeEventListener('scroll', update);
+    window.removeEventListener('resize', update);
+  });
 </script>
 
+<!-- A floating card instead of a full-width strip: still sticky, but inset from
+     the top and set to the content column's width, so whatever scrolls past
+     stays visible on either side of it.
+
+     The surface is frosted glass rather than a background sampled per section.
+     Sampling meant the bar had to know which colour sat behind it, page by page;
+     that only ever worked on the home page, where three fixed bands made the
+     colours predictable. -->
 <nav
-  class="sticky top-0 z-50 shadow-sm border-b border-gray-200/70 dark:border-zinc-700/50
-         {page !== 'home' ? 'bg-white dark:bg-zinc-900' : ''}"
-  style={page === 'home' ? `background-color:${bgColor}` : undefined}
+  class="sticky top-3 z-50 mx-auto w-[calc(100%_-_2rem)] max-w-[74rem] rounded-xl border border-gray-200/70
+         bg-white/[0.72] shadow-[0_1.5px_5px_-1.5px_rgba(15,23,42,0.055),0_6px_24px_-5px_rgba(15,23,42,0.09)] backdrop-blur-md backdrop-saturate-150
+         dark:border-zinc-700/50 dark:bg-zinc-900/[0.72] dark:shadow-[0_8px_15px_-7px_rgba(255,255,255,0.08),0_5px_20px_-5px_rgba(0,0,0,0.25)]"
 >
-  <div class="max-w-6xl mx-auto px-6 py-3 flex justify-between items-center ">
+  <div class="mx-auto flex items-center justify-between px-4 sm:px-6 py-2.5">
     <a
       href="/"
       class="flex items-center gap-3 font-medium text-lg md:text-xl nav-hover"
       rel="home"
       aria-label="{sitename} — Home"
     >
-    <picture>
+    <picture class="shrink-0">
       <source srcset="/favicons/AM-Logo-white.svg" media="(prefers-color-scheme: dark)" />
         <img
           src="/favicons/AM-Logo.svg"
-          alt="AM Logo"
+          alt=""
           class="h-8 w-8 md:h-9 md:w-9 nav-hover"
-          loading="lazy"
-          decoding="async"
         />
     </picture>
       <span class="hidden sm:inline">{sitename}</span>
     </a>
-    <ul class="hidden md:flex items-center space-x-6 text-base font-medium">
+    <ul class="hidden md:flex items-center gap-4 lg:gap-6 text-base font-medium">
       {#each links as link}
         <li>
-          <a href={link.href} class="transition-colors nav-hover">
-            {link.name}
+          <a
+            href={link.href}
+            class="relative transition-colors nav-hover"
+            class:font-semibold={active === keyFor(link.href)}
+            aria-current={active === keyFor(link.href) ? 'page' : undefined}
+          >
+            <!-- Always in the DOM and faded by opacity, so the fill eases in and out
+                 instead of popping. Left at 0 it costs nothing visually. -->
+            <span
+              class="pointer-events-none absolute -inset-x-2.5 -inset-y-1.5 rounded-[9px]
+                     bg-gray-900/[0.05] transition-opacity duration-200 ease-in-out
+                     dark:bg-white/[0.07]"
+              style:opacity={active === keyFor(link.href) ? '1' : '0'}
+              aria-hidden="true"
+            ></span>
+            <span class="relative">{link.name}</span>
           </a>
         </li>
       {/each}
       <li><LanguageToggle /></li>
     </ul>
     <button
-      class="md:hidden flex items-center justify-center rounded focus:outline-none text-3xl leading-none"
+      type="button"
+      class="md:hidden flex size-11 items-center justify-center rounded-lg
+         focus-visible:outline focus-visible:outline-2
+         focus-visible:outline-offset-2"
       on:click={toggleMenu}
       aria-label="Toggle menu"
+      aria-expanded={menuOpen}
+      aria-controls={menuOpen ? 'mobile-nav-menu' : undefined}
     >
     {#if menuOpen}
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 nav-hover">
+      <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 nav-hover">
   <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
 </svg>
     {:else}
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 nav-hover">
+      <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 nav-hover">
   <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" />
 </svg>
 
     {/if}
     </button>
     {#if menuOpen}
+      <!-- Solid, not frosted: a full panel has the whole page behind it, and at
+           72% the text underneath collides with the links. -->
       <ul
-        class="absolute top-14 left-0 w-full flex flex-col space-y-4 px-8 py-8 pt-4 pb-6 text-xl font-semibold md:hidden {page !== 'home' ? 'bg-white dark:bg-zinc-900' : ''} border-b border-gray-200/70 dark:border-zinc-700/50"
-        style={page === 'home' ? `background-color:${bgColor}` : undefined}
+        id="mobile-nav-menu"
+        class="absolute left-0 top-[calc(100%+0.5rem)] w-full rounded-xl border border-gray-200/70 bg-white p-2
+               shadow-[0_1.5px_5px_-1.5px_rgba(15,23,42,0.055),0_6px_24px_-5px_rgba(15,23,42,0.09)]
+               dark:shadow-[0_8px_15px_-7px_rgba(255,255,255,0.08),0_5px_20px_-5px_rgba(0,0,0,0.25)]
+              dark:border-zinc-700/50 dark:bg-zinc-900 md:hidden"
       >
         {#each links as link}
+          {@const isActive = active === keyFor(link.href)}
           <li>
-            <a href={link.href} class="block py-2 transition-colors nav-hover" on:click={() => (menuOpen = false)}>
-              {link.name}
+            <a
+              href={link.href}
+              class="relative block rounded-xl px-3 py-2.5 text-base transition-colors nav-hover
+                     {isActive ? 'font-semibold' : 'font-medium'}"
+              aria-current={isActive ? 'page' : undefined}
+              on:click={() => (menuOpen = false)}
+            >
+              <span
+                class="pointer-events-none absolute inset-0 rounded-xl bg-gray-900/[0.05]
+                       transition-opacity duration-200 ease-in-out dark:bg-white/[0.07]"
+                style:opacity={isActive ? '1' : '0'}
+                aria-hidden="true"
+              ></span>
+              <span class="relative">{link.name}</span>
             </a>
           </li>
         {/each}
-        <li class="mt-0 pt-6 mb-0 pb-0 border-t border-gray-200/70 dark:border-zinc-700/50 block"><LanguageToggle extraClasses="text-base pl-3 pr-2" /></li>
+        <li class="mt-1 border-t border-gray-200/70 px-3 pt-2 dark:border-zinc-700/50">
+          <LanguageToggle extraClasses="text-base" />
+        </li>
       </ul>
     {/if}
   </div>
