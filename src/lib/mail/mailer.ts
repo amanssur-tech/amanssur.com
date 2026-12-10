@@ -1,15 +1,62 @@
 // src/lib/mail/mailer.ts
-// Central mail orchestration used by /api/contactForm.ts
+// Central mail orchestration used by /api/contact
 
 import { sendSlackMessage } from "@/lib/slack";
 import { enqueuePending } from "@/lib/data/store";
 import type { QueuedNotification, QueuedAutoResponder } from "@/lib/mail/types";
 import { sendFormNotificationMail, sendAutoReplyMail } from "@/lib/mail";
 
+export type MailFlowResult = {
+  /** True when the submission reached the site owner, or both emails are durably queued. */
+  ok: boolean;
+  /** True when nothing was delivered but the emails are waiting on the queue. */
+  queued: boolean;
+  /** Timestamp right after the notification step. */
+  t2: number;
+};
+
+function reasonOf(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
+}
+
+async function alertSlack(
+  env: Record<string, string>,
+  message: string,
+): Promise<void> {
+  try {
+    await sendSlackMessage(message, env);
+  } catch {
+    // Alerting is best effort; never let it change the outcome.
+  }
+}
+
+/** Returns true when the job is safely on the queue. */
+async function tryQueue(
+  item: QueuedNotification | QueuedAutoResponder,
+  env: Record<string, string>,
+): Promise<boolean> {
+  try {
+    await enqueuePending(item, env);
+    return true;
+  } catch (e) {
+    console.error(`[MAIL-ERROR] could not queue ${item.type}:`, e);
+    return false;
+  }
+}
+
 /**
- * Handles sending of form notification and autoresponder.
- * Falls back to Slack and queue if delivery fails.
- * Returns { ok, queued, t2 } where t2 = timestamp after notification send.
+ * Sends the two emails a submission produces:
+ *
+ *   notification → the site owner, so they know a form arrived (reply-to is the visitor)
+ *   auto-reply   → the visitor, so they know it arrived at all
+ *
+ * The contract:
+ *   both delivered                    → ok, no alert (the emails are the notification)
+ *   anything failed but queued        → ok, the data survives and the queue retries
+ *   notification lost and not queued  → not ok, the visitor is asked to try later
+ *   auto-reply lost and not queued    → still ok (the submission reached the site owner), alerted
+ *
+ * Slack is only touched when the outcome is not the ideal one.
  */
 export async function handleContactMailFlow(params: {
   firstName: string;
@@ -25,7 +72,7 @@ export async function handleContactMailFlow(params: {
   slackCtx: string;
   env: Record<string, string>;
   isProd: boolean;
-}) {
+}): Promise<MailFlowResult> {
   const {
     firstName,
     lastName,
@@ -44,6 +91,36 @@ export async function handleContactMailFlow(params: {
 
   let t2 = Date.now();
   const sendEnv = env;
+  const mode = isProd ? "PROD" : "DEV";
+
+  const notificationJob = {
+    type: "notification",
+    queuedAt: new Date().toISOString(),
+    payload: {
+      firstName,
+      lastName,
+      email,
+      message,
+      lang: lang as "en" | "de",
+      ip,
+      text: notifText,
+      html: notifHtml,
+    },
+  } as QueuedNotification;
+
+  const autoresponderJob = {
+    type: "autoresponder",
+    queuedAt: new Date().toISOString(),
+    payload: {
+      toEmail: email,
+      subject: ar.subject,
+      text: ar.text,
+      html: ar.html,
+      firstName,
+      lastName,
+      lang: lang as "en" | "de",
+    },
+  } as QueuedAutoResponder;
 
   try {
     await sendFormNotificationMail(
@@ -61,68 +138,33 @@ export async function handleContactMailFlow(params: {
     );
     t2 = Date.now();
   } catch (err) {
-    const mode = isProd ? "PROD" : "DEV";
-    console.error(`[MAIL-ERROR] ${mode} notification failed:`, err);
-    try {
-      await sendSlackMessage(
-        `[MAIL-FAIL][${mode}] notif: ${
-          err instanceof Error ? err.message : String(err)
-        }\n${slackCtx}`,
+    // The submission reached neither the site owner nor the queue. Queue both so
+    // the visitor is not asked to retype everything for a failure that is not
+    // their fault — that is what the queue exists for.
+    const notificationQueued = await tryQueue(notificationJob, sendEnv);
+    const autoReplyQueued = await tryQueue(autoresponderJob, sendEnv);
+
+    if (!notificationQueued) {
+      await alertSlack(
         sendEnv,
+        `[MAIL-LOST][${mode}] notification failed and could not be queued — nothing was captured\nReason: ${reasonOf(
+          err,
+        )}\n${slackCtx}`,
       );
-    } catch {
-      // intentionally ignored
+      return { ok: false, queued: false, t2 };
     }
 
-    // Queue fallback for notification
-    try {
-      await enqueuePending(
-        {
-          type: "notification",
-          queuedAt: new Date().toISOString(),
-          payload: {
-            firstName,
-            lastName,
-            email,
-            message,
-            lang: lang as "en" | "de",
-            ip,
-            text: notifText,
-            html: notifHtml,
-          },
-        } as QueuedNotification,
-        sendEnv,
-      );
-    } catch {
-      // intentionally ignored
-    }
-
-    // Queue fallback for autoresponder
-    try {
-      await enqueuePending(
-        {
-          type: "autoresponder",
-          queuedAt: new Date().toISOString(),
-          payload: {
-            toEmail: email,
-            subject: ar.subject,
-            text: ar.text,
-            html: ar.html,
-            firstName,
-            lastName,
-            lang: lang as "en" | "de",
-          },
-        } as QueuedAutoResponder,
-        sendEnv,
-      );
-    } catch {
-      // intentionally ignored
-    }
-
+    await alertSlack(
+      sendEnv,
+      `[MAIL-QUEUED][${mode}] notification failed, both emails queued for retry\nReason: ${reasonOf(
+        err,
+      )}${autoReplyQueued ? "" : "\nNOTE: the auto-reply could not be queued"}\n${slackCtx}`,
+    );
     return { ok: true, queued: true, t2 };
   }
 
-  // Auto‑reply (best effort)
+  // The submission reached the site owner. The auto-reply is still owed to the visitor,
+  // a failure here is queued in every environment, not just DEV.
   try {
     await sendAutoReplyMail(
       {
@@ -134,40 +176,17 @@ export async function handleContactMailFlow(params: {
       sendEnv,
     );
   } catch (e) {
-    const mode = isProd ? "PROD" : "DEV";
-    console.warn(`[MAIL-FAIL][${mode}] autoresponder:`, e);
-    try {
-      await sendSlackMessage(
-        `[MAIL-FAIL][${mode}] autoresponder: ${
-          e instanceof Error ? e.message : String(e)
-        }\n${slackCtx}`,
-        sendEnv,
-      );
-    } catch {
-      // intentionally ignored
-    }
-    if (!isProd) {
-      try {
-        await enqueuePending(
-          {
-            type: "autoresponder",
-            queuedAt: new Date().toISOString(),
-            payload: {
-              toEmail: email,
-              subject: ar.subject,
-              text: ar.text,
-              html: ar.html,
-              firstName,
-              lastName,
-              lang: lang as "en" | "de",
-            },
-          } as QueuedAutoResponder,
-          sendEnv,
-        );
-      } catch {
-        // intentionally ignored
-      }
-    }
+    const queued = await tryQueue(autoresponderJob, sendEnv);
+    await alertSlack(
+      sendEnv,
+      queued
+        ? `[MAIL-QUEUED][${mode}] auto-reply failed, queued for retry\nReason: ${reasonOf(
+            e,
+          )}\n${slackCtx}`
+        : `[MAIL-FAIL][${mode}] auto-reply failed and could not be queued — the visitor gets no confirmation\nReason: ${reasonOf(
+            e,
+          )}\n${slackCtx}`,
+    );
   }
 
   return { ok: true, queued: false, t2 };

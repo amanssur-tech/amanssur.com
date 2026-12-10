@@ -39,6 +39,66 @@ async function hmacSHA256(key: string, message: string): Promise<string> {
 
 export const getEnv = env;
 
+/**
+ * Post one message to the relay, and throw if the relay did not accept it.
+ *
+ * The relay answers with a status code and nothing else is guaranteed, so the
+ * status is the only thing that says whether a message was handed off. Both
+ * senders used to log the status and return normally, which made an HTTP 500
+ * indistinguishable from a delivered email — every caller downstream, including
+ * the queue retry, treated a failed send as success.
+ */
+async function postToRelay(
+  cfEnv: Record<string, string>,
+  body: Record<string, unknown>,
+  label: string,
+): Promise<void> {
+  const relayUrl = env("STELLAR_RELAY_URL", cfEnv);
+  const relayToken = env("STELLAR_RELAY_TOKEN", cfEnv);
+  const hmacSecret = env("STELLAR_HMAC_SECRET", cfEnv);
+
+  if (!relayUrl) {
+    throw new Error(`${label}: STELLAR_RELAY_URL is not defined`);
+  }
+  if (!relayToken) {
+    throw new Error(`${label}: STELLAR_RELAY_TOKEN is not defined`);
+  }
+  if (!hmacSecret) {
+    throw new Error(`${label}: STELLAR_HMAC_SECRET is not defined`);
+  }
+
+  const bodyString = JSON.stringify(body);
+  const signature = await hmacSHA256(hmacSecret, bodyString);
+
+  let response: Response;
+  try {
+    response = await fetch(relayUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Relay-Token": relayToken,
+        "X-Signature": signature,
+      },
+      body: bodyString,
+    });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    throw new Error(`${label}: relay unreachable — ${msg}`);
+  }
+
+  if (!response.ok) {
+    // Body is usually a short error string from the relay; keep it for the log,
+    // trimmed, because it is the only diagnostic we get.
+    const detail = await response.text().catch(() => "");
+    const trimmed = detail.replace(/\s+/g, " ").trim().slice(0, 200);
+    throw new Error(
+      `${label}: relay rejected the message — HTTP ${response.status}${trimmed ? ` — ${trimmed}` : ""}`,
+    );
+  }
+
+  console.log(`[Mail] ${label} accepted by relay (HTTP ${response.status})`);
+}
+
 /** Send the notification email to you (MAIL_TO) using the form@ account. */
 export async function sendFormNotificationMail(
   opts: NotificationMailOptions,
@@ -46,54 +106,19 @@ export async function sendFormNotificationMail(
 ): Promise<void> {
   const { firstName, lastName, email, html, text } = opts;
 
-  const relayUrl = env("STELLAR_RELAY_URL", cfEnv);
-  const relayToken = env("STELLAR_RELAY_TOKEN", cfEnv);
-  const hmacSecret = env("STELLAR_HMAC_SECRET", cfEnv);
-
-  console.log("[Mail] Using relay URL:", relayUrl ? "[REDACTED]" : "undefined");
-
-  if (!relayUrl) {
-    throw new Error("STELLAR_RELAY_URL is not defined");
-  }
-  if (!relayToken) {
-    throw new Error("STELLAR_RELAY_TOKEN is not defined");
-  }
-  if (!hmacSecret) {
-    throw new Error("STELLAR_HMAC_SECRET is not defined");
-  }
-
-  const body = {
-    smtpAccount: "form",
-    to: String(env("MAIL_TO", cfEnv)),
-    from: `${firstName} ${lastName}`,
-    replyTo: `${firstName} ${lastName} <${email}>`,
-    subject: opts.subject,
-    text,
-    html,
-  };
-
-  const bodyString = JSON.stringify(body);
-  const signature = await hmacSHA256(hmacSecret, bodyString);
-
-  console.log("[Mail] Sending to relay: [REDACTED]");
-
-  try {
-    const response = await fetch(relayUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Relay-Token": relayToken,
-        "X-Signature": signature,
-      },
-      body: bodyString,
-    });
-
-    console.log("[Mail] Relay response status:", response.status);
-    const text = await response.text();
-    console.log("[Mail] Relay response text:", text);
-  } catch (err) {
-    console.error("[Mail] Relay fetch error:", err);
-  }
+  await postToRelay(
+    cfEnv,
+    {
+      smtpAccount: "form",
+      to: String(env("MAIL_TO", cfEnv)),
+      from: `${firstName} ${lastName}`,
+      replyTo: `${firstName} ${lastName} <${email}>`,
+      subject: opts.subject,
+      text,
+      html,
+    },
+    "notification",
+  );
 }
 
 /** Send the auto‑reply to the client using the autoreply@ account. */
@@ -101,52 +126,17 @@ export async function sendAutoReplyMail(
   opts: AutoReplyMailOptions,
   cfEnv: Record<string, string>,
 ): Promise<void> {
-  const relayUrl = env("STELLAR_RELAY_URL", cfEnv);
-  const relayToken = env("STELLAR_RELAY_TOKEN", cfEnv);
-  const hmacSecret = env("STELLAR_HMAC_SECRET", cfEnv);
-
-  console.log("[Mail] Using relay URL:", relayUrl ? "[REDACTED]" : "undefined");
-
-  if (!relayUrl) {
-    throw new Error("STELLAR_RELAY_URL is not defined");
-  }
-  if (!relayToken) {
-    throw new Error("STELLAR_RELAY_TOKEN is not defined");
-  }
-  if (!hmacSecret) {
-    throw new Error("STELLAR_HMAC_SECRET is not defined");
-  }
-
-  const body = {
-    smtpAccount: "autoreply",
-    to: opts.toEmail,
-    from: String(env("MAIL_FROM_AUTOREPLY", cfEnv)),
-    replyTo: String(env("MAIL_TO", cfEnv)),
-    subject: opts.subject,
-    text: opts.text,
-    html: opts.html,
-  };
-
-  const bodyString = JSON.stringify(body);
-  const signature = await hmacSHA256(hmacSecret, bodyString);
-
-  console.log("[Mail] Sending to relay: [REDACTED]");
-
-  try {
-    const response = await fetch(relayUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Relay-Token": relayToken,
-        "X-Signature": signature,
-      },
-      body: bodyString,
-    });
-
-    console.log("[Mail] Relay response status:", response.status);
-    const text = await response.text();
-    console.log("[Mail] Relay response text:", text);
-  } catch (err) {
-    console.error("[Mail] Relay fetch error:", err);
-  }
+  await postToRelay(
+    cfEnv,
+    {
+      smtpAccount: "autoreply",
+      to: opts.toEmail,
+      from: String(env("MAIL_FROM_AUTOREPLY", cfEnv)),
+      replyTo: String(env("MAIL_TO", cfEnv)),
+      subject: opts.subject,
+      text: opts.text,
+      html: opts.html,
+    },
+    "auto-reply",
+  );
 }

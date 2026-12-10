@@ -181,6 +181,12 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
 
     t2 = result.t2;
 
+    // Nothing was delivered and nothing was stored: say so instead of claiming
+    // the message went through. The form shows this text as its error message.
+    if (!result.ok) {
+      return new Response(formI18n.errorUnavailable, { status: 502 });
+    }
+
     if (result.queued) {
       return new Response(JSON.stringify({ ok: true, queued: true }), {
         status: 200,

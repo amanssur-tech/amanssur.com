@@ -61,6 +61,7 @@ export default {
     updatedOn: "Updated",
     allLanguages: "All",
     filterLabel: "Filter by language",
+    medium: "I also publish my articles on ",
     detail: {
       back: "← All articles",
     },
@@ -78,6 +79,8 @@ export default {
       submit: "Send Message",
       success: "✅ Message sent successfully! I’ll get back to you soon.",
       error: "Oops! Something went wrong. Please try again.",
+      errorUnavailable:
+        "Sorry — the server cannot take your message right now. Please try again at a later time.",
       rateLimit:
         "You’re sending messages too quickly. Please wait a moment before trying again.",
       sending: "Sending...",

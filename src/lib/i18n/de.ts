@@ -62,6 +62,7 @@ export default {
     updatedOn: "Aktualisiert",
     allLanguages: "Alle",
     filterLabel: "Nach Sprache filtern",
+    medium: "Ich veröffentliche meine Artikel auch auf ",
     detail: {
       back: "← Alle Artikel",
     },
@@ -81,6 +82,8 @@ export default {
       success:
         "✅ Nachricht erfolgreich gesendet! Ich melde mich bald bei dir.",
       error: "Hoppla! Etwas ist schief gelaufen. Bitte versuche es erneut.",
+      errorUnavailable:
+        "Entschuldigung — der Server kann deine Nachricht gerade nicht annehmen. Bitte versuche es zu einem späteren Zeitpunkt erneut.",
       rateLimit:
         "Du sendest Nachrichten zu schnell. Bitte warte einen Moment, bevor du es erneut versuchst.",
       sending: "Wird gesendet...",

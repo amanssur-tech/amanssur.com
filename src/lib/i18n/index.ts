@@ -55,6 +55,7 @@ export type TranslationSchema = {
     updatedOn: string;
     allLanguages: string;
     filterLabel: string;
+    medium: string;
     detail: {
       back: string;
     };
@@ -71,6 +72,7 @@ export type TranslationSchema = {
       submit: string;
       success: string;
       error: string;
+      errorUnavailable: string;
       rateLimit: string;
       sending: string;
       invalid: string;
