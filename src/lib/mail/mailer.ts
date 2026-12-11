@@ -7,9 +7,9 @@ import type { QueuedNotification, QueuedAutoResponder } from "@/lib/mail/types";
 import { sendFormNotificationMail, sendAutoReplyMail } from "@/lib/mail";
 
 export type MailFlowResult = {
-  /** True when the submission reached the site owner, or both emails are durably queued. */
+  /** True when the site owner's notification was delivered or durably queued. */
   ok: boolean;
-  /** True when nothing was delivered but the emails are waiting on the queue. */
+  /** True when the site owner's notification is waiting on the queue. */
   queued: boolean;
   /** Timestamp right after the notification step. */
   t2: number;
@@ -52,7 +52,7 @@ async function tryQueue(
  *
  * The contract:
  *   both delivered                    → ok, no alert (the emails are the notification)
- *   anything failed but queued        → ok, the data survives and the queue retries
+ *   notification failed but queued    → ok, the submission survives and the queue retries
  *   notification lost and not queued  → not ok, the visitor is asked to try later
  *   auto-reply lost and not queued    → still ok (the submission reached the site owner), alerted
  *
@@ -138,13 +138,8 @@ export async function handleContactMailFlow(params: {
     );
     t2 = Date.now();
   } catch (err) {
-    // The submission reached neither the site owner nor the queue. Queue both so
-    // the visitor is not asked to retype everything for a failure that is not
-    // their fault — that is what the queue exists for.
-    const notificationQueued = await tryQueue(notificationJob, sendEnv);
-    const autoReplyQueued = await tryQueue(autoresponderJob, sendEnv);
-
-    if (!notificationQueued) {
+    // Preserve the submission before queuing a receipt for the visitor.
+    if (!(await tryQueue(notificationJob, sendEnv))) {
       await alertSlack(
         sendEnv,
         `[MAIL-LOST][${mode}] notification failed and could not be queued — nothing was captured\nReason: ${reasonOf(
@@ -154,11 +149,15 @@ export async function handleContactMailFlow(params: {
       return { ok: false, queued: false, t2 };
     }
 
+    const autoReplyQueued = await tryQueue(autoresponderJob, sendEnv);
+    const queueSummary = autoReplyQueued
+      ? "both emails queued for retry"
+      : "notification queued for retry; auto-reply could not be queued";
     await alertSlack(
       sendEnv,
-      `[MAIL-QUEUED][${mode}] notification failed, both emails queued for retry\nReason: ${reasonOf(
+      `[MAIL-QUEUED][${mode}] notification failed, ${queueSummary}\nReason: ${reasonOf(
         err,
-      )}${autoReplyQueued ? "" : "\nNOTE: the auto-reply could not be queued"}\n${slackCtx}`,
+      )}\n${slackCtx}`,
     );
     return { ok: true, queued: true, t2 };
   }
