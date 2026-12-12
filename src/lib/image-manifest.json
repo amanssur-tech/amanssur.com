@@ -1,5 +1,5 @@
 {
-  "/portfolio/case-intake-automation.webp": {
+  "/images/projects/case-intake-automation.webp": {
     "width": 1671,
     "height": 941,
     "variants": [
@@ -8,9 +8,9 @@
       1080,
       1440
     ],
-    "jpeg": "/portfolio/case-intake-automation.jpg"
+    "jpeg": "/images/projects/case-intake-automation.jpg"
   },
-  "/portfolio/viz-dashboard.webp": {
+  "/images/projects/viz-dashboard.webp": {
     "width": 1672,
     "height": 941,
     "variants": [
@@ -19,9 +19,9 @@
       1080,
       1440
     ],
-    "jpeg": "/portfolio/viz-dashboard.jpg"
+    "jpeg": "/images/projects/viz-dashboard.jpg"
   },
-  "/portfolio/before-after.webp": {
+  "/images/projects/before-after.webp": {
     "width": 1585,
     "height": 992,
     "variants": [
@@ -29,9 +29,9 @@
       720,
       1080
     ],
-    "jpeg": "/portfolio/before-after.jpg"
+    "jpeg": "/images/projects/before-after.jpg"
   },
-  "/portfolio/case-intake-canvas.webp": {
+  "/images/projects/case-intake-canvas.webp": {
     "width": 1600,
     "height": 1000,
     "variants": [
@@ -41,7 +41,7 @@
     ],
     "jpeg": null
   },
-  "/portfolio/case-intake-followup.webp": {
+  "/images/projects/case-intake-followup.webp": {
     "width": 1600,
     "height": 1000,
     "variants": [
@@ -51,7 +51,7 @@
     ],
     "jpeg": null
   },
-  "/portfolio/case-intake-form.webp": {
+  "/images/projects/case-intake-form.webp": {
     "width": 880,
     "height": 2078,
     "variants": [
@@ -60,7 +60,7 @@
     ],
     "jpeg": null
   },
-  "/portfolio/case-intake-sheet.webp": {
+  "/images/projects/case-intake-sheet.webp": {
     "width": 1400,
     "height": 442,
     "variants": [
@@ -70,7 +70,7 @@
     ],
     "jpeg": null
   },
-  "/portfolio/case-intake-slack.webp": {
+  "/images/projects/case-intake-slack.webp": {
     "width": 1400,
     "height": 1204,
     "variants": [
@@ -80,7 +80,7 @@
     ],
     "jpeg": null
   },
-  "/portfolio/tree-pdf.webp": {
+  "/images/projects/tree-pdf.webp": {
     "width": 1792,
     "height": 2128,
     "variants": [
@@ -91,7 +91,7 @@
     ],
     "jpeg": null
   },
-  "/portfolio/tree-render.webp": {
+  "/images/projects/tree-render.webp": {
     "width": 1792,
     "height": 1327,
     "variants": [
@@ -102,7 +102,7 @@
     ],
     "jpeg": null
   },
-  "/portfolio/viz-case-studies.webp": {
+  "/images/projects/viz-case-studies.webp": {
     "width": 1792,
     "height": 2168,
     "variants": [
@@ -113,7 +113,7 @@
     ],
     "jpeg": null
   },
-  "/portfolio/viz-line-chart.webp": {
+  "/images/projects/viz-line-chart.webp": {
     "width": 1792,
     "height": 1242,
     "variants": [

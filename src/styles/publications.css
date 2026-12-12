@@ -293,7 +293,7 @@
    Kept outside @layer components on purpose. Both wrappers put `space-y-6` on
    the article, and Tailwind's space utilities live in the utilities layer, which
    beats every layered rule regardless of specificity. These rules started life
-   in WorkDetail's scoped <style> block, which was unlayered, so staying unlayered
+   in ProjectDetail's scoped <style> block, which was unlayered, so staying unlayered
    is what preserves the original rhythm: 40px above an h2, 16px below a
    paragraph, 8px between list items.
 --------------------------- */

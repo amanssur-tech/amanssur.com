@@ -17,9 +17,10 @@ export default [
   ...tseslint.configs.recommended,
 
   {
-    // Plain Node scripts and config files: an .mjs file has no ambient globals,
-    // so `console`, `URL` and friends would otherwise trip no-undef.
-    files: ["**/*.{js,mjs}"],
+    // Node scripts and the root config files only: an .mjs file has no ambient
+    // globals, so `console`, `URL` and friends would otherwise trip no-undef.
+    // Browser-side .js must not get node globals, or a stray `process` lints clean.
+    files: ["*.{js,mjs,cjs}", "scripts/**/*.{js,mjs}", ".local/**/*.{js,mjs}"],
     languageOptions: {
       globals: {
         ...globals.node,

@@ -10,7 +10,7 @@
   const fallbackImage = '/images/og-banner.jpg';
   const imageSrc = heroImage?.length ? heroImage : fallbackImage;
 
-  // WebP with a JPEG fallback; see WorkDetail for why AVIF was dropped.
+  // WebP with a JPEG fallback; see ProjectDetail for why AVIF was dropped.
   const buildImageSet = (src: string) => {
     const match = src.match(/\.(avif|webp|jpe?g)$/i);
     if (!match) {

@@ -24,7 +24,7 @@ Non fluffy version, just the essentials:
 - **Svelte**: Powers interactive bits like forms and UI components.
 - **Tailwind CSS**: Utility first styling for fast, consistent layouts.
 - **Cloudflare Pages**: Static hosting with a global CDN for fast delivery.
-- **Cloudflare Functions / services**: For background tasks and automations.
+- **Cloudflare Workers**: deployable scripts for background tasks and automations.
 
 ## 💡 Key features
 
@@ -32,7 +32,7 @@ Non fluffy version, just the essentials:
 - **Portfolio and CV section** that highlights my background, skills, and experience.
 - **Downloadable CV** in multiple variants, optimized for sharing and printing.
 - **Contact form** with validation and a human friendly design.
-- **Service and automation scripts** under `/services` for things like mail handling or digests.
+- **Service and automation scripts** under `/workers` for things like mail handling or digests.
 
 _(Some of these features are work in progress, the repository evolves together with my CV and portfolio.)_
 
@@ -46,7 +46,18 @@ _(Some of these features are work in progress, the repository evolves together w
   - **`components`**: Reusable UI parts (navigation, footer, contact form, etc.)
   - **`wrappers`**: Layout and page wrappers
   - **`lib`**: Shared utilities such as translations and validation helpers
-- **`/services`**: Automation and integration scripts
+- **`/workers`**: Automation and integration scripts
+
+## 🧷 Toolchain pins
+
+- **Node `24.24.0`** — `.nvmrc`; this is the file Cloudflare Pages reads. `engines` in
+  `package.json` documents the same line, but the Pages v3 build image ignores `engines`.
+- **pnpm `12.29.0`** — `packageManager`; Pages installs it through Corepack.
+
+**Revisit by December 2027.** Node 24 gets security fixes until 30 Apr 2028; pnpm 12 has no
+announced end of support. Then move Node to 26 (or 28, if LTS) once the Pages build image
+ships it — Node 25 and later no longer bundle Corepack, which is how Pages honours
+`packageManager` — and pnpm to 13 once it is stable. Tracked as `I074` in `.local/scheduled.md`.
 
 ## 🚀 Local development
 

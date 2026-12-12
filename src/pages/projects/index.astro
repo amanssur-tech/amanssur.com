@@ -10,7 +10,7 @@ import { getProjectMeta } from '../../content/projects';
 const lang =
   ((Astro.locals as Record<string, unknown>).lang as Lang | undefined) ??
   resolveLang({ cookies: Astro.cookies, acceptLanguage: Astro.request.headers.get('accept-language') });
-const page = 'work';
+const page = 'projects';
 const projects = (await getCollection('projects'))
   .filter((project) => getProjectMeta(project.id)?.published)
   .sort((a, b) =>

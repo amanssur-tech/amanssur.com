@@ -1,5 +1,5 @@
-onlyBuiltDependencies:
-  - esbuild
-  - sharp
-  - svelte-preprocess
-  - workerd
+allowBuilds:
+  esbuild: true
+  sharp: true
+  svelte-preprocess: true
+  workerd: true

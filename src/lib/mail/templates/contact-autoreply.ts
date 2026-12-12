@@ -46,7 +46,7 @@ export function buildAutoReply(p: AutoReplyParams) {
     t.regards,
     "",
     "Amanullah Manssur",
-    "IT & Web Solutions Consultant",
+    "Solutions Engineer",
     "",
     "📧 hi@amanssur.com",
     "🌐 amanssur.com",
@@ -90,7 +90,7 @@ export function buildAutoReply(p: AutoReplyParams) {
         </td>
         <td valign="middle" style="line-height:1.4; font-size:16px;">
           <strong style="font-size:16px;">Amanullah Manssur</strong><br>
-          <span class="dm-muted" style="color:#555; font-size:16px;">IT &amp; Web Solutions Consultant</span>
+          <span class="dm-muted" style="color:#555; font-size:16px;">Solutions Engineer</span>
         </td>
       </tr>
     </table>

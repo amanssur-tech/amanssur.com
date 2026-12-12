@@ -56,7 +56,7 @@ const ogImageAltText = ogImageAlt ?? 'Amanullah Manssur, Solutions Engineer';
 type Crumb = { '@type': 'ListItem'; position: number; name: string; item: string };
 
 const pageLabel: Record<string, string> = {
-  work: 'Projects',
+  projects: 'Projects',
   articles: 'Articles',
   cv: 'CV',
   legal: 'Legal',
@@ -75,7 +75,7 @@ if (pageLabel[page]) {
   });
 }
 
-if (page === 'workdetail') {
+if (page === 'projectdetail') {
   crumbs.push(
     {
       '@type': 'ListItem',
@@ -115,7 +115,7 @@ const showBreadcrumb = crumbs.length > 1;
 const breadcrumbLd = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs };
 
 const itemListLd =
-  page === 'work' && projects.length
+  page === 'projects' && projects.length
     ? {
         '@context': 'https://schema.org',
         '@type': 'ItemList',

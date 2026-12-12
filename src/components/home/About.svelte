@@ -15,7 +15,6 @@
   onMount(() => {
     const cleanup = () => {};
     const isXL = window.matchMedia('(min-width: 1200px)').matches;
-    console.log('isXL?', isXL, 'viewport', window.innerWidth); // debug
     if (!isXL) return cleanup; // bail early for smaller screens
 
     hasAnimated = location.hash === '#about';

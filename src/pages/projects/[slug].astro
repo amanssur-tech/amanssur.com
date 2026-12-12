@@ -13,14 +13,16 @@ const projectsDe = await getCollection('projectsDe');
 const { slug } = Astro.params;
 
 if (!slug) {
-  return Astro.redirect('/404', 404);
+  Astro.response.status = 404;
+  return Astro.rewrite('/404');
 }
 
 const project = projects.find((entry) => projectKey(entry) === slug);
 const meta = project ? getProjectMeta(project.id) : undefined;
 
 if (!project || !meta || !meta.published) {
-  return Astro.redirect('/404', 404);
+  Astro.response.status = 404;
+  return Astro.rewrite('/404');
 }
 
 const lang =
@@ -37,7 +39,7 @@ const metaTitle = `${localizedTitle} | ${workMeta.metaTitle}`;
 ---
 <BaseLayout
   lang={lang}
-  page="workdetail"
+  page="projectdetail"
   projectEntry={localizedEntry}
   metaTitle={metaTitle}
   metaDescription={localizedDescription}
