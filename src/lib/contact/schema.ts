@@ -59,9 +59,26 @@ const WINDOW_MS = 60_000; // 1 minute
 const MAX_PER_WINDOW = 5; // max submissions per IP per WINDOW_MS
 
 const rl = new Map<string, { count: number; windowStart: number }>();
+// An isolate lives for a long time, so an unbounded map is a leak: prune expired
+// windows once it grows past this many distinct IPs. Live entries beyond the cap
+// are dropped oldest-first; a dropped IP simply starts a fresh window.
+const MAX_ENTRIES = 5_000;
+
+function prune(now: number): void {
+  if (rl.size < MAX_ENTRIES) return;
+  for (const [key, entry] of rl) {
+    if (now - entry.windowStart > WINDOW_MS) rl.delete(key);
+  }
+  while (rl.size >= MAX_ENTRIES) {
+    const oldest = rl.keys().next().value;
+    if (oldest === undefined) break;
+    rl.delete(oldest);
+  }
+}
 
 export function checkRateLimit(ip: string): boolean {
   const now = Date.now();
+  prune(now);
   const e = rl.get(ip);
   if (!e) {
     rl.set(ip, { count: 1, windowStart: now });
@@ -80,13 +97,13 @@ export function checkRateLimit(ip: string): boolean {
 
 export const ContactSchema = z
   .object({
-    firstName: z.string().min(1, "firstName required"),
-    lastName: z.string().min(1, "lastName required"),
-    email: z.string().email("invalid email"),
-    phone: z.string().optional(),
-    company: z.string().optional(),
-    website: z.string().optional(),
-    message: z.string().min(1, "message required"),
+    firstName: z.string().min(1, "firstName required").max(50, "firstName too long"),
+    lastName: z.string().min(1, "lastName required").max(50, "lastName too long"),
+    email: z.string().email("invalid email").max(100, "email too long"),
+    phone: z.string().max(25, "phone too long").optional(),
+    company: z.string().max(100, "company too long").optional(),
+    website: z.string().max(200, "website too long").optional(),
+    message: z.string().min(1, "message required").max(1000, "message too long"),
     reason: z.enum([
       "recruitment",
       "collaboration",
@@ -94,10 +111,12 @@ export const ContactSchema = z
       "interview",
       "other",
     ] as [Reason, ...Reason[]]),
-    subjectOther: z.string().optional(),
+    subjectOther: z.string().max(100, "subject too long").optional(),
     lang: z.enum(["en", "de"]),
+    // Consent is required; the form sends "on" for a checked box, normalized in parseAndValidate.
+    consent: z.string().refine((v) => v === "true", "consent required"),
     // Honeypot — must be blank
-    middleName: z.string().optional().default(""),
+    middleName: z.string().max(100).optional().default(""),
   })
   .superRefine((data, ctx) => {
     // Honeypot trigger
@@ -108,13 +127,8 @@ export const ContactSchema = z
       });
     }
 
-    // Disposable / disallowed email domains
-    if (!isAllowedEmail(data.email)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "Email domain not allowed.",
-      });
-    }
+    // Disposable / disallowed email domains are checked by the API route, which
+    // knows about EMAIL_ALLOWLIST; checking here would reject allowlisted addresses.
 
     // If reason is 'other', subjectOther should be present (short but non-empty)
     if (data.reason === "other") {
@@ -154,6 +168,9 @@ export function parseAndValidate(form: FormData): {
   if (reasonVal !== "other" && "subject" in obj) {
     delete obj.subject;
   }
+
+  // A checked checkbox submits "on"; normalize it to what the schema expects.
+  obj.consent = obj.consent === "on" || obj.consent === "true" ? "true" : "";
 
   const parsed = ContactSchema.safeParse(obj);
   if (!parsed.success) {

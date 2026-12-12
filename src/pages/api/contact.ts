@@ -52,9 +52,37 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
     const parsedLang: Lang = data.lang === "de" ? "de" : "en";
     const formI18n = getProps(parsedLang, "contact").form;
 
+    // The Svelte form always asks for JSON. A browser without JS posts the form
+    // itself and expects a page back, so answer with a small HTML document there.
+    const accept = request.headers.get("accept") ?? "";
+    const wantsHtml =
+      accept.includes("text/html") && !accept.includes("application/json");
+    const htmlPage = (status: number, message: string): Response => {
+      const title = parsedLang === "de" ? "Kontakt" : "Contact";
+      const back =
+        parsedLang === "de" ? "Zurück zur Startseite" : "Back to the homepage";
+      return new Response(
+        `<!doctype html><html lang="${parsedLang}"><head><meta charset="utf-8">` +
+          `<meta name="viewport" content="width=device-width,initial-scale=1">` +
+          `<title>${title}</title></head><body style="font-family:system-ui,sans-serif;` +
+          `max-width:36rem;margin:4rem auto;padding:0 1rem;line-height:1.6">` +
+          `<p>${message}</p><p><a href="/">${back}</a></p></body></html>`,
+        { status, headers: { "Content-Type": "text/html; charset=utf-8" } },
+      );
+    };
+    const reply = (status: number, message: string, json?: unknown): Response =>
+      wantsHtml
+        ? htmlPage(status, message)
+        : json === undefined
+          ? new Response(message, { status })
+          : new Response(JSON.stringify(json), {
+              status,
+              headers: { "Content-Type": "application/json" },
+            });
+
     // Rate limit check
     if (!checkRateLimit(ip)) {
-      return new Response(formI18n.rateLimit, { status: 429 });
+      return reply(429, formI18n.rateLimit);
     }
 
     // Validate & parse using centralized schema
@@ -62,7 +90,7 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
     try {
       ({ data: parsedData } = parseAndValidate(formData));
     } catch {
-      return new Response(formI18n.invalid, { status: 400 });
+      return reply(400, formI18n.invalid);
     }
     const t1 = Date.now();
     let t2 = t1; // will be updated right after notification send succeeds
@@ -84,7 +112,7 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
             `[DISPOSABLE-EMAIL] Blocked submission from ${parsedData.email} (domain: ${domain || "n/a"}, ip: ${ip})`,
           );
         }
-        return new Response(formI18n.invalid, { status: 400 });
+        return reply(400, formI18n.invalid);
       }
     }
 
@@ -184,14 +212,11 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
     // Nothing was delivered and nothing was stored: say so instead of claiming
     // the message went through. The form shows this text as its error message.
     if (!result.ok) {
-      return new Response(formI18n.errorUnavailable, { status: 502 });
+      return reply(502, formI18n.errorUnavailable);
     }
 
     if (result.queued) {
-      return new Response(JSON.stringify({ ok: true, queued: true }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      });
+      return reply(200, formI18n.success, { ok: true, queued: true });
     }
 
     const t3 = Date.now();
@@ -201,10 +226,7 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
       );
     }
 
-    return new Response(JSON.stringify({ ok: true }), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    });
+    return reply(200, formI18n.success, { ok: true });
   } catch (err) {
     const formI18n = getProps("en", "contact").form; // fallback to English
     console.error("Contact form error:", err);

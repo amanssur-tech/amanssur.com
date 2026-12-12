@@ -99,6 +99,7 @@
       { threshold: .88 }
     );
     observer.observe(formWrapper);
+    return () => observer.disconnect();
   });
 </script>
 
@@ -114,6 +115,8 @@
       {/if}
 
       <form
+        method="POST"
+        action="/api/contact"
         on:submit={handleSubmit}
         class="space-y-4"
         transition:fade
