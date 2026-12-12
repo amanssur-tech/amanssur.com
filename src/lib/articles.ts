@@ -22,14 +22,25 @@ export const publishedArticles = (entries: ArticleEntry[]) =>
 /** ~220 words a minute, rounded up, never zero. */
 export const readingMinutes = (body?: string) => {
   const words = (body ?? '').trim().split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.round(words / 220));
+  return Math.max(1, Math.ceil(words / 220));
 };
 
 /** Formatted in the reader's UI language, not the article's. The overview card
  *  uses the abbreviated month: at three columns the full month makes the
- *  dateline wrap on any card that also carries a language pill. */
-export const formatArticleDate = (date: Date, uiLang: string, style: 'long' | 'short' = 'long') =>
-  new Intl.DateTimeFormat(uiLang, { day: 'numeric', month: style, year: 'numeric' }).format(date);
+ *  dateline wrap on any card that also carries a language pill. Dates are
+ *  calendar dates (parsed as UTC midnight), so they must be formatted in UTC:
+ *  otherwise a reader west of UTC sees the previous day. */
+export const formatArticleDate = (
+  date: Date,
+  uiLang: string,
+  style: 'long' | 'short' = 'long'
+) =>
+  new Intl.DateTimeFormat(uiLang, {
+    day: 'numeric',
+    month: style,
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
 
 /** The language the article is written in, named in the reader's UI language. */
 export const languageName = (code: string, uiLang: string) => {

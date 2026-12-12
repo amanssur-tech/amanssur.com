@@ -177,7 +177,7 @@ const itemListLd =
 
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={page === 'articledetail' ? 'article' : 'website'} />
     <meta property="og:url" content={`https://amanssur.com${Astro.url.pathname}`} />
     <meta property="og:site_name" content="Amanullah Manssur" />
     <meta property="og:image" content={ogImageUrl} />
@@ -304,32 +304,23 @@ const itemListLd =
       }
     </script>
 
-    <script is:inline type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "url": "https://amanssur.com",
-        "potentialAction": {
-          "@type": "SearchAction",
-          "target": "https://amanssur.com/?q={search_term_string}",
-          "query-input": "required name=search_term_string"
-        }
-      }
-    </script>
-
-    <script is:inline type="application/ld+json">
-      {
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify({
         "@context": "https://schema.org",
         "@type": "WebPage",
-        "name": "Amanullah Manssur — Solutions Engineer",
-        "url": "https://amanssur.com",
-        "primaryEntity": {
+        name: title,
+        url: `https://amanssur.com${Astro.url.pathname}`,
+        inLanguage: lang,
+        isPartOf: { "@type": "WebSite", url: "https://amanssur.com" },
+        primaryEntity: {
           "@type": "Person",
-          "name": "Amanullah Manssur",
-          "url": "https://amanssur.com"
-        }
-      }
-    </script>
+          name: "Amanullah Manssur",
+          url: "https://amanssur.com",
+        },
+      })}
+    />
   </head>
   <body class={`${page}`}>
     <Root lang={lang} page={page} projects={projects} projectEntry={projectEntry} articles={articles} articleEntry={articleEntry} client:load />

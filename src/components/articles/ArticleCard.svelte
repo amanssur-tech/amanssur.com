@@ -7,6 +7,8 @@
   export let dateLabel: string;
   export let minutes: number;
   export let readTime: string;
+  export let ariaLabel: string;
+  export let langCode: string;
   export let tags: string[] = [];
   // optional wide cover (2.4:1), shown as a band across the top of the card
   export let cover: string | undefined = undefined;
@@ -15,7 +17,7 @@
 <a
   href={`/articles/${slug}`}
   class="group flex h-full flex-col overflow-hidden rounded-3xl border border-black/10 bg-white/90 text-start shadow-lg shadow-black/5 transition hover:-translate-y-1 hover:shadow-xl dark:border-white/10 dark:bg-zinc-900/70 dark:shadow-black/60"
-  aria-label={`Read ${title}`}
+  aria-label={ariaLabel}
 >
   {#if cover}
     <div class="aspect-[24/10] w-full shrink-0 overflow-hidden bg-zinc-100 dark:bg-zinc-800">
@@ -39,8 +41,8 @@
       <time datetime={dateISO}>{dateLabel}</time>
     </div>
 
-    <h3 class="mt-4 text-xl font-semibold text-gray-900 group-hover:underline dark:text-white" dir="auto">{title}</h3>
-    <p class="mt-3 text-base text-gray-600 line-clamp-3 dark:text-gray-300" dir="auto">{description}</p>
+    <h3 class="mt-4 text-xl font-semibold text-gray-900 group-hover:underline dark:text-white" dir="auto" lang={langCode || undefined}>{title}</h3>
+    <p class="mt-3 text-base text-gray-600 line-clamp-3 dark:text-gray-300" dir="auto" lang={langCode || undefined}>{description}</p>
 
     {#if tags.length}
       <div class="mt-auto flex flex-wrap gap-2 pt-5">

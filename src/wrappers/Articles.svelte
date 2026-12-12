@@ -31,6 +31,9 @@
     dateLabel: formatArticleDate(entry.data.publishedAt, $lang, 'short'),
     minutes: readingMinutes(entry.body),
     readTime: copy.readTime,
+    ariaLabel: `${copy.readArticle}: ${entry.data.title}`,
+    // BCP-47 code of the article itself, for lang on the title and description
+    langCode: entry.data.lang,
     tags: entry.data.tags,
     cover: entry.data.cover,
   }));

@@ -59,6 +59,7 @@ export default {
     empty: "Noch nichts veröffentlicht – der erste Text ist in Arbeit.",
     readTime: "Min.",
     readTimeLong: "Min. Lesezeit",
+    readArticle: "Artikel lesen",
     updatedOn: "Aktualisiert",
     allLanguages: "Alle",
     filterLabel: "Nach Sprache filtern",

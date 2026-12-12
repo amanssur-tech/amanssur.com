@@ -52,6 +52,7 @@ export type TranslationSchema = {
     empty: string;
     readTime: string;
     readTimeLong: string;
+    readArticle: string;
     updatedOn: string;
     allLanguages: string;
     filterLabel: string;

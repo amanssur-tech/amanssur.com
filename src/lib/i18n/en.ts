@@ -58,6 +58,7 @@ export default {
     empty: "Nothing published yet — the first piece is in the works.",
     readTime: "min",
     readTimeLong: "min read",
+    readArticle: "Read article",
     updatedOn: "Updated",
     allLanguages: "All",
     filterLabel: "Filter by language",

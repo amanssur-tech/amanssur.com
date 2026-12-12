@@ -20,6 +20,7 @@
 
   let open = false;
   let buttonEl: HTMLButtonElement;
+  let rootEl: HTMLDivElement;
 
   // Close dropdown when clicking outside
   function handleWindowClick(e: MouseEvent) {
@@ -30,10 +31,15 @@
   function handleKeyDown(e: KeyboardEvent) {
   if (!open) return;
 
-  const items = document.querySelectorAll('[data-langtoggle-root] ul button');
+  // Only this toggle's own options: the page can carry a second instance (mobile
+  // menu), and a document-wide query would mix both lists together.
+  const items = rootEl
+    ? Array.from(rootEl.querySelectorAll<HTMLButtonElement>('ul button'))
+    : [];
   if (items.length === 0) return;
-  const first = items[0] as HTMLElement;
-  const last = items[items.length - 1] as HTMLElement;
+  const first = items[0]!;
+  const last = items[items.length - 1]!;
+  const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement);
 
   if (e.key === 'Escape') {
     e.preventDefault();
@@ -51,14 +57,16 @@
   } 
   else if (e.key === 'ArrowDown') {
     e.preventDefault();
-    const currentIndex = Array.from(items).indexOf(document.activeElement as HTMLElement);
-    const next = currentIndex === items.length - 1 ? first : (items[currentIndex + 1] as HTMLElement);
+    const next = currentIndex === -1 || currentIndex === items.length - 1
+      ? first
+      : items[currentIndex + 1]!;
     next.focus();
   } 
   else if (e.key === 'ArrowUp') {
     e.preventDefault();
-    const currentIndex = Array.from(items).indexOf(document.activeElement as HTMLElement);
-    const prev = currentIndex === 0 ? last : (items[currentIndex - 1] as HTMLElement);
+    const prev = currentIndex === -1 || currentIndex === 0
+      ? last
+      : items[currentIndex - 1]!;
     prev.focus();
   }
 }
@@ -74,7 +82,7 @@
   }
 </script>
 
-<div class="relative inline-block text-sm " data-langtoggle-root>
+<div class="relative inline-block text-sm " data-langtoggle-root bind:this={rootEl}>
   <!-- Button -->
   <button
     type="button"
