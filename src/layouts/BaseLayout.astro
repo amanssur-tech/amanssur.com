@@ -4,10 +4,9 @@ import { dimensionsFor, ogImageFor, srcsetFor } from '../lib/responsive';
 import { translations } from '../lib/i18n';
 import { getProjectMeta } from '../content/projects';
 import type { CollectionEntry } from 'astro:content';
+import type { ArticleSummary, ProjectSummary } from '../lib/summaries';
 
 type LangKey = keyof typeof translations;
-type ProjectEntry = CollectionEntry<'projects'>;
-type ArticleEntry = CollectionEntry<'articles'>;
 
 const {
   lang = 'en',
@@ -25,10 +24,10 @@ const {
   lang?: LangKey;
   page?: string;
   noindex?: boolean;
-  projects?: ProjectEntry[];
-  projectEntry?: ProjectEntry | null;
-  articles?: ArticleEntry[];
-  articleEntry?: ArticleEntry | null;
+  projects?: ProjectSummary[];
+  projectEntry?: CollectionEntry<'projects'> | null;
+  articles?: ArticleSummary[];
+  articleEntry?: CollectionEntry<'articles'> | null;
   metaTitle?: string;
   metaDescription?: string;
   ogImage?: string;

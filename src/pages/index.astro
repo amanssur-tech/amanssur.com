@@ -6,6 +6,7 @@ import type { Lang } from '../lib/i18n';
 import { getCollection } from 'astro:content';
 import { getProjectMeta } from '../content/projects';
 import { publishedArticles } from '../lib/articles';
+import { articleSummary, projectSummary } from '../lib/summaries';
 
 const lang =
   ((Astro.locals as Record<string, unknown>).lang as Lang | undefined) ??
@@ -16,7 +17,8 @@ const projects = (await getCollection('projects'))
   .filter((project) => getProjectMeta(project.id)?.published)
   .sort((a, b) =>
     (getProjectMeta(a.id)?.copy.en.title ?? '').localeCompare(getProjectMeta(b.id)?.copy.en.title ?? ''),
-  );
-const articles = publishedArticles(await getCollection('articles'));
+  )
+  .map(projectSummary);
+const articles = publishedArticles(await getCollection('articles')).map(articleSummary);
 ---
 <BaseLayout lang={lang} page={page} projects={projects} articles={articles} />

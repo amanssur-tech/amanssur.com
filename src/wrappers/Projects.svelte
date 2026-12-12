@@ -1,12 +1,12 @@
 <script lang="ts">
   import { getContext } from 'svelte';
-  import type { CollectionEntry } from 'astro:content';
   import { getProps, type Lang } from '../lib/i18n';
   import type { Writable } from 'svelte/store';
   import ProjectCard from '../components/projects/ProjectCard.svelte';
-  import { getProjectMeta, projectKey } from '../content/projects';
+  import { getProjectMeta } from '../content/projects';
+  import type { ProjectSummary } from '../lib/summaries';
 
-  export let projects: CollectionEntry<'projects'>[] = [];
+  export let projects: ProjectSummary[] = [];
   const lang = getContext('lang') as Writable<Lang>;
 
   let workCopy = getProps('en', 'work');
@@ -19,7 +19,7 @@
     if (!meta?.published) return [];
     const copy = meta.copy[$lang];
     return [{
-      slug: projectKey(project),
+      slug: project.slug,
       title: copy.title,
       description: copy.description,
       heroImage: meta.heroImage,

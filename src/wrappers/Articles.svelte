@@ -3,39 +3,31 @@
   import type { Writable } from 'svelte/store';
   import { getProps, type Lang } from '../lib/i18n';
   import ArticleCard from '../components/articles/ArticleCard.svelte';
-  import {
-    articleKey,
-    formatArticleDate,
-    languageName,
-    publishedArticles,
-    readingMinutes,
-    type ArticleEntry,
-  } from '../lib/articles';
+  import { formatArticleDate, languageName } from '../lib/articles';
+  import type { ArticleSummary } from '../lib/summaries';
 
-  export let articles: ArticleEntry[] = [];
+  export let articles: ArticleSummary[] = [];
   const lang = getContext('lang') as Writable<Lang>;
 
   let copy = getProps('en', 'articles');
   $: copy = getProps($lang, 'articles');
-  $: list = publishedArticles(articles);
-
-  $: cards = list.map((entry) => ({
-    slug: articleKey(entry),
-    title: entry.data.title,
-    description: entry.data.description,
+  $: cards = articles.map((entry) => ({
+    slug: entry.slug,
+    title: entry.title,
+    description: entry.description,
     // shown only when the article is not in the current interface language
-    language: entry.data.lang === $lang ? '' : languageName(entry.data.lang, $lang),
+    language: entry.lang === $lang ? '' : languageName(entry.lang, $lang),
     // raw code, used by the filter; the label above stays the localised name
-    code: entry.data.lang,
-    dateISO: entry.data.publishedAt.toISOString(),
-    dateLabel: formatArticleDate(entry.data.publishedAt, $lang, 'short'),
-    minutes: readingMinutes(entry.body),
+    code: entry.lang,
+    dateISO: entry.publishedAt,
+    dateLabel: formatArticleDate(new Date(entry.publishedAt), $lang, 'short'),
+    minutes: entry.minutes,
     readTime: copy.readTime,
-    ariaLabel: `${copy.readArticle}: ${entry.data.title}`,
+    ariaLabel: `${copy.readArticle}: ${entry.title}`,
     // BCP-47 code of the article itself, for lang on the title and description
-    langCode: entry.data.lang,
-    tags: entry.data.tags,
-    cover: entry.data.cover,
+    langCode: entry.lang,
+    tags: entry.tags,
+    cover: entry.cover,
   }));
 
   // Chips only for languages that actually have a published article: English
@@ -75,7 +67,7 @@
       {copy.paragraph}
     </p>
 
-    {#if list.length}
+    {#if cards.length}
       <div
         class="mt-10 flex flex-wrap items-center justify-center gap-2"
         role="group"

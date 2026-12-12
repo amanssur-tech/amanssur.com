@@ -7,12 +7,13 @@
   import type { Lang } from '../lib/i18n';
   import { detectLangFromNavigator, getLangCookie, setLangCookie } from '../lib/lang';
   import type { CollectionEntry } from 'astro:content';
+  import type { ArticleSummary, ProjectSummary } from '../lib/summaries';
 
   export let lang: Lang = 'en';
   export let page: string = 'home';
-  export let projects: CollectionEntry<'projects'>[] = [];
+  export let projects: ProjectSummary[] = [];
   export let projectEntry: CollectionEntry<'projects'> | null = null;
-  export let articles: CollectionEntry<'articles'>[] = [];
+  export let articles: ArticleSummary[] = [];
   export let articleEntry: CollectionEntry<'articles'> | null = null;
 
   const langStore: Writable<Lang> = writable(lang);

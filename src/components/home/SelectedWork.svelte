@@ -1,15 +1,14 @@
 <script lang="ts">
-  import type { CollectionEntry } from 'astro:content';
+  import type { ArticleSummary, ProjectSummary } from '../../lib/summaries';
   import { getContext } from 'svelte';
   import type { Writable } from 'svelte/store';
   import { getProps, type Lang } from '../../lib/i18n';
   import { getProjectMeta } from '../../content/projects';
-  import { articleKey } from '../../lib/articles';
   import { featured } from '../../content/featured';
   import { SIZES, srcsetFor } from '../../lib/responsive';
 
-  export let projects: CollectionEntry<'projects'>[] = [];
-  export let articles: CollectionEntry<'articles'>[] = [];
+  export let projects: ProjectSummary[] = [];
+  export let articles: ArticleSummary[] = [];
 
   const lang = getContext('lang') as Writable<Lang>;
 
@@ -25,14 +24,11 @@
     image: string | undefined;
   };
 
-  // collection ids keep their extension ("case-intake-automation.md")
-  const projectSlug = (id: string) => id.replace(/\.md$/, '');
-
   // resolve the hand-picked list against the collections; anything missing is
   // dropped rather than rendered as an empty card
   $: cards = featured.flatMap((item): Card[] => {
     if (item.type === 'project') {
-      const project = projects.find((entry) => projectSlug(entry.id) === item.slug);
+      const project = projects.find((entry) => entry.slug === item.slug);
       const meta = project ? getProjectMeta(project.id) : undefined;
       if (!project || !meta?.published) return [];
 
@@ -50,7 +46,7 @@
     }
 
     const article = articles.find(
-      (entry) => articleKey(entry) === item.slug && entry.data.published,
+      (entry) => entry.slug === item.slug && entry.published,
     );
     if (!article) return [];
 
@@ -59,9 +55,9 @@
         key: `article-${item.slug}`,
         href: `/articles/${item.slug}`,
         label: copy.article,
-        title: article.data.title,
-        description: article.data.description,
-        image: article.data.cover,
+        title: article.title,
+        description: article.description,
+        image: article.cover,
       },
     ];
   });
