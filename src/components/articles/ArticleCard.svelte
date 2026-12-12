@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { srcsetFor, SIZES } from '../../lib/responsive';
   export let slug: string;
   export let title: string;
   export let description: string;
@@ -23,6 +24,8 @@
     <div class="aspect-[24/10] w-full shrink-0 overflow-hidden bg-zinc-100 dark:bg-zinc-800">
       <img
         src={cover}
+        srcset={srcsetFor(cover) ?? undefined}
+        sizes={SIZES.cardOverview}
         alt=""
         loading="lazy"
         decoding="async"

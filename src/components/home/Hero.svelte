@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { srcsetFor } from '../../lib/responsive';
+  import { dimensionsFor, srcsetFor } from '../../lib/responsive';
   import { getProps } from '../../lib/i18n';
   import { getContext } from 'svelte';
   import type { Lang } from '../../lib/i18n';
@@ -8,6 +8,7 @@
   const lang = getContext('lang') as Writable<Lang>;
 
   let hero = getProps('en', 'hero');
+  const heroDims = dimensionsFor('/images/hero-photo.webp');
 
   $: hero = getProps($lang, 'hero');
 </script>
@@ -33,6 +34,8 @@
         src="/images/hero-photo.webp"
         srcset={srcsetFor('/images/hero-photo.webp') ?? undefined}
         sizes="320px"
+        width={heroDims?.width}
+        height={heroDims?.height}
         alt="Amanullah Manssur"
         class="hero-photo w-[320px] h-auto transform md:-translate-y-6 drop-shadow-[0_10px_15px_rgba(0,0,0,0.25)] dark:opacity-85 dark:drop-shadow-[0_10px_15px_rgba(255,255,255,0.25)]"
         loading="eager"

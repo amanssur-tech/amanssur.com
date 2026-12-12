@@ -35,7 +35,7 @@
     <picture>
       <source
         srcset={srcsetFor(light.webp) ?? light.webp}
-        sizes={SIZES.card}
+        sizes={SIZES.cardOverview}
         type="image/webp"
       />
       <img
@@ -43,7 +43,7 @@
         alt={`${title} preview`}
         loading="lazy"
         decoding="async"
-        sizes={SIZES.card}
+        sizes={SIZES.cardOverview}
         class="aspect-video w-full object-cover transition duration-700 group-hover:scale-[1.02]"
       />
     </picture>

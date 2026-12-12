@@ -24,8 +24,12 @@ export const SIZES = {
   article: '(max-width: 768px) calc(100vw - 48px), 672px',
   /** project detail hero: max-w-5xl column, px-6 */
   projectHero: '(max-width: 1100px) calc(100vw - 48px), 908px',
-  /** project card (overview grid and Selected Work row) */
-  card: '(max-width: 640px) calc(100vw - 48px), 350px',
+  /** project and article card in the md two-column grids (Projects, Articles) */
+  cardOverview:
+    '(max-width: 767px) calc(100vw - 48px), (max-width: 1023px) calc(50vw - 36px), 350px',
+  /** same card in the sm two-column Selected Work row */
+  cardRow:
+    '(max-width: 639px) calc(100vw - 48px), (max-width: 1023px) calc(50vw - 36px), 350px',
   /** homepage portrait: fixed 320px */
   hero: '320px',
   /** CV portrait: 14.3745em on the scaled sheet */

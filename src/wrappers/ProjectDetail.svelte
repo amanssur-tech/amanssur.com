@@ -5,7 +5,7 @@
   import { getProps, type Lang } from '../lib/i18n';
   import type { Writable } from 'svelte/store';
   import { getProjectMeta } from '../content/projects';
-  import { SIZES, srcsetFor } from '../lib/responsive';
+  import { SIZES, dimensionsFor, srcsetFor } from '../lib/responsive';
 
   type EntryWithDe = CollectionEntry<'projects'> & { bodyDe?: string };
   export let projectEntry: EntryWithDe | null = null;
@@ -45,6 +45,7 @@
   };
 
   $: lightImage = buildImageSet(heroImage);
+  $: heroDims = dimensionsFor(lightImage.webp) ?? dimensionsFor(lightImage.jpg);
 </script>
 
 <section class="detail-surface pb-24 pt-16">
@@ -71,6 +72,8 @@
                 <img
                   src={lightImage.jpg}
                   alt={`${title} hero`}
+                  width={heroDims?.width}
+                  height={heroDims?.height}
                   loading="lazy"
                   decoding="async"
                   sizes={SIZES.projectHero}

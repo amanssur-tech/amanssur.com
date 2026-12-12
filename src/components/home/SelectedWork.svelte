@@ -85,7 +85,7 @@
                 <img
                   src={card.image}
                   srcset={srcsetFor(card.image) ?? undefined}
-                  sizes={SIZES.card}
+                  sizes={SIZES.cardRow}
                   alt=""
                   loading="lazy"
                   decoding="async"

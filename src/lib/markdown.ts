@@ -1,6 +1,6 @@
 import MarkdownIt from 'markdown-it';
 import anchor from 'markdown-it-anchor';
-import { SIZES, ogImageFor, sizesForClass, srcsetFor } from './responsive';
+import { SIZES, dimensionsFor, ogImageFor, sizesForClass, srcsetFor } from './responsive';
 
 /**
  * Markdown rendering for every surface on the site.
@@ -53,6 +53,13 @@ function upgradeImages(html: string, sizes: string): string {
     const sizesAttr = sizesForClass(attrs, sizes);
     const srcset = /\bsrcset=/i.test(attrs) ? null : srcsetFor(src);
     const jpeg = ogImageFor(src);
+
+    // Intrinsic dimensions, so the box is reserved before the bytes arrive. The
+    // CSS still decides the rendered size; these only carry the aspect ratio.
+    if (!/\bwidth=/i.test(attrs) && !/\bheight=/i.test(attrs)) {
+      const dims = dimensionsFor(src);
+      if (dims) attrs += ` width="${dims.width}" height="${dims.height}"`;
+    }
 
     if (!/\bloading=/i.test(attrs)) {
       attrs += eager ? ' loading="eager" fetchpriority="high"' : ' loading="lazy"';
