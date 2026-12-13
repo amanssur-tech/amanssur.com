@@ -6,7 +6,7 @@
    plain ASCII "~" and the mark renders the same on every machine. */
 @font-face {
   font-family: 'CvTilde';
-  src: url('/fonts/cv-tilde.ttf') format('truetype');
+  src: url('/fonts/cv-tilde.woff2') format('woff2');
   unicode-range: U+007E;
   font-weight: 100 900;
   font-display: swap;

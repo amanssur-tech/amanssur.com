@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build public/fonts/cv-tilde.ttf - the one-glyph font that renders the ASCII tilde
+"""Build public/fonts/cv-tilde.woff2 - the one-glyph font that renders the ASCII tilde
 (U+007E) in the CV.
 
 Why this exists
@@ -17,7 +17,7 @@ Usage
 -----
     python3 scripts/build-cv-tilde.py
 
-Requires fontTools (pip install fonttools). Re-run it if Syne-Variable.ttf is updated.
+Requires fontTools (pip install fonttools). Re-run it if Syne-Variable.woff2 is updated.
 
 Licence
 -------
@@ -37,8 +37,8 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "public" / "fonts" / "Syne-Variable.ttf"
-OUT = ROOT / "public" / "fonts" / "cv-tilde.ttf"
+SRC = ROOT / "public" / "fonts" / "Syne-Variable.woff2"
+OUT = ROOT / "public" / "fonts" / "cv-tilde.woff2"
 
 SOURCE_CODEPOINT = 0x02DC  # Syne's real tilde (the ASCII slot, U+007E, is the speck)
 TARGET_CODEPOINT = 0x007E  # what the markdown actually contains
@@ -110,6 +110,7 @@ def main() -> None:
     builder.font["head"].created = PINNED_TIMESTAMP
     builder.font["head"].modified = PINNED_TIMESTAMP
 
+    builder.font.flavor = "woff2"
     builder.save(OUT)
 
     check = TTFont(OUT)
