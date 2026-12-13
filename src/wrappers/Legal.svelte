@@ -7,7 +7,11 @@
   import { getContext } from 'svelte';
   import { getProps } from '../lib/i18n';
   import type { Lang } from '../lib/i18n';
+  import type { LocalizedHtml } from '../lib/legal-html';
   import type { Writable } from 'svelte/store';
+
+  export let disclaimerHtml: LocalizedHtml;
+  export let privacyHtml: LocalizedHtml;
 
   const lang = getContext('lang') as Writable<Lang>;
   let title = getProps('en', 'impressum').title;
@@ -20,7 +24,7 @@
     <LegalMenu />
     <h1>{title}</h1>
     <Impressum />
-    <Disclaimer />
-    <Privacy />
+    <Disclaimer contentHtml={disclaimerHtml} />
+    <Privacy contentHtml={privacyHtml} />
   </div>
 </div>

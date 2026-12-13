@@ -2,6 +2,7 @@
 export const prerender = false;
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CVRoot from '../layouts/roots/CVRoot.svelte';
+import { buildCvHtml } from '../lib/cv-html';
 import { resolveLang } from '../lib/lang';
 import type { Lang } from '../lib/i18n';
 
@@ -9,7 +10,8 @@ const lang =
   ((Astro.locals as Record<string, unknown>).lang as Lang | undefined) ??
   resolveLang({ cookies: Astro.cookies, acceptLanguage: Astro.request.headers.get('accept-language') });
 const page = 'cv';
+const cvHtml = { en: buildCvHtml('en'), de: buildCvHtml('de') };
 ---
 <BaseLayout lang={lang} page={page}>
-  <CVRoot client:load lang={lang} page={page} />
+  <CVRoot client:load lang={lang} page={page} {cvHtml} />
 </BaseLayout>

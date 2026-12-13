@@ -2,11 +2,14 @@
   import RootBase from '../RootBase.svelte';
   import Legal from '../../wrappers/Legal.svelte';
   import type { Lang } from '../../lib/i18n';
+  import type { LocalizedHtml } from '../../lib/legal-html';
 
   export let lang: Lang = 'en';
   export let page = 'legal';
+  export let disclaimerHtml: LocalizedHtml;
+  export let privacyHtml: LocalizedHtml;
 </script>
 
 <RootBase {lang} {page}>
-  <Legal />
+  <Legal {disclaimerHtml} {privacyHtml} />
 </RootBase>

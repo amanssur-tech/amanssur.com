@@ -1,16 +1,15 @@
 <script lang="ts">
   import { getContext } from 'svelte';
-  import { renderProse } from '../lib/markdown';
-  import { SIZES } from '../lib/responsive';
   import type { Writable } from 'svelte/store';
   import { getProps, type Lang } from '../lib/i18n';
   import {
     formatArticleDate,
-    readingMinutes,
     type ArticleEntry,
   } from '../lib/articles';
 
   export let articleEntry: ArticleEntry | null = null;
+  export let articleHtml: string = '';
+  export let minutes: number = 0;
   const lang = getContext('lang') as Writable<Lang>;
 
   let copy = getProps('en', 'articles');
@@ -20,11 +19,9 @@
   // UI language is.
 
   $: data = articleEntry?.data;
-  $: bodyHtml = articleEntry ? renderProse(articleEntry.body ?? '', { sizes: SIZES.article }) : '';
   $: dateISO = data ? data.publishedAt.toISOString() : '';
   $: dateLabel = data ? formatArticleDate(data.publishedAt, $lang) : '';
   $: updatedLabel = data?.updatedAt ? formatArticleDate(data.updatedAt, $lang) : '';
-  $: minutes = readingMinutes(articleEntry?.body);
 </script>
 
 <section class="detail-surface pb-24 pt-9 sm:pt-11">
@@ -55,9 +52,9 @@
 
         <div class="mt-6 border-t border-black/10 dark:border-white/10"></div>
 
-        {#if bodyHtml}
+        {#if articleHtml}
           <article class="prose prose-article mt-6 space-y-6 text-start text-gray-800 dark:text-gray-200 lg:hyphens-none" dir="auto" lang={data.lang}>
-            {@html bodyHtml}
+            {@html articleHtml}
           </article>
         {/if}
       {:else}

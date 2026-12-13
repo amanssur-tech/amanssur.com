@@ -1,83 +1,22 @@
 <script lang="ts">
   import { srcsetFor } from '../lib/responsive';
   import { getContext } from 'svelte';
-  import { renderPlain } from '../lib/markdown';
   import { getProps } from '../lib/i18n';
   import type { Lang } from '../lib/i18n';
   import type { Writable } from 'svelte/store';
+  import type { CvHtml } from '../lib/cv-html';
+
+  export let cvHtml: Record<Lang, CvHtml>;
   const lang = getContext('lang') as Writable<Lang>;
   const defaultCv = getProps('en', 'cv');
   let cvContent = defaultCv;
   $: cvContent = getProps($lang, 'cv');
-  import CV_EN from '../content/cv.md?raw';
-  import CV_DE from '../content/cv-de.md?raw';
-
-  // Icon map for replacing bolded labels with icons
-  const iconMap: Record<string, string> = {
-    '**Location:**': '/icons/location.svg',
-    '**Email:**': '/icons/email.svg',
-    '**Phone:**': '/icons/phone.svg',
-    '**Website:**': '/icons/website.svg',
-    '**LinkedIn:**': '/icons/linkedin.svg',
-    '**GitHub:**': '/icons/github.svg',
-  };
-
-
-  function buildCvHtml(language: Lang) {
-    let mdRaw: string = language === 'de' ? (CV_DE as string) : (CV_EN as string);
-
-    for (const [label, iconPath] of Object.entries(iconMap)) {
-      const labelRegex = new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
-      mdRaw = mdRaw.replace(
-        labelRegex,
-        `<img src="${iconPath}" alt="${label.replace(/\*\*/g, '').replace(':', '')}" class="cv-icon" />`
-      );
-    }
-
-    const introParts: string[] = [];
-    const leftParts: string[] = [];
-    const rightParts: string[] = [];
-    let current: 'intro' | 'left' | 'right' = 'intro';
-
-    let buffer: string[] = [];
-
-    const flush = () => {
-      if (buffer.length === 0) return;
-      const html = renderPlain(buffer.join('\n'));
-      if (current === 'intro') introParts.push(html);
-      else if (current === 'left') leftParts.push(html);
-      else rightParts.push(html);
-      buffer = [];
-    };
-
-    for (const line of mdRaw.split('\n')) {
-      const trimmed = line.trim().toLowerCase();
-      if (trimmed === '<!-- col:left -->') {
-        flush();
-        current = 'left';
-        continue;
-      }
-      if (trimmed === '<!-- col:right -->') {
-        flush();
-        current = 'right';
-        continue;
-      }
-      buffer.push(line);
-    }
-    flush();
-
-    return {
-      introHtml: introParts.join('\n'),
-      leftHtml: leftParts.join('\n'),
-      rightHtml: rightParts.join('\n'),
-    };
-  }
 
   let introHtml = '';
   let leftHtml = '';
   let rightHtml = '';
 
-  $: ({ introHtml, leftHtml, rightHtml } = buildCvHtml($lang));
+  $: ({ introHtml, leftHtml, rightHtml } = cvHtml[$lang]);
 
   let showPhoto = false;
 

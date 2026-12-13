@@ -1,6 +1,5 @@
 <script lang="ts">
   import { getContext } from 'svelte';
-  import { renderProse } from '../lib/markdown';
   import type { CollectionEntry } from 'astro:content';
   import { getProps, type Lang } from '../lib/i18n';
   import type { Writable } from 'svelte/store';
@@ -9,6 +8,8 @@
 
   type EntryWithDe = CollectionEntry<'projects'> & { bodyDe?: string };
   export let projectEntry: EntryWithDe | null = null;
+  export let bodyHtmlEn: string = '';
+  export let bodyHtmlDe: string = '';
 
   const lang = getContext('lang') as Writable<Lang>;
   let workCopy = getProps('en', 'work');
@@ -21,11 +22,7 @@
   $: description = entryMeta ? entryMeta.copy[$lang].description : '';
   $: features = entryMeta ? entryMeta.copy[$lang].features : [];
   $: tech = entryMeta?.tech ?? [];
-  $: bodyHtml = projectEntry
-    ? renderProse($lang === 'de' && projectEntry.bodyDe ? projectEntry.bodyDe : projectEntry.body, {
-        sizes: SIZES.caseStudy,
-      })
-    : '';
+  $: bodyHtml = $lang === 'de' && bodyHtmlDe ? bodyHtmlDe : bodyHtmlEn;
   const fallbackImage = '/images/og-banner.jpg';
   const heroImage = entryMeta?.heroImage || fallbackImage;
 

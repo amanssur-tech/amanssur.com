@@ -7,8 +7,10 @@
   export let lang: Lang = 'en';
   export let page = 'projectdetail';
   export let projectEntry: CollectionEntry<'projects'> | null = null;
+  export let bodyHtmlEn: string = '';
+  export let bodyHtmlDe: string = '';
 </script>
 
 <RootBase {lang} {page}>
-  <ProjectDetail {projectEntry} />
+  <ProjectDetail {projectEntry} {bodyHtmlEn} {bodyHtmlDe} />
 </RootBase>
