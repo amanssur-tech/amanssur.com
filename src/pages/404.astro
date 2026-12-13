@@ -1,6 +1,7 @@
 ---
 export const prerender = false;
 import BaseLayout from '../layouts/BaseLayout.astro';
+import NotFoundRoot from '../layouts/roots/NotFoundRoot.svelte';
 import { resolveLang } from '../lib/lang';
 import type { Lang } from '../lib/i18n';
 
@@ -13,4 +14,6 @@ const page = '404';
 Astro.response.status = 404;
 ---
 
-<BaseLayout lang={lang} page={page} noindex={true}/>
+<BaseLayout lang={lang} page={page} noindex={true}>
+  <NotFoundRoot client:load lang={lang} page={page} />
+</BaseLayout>

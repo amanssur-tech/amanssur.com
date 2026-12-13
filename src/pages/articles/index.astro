@@ -1,6 +1,7 @@
 ---
 export const prerender = false;
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticlesRoot from '../../layouts/roots/ArticlesRoot.svelte';
 import { resolveLang } from '../../lib/lang';
 import type { Lang } from '../../lib/i18n';
 import { translations } from '../../lib/i18n';
@@ -19,7 +20,8 @@ const copy = translations[lang].articles;
 <BaseLayout
   lang={lang}
   page={page}
-  articles={articles}
   metaTitle={copy.metaTitle}
   metaDescription={copy.metaDescription}
-/>
+>
+  <ArticlesRoot client:load lang={lang} page={page} articles={articles} />
+</BaseLayout>

@@ -1,6 +1,7 @@
 ---
 export const prerender = false;
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleDetailRoot from '../../layouts/roots/ArticleDetailRoot.svelte';
 import { resolveLang } from '../../lib/lang';
 import type { Lang } from '../../lib/i18n';
 import { translations } from '../../lib/i18n';
@@ -33,6 +34,7 @@ const metaTitle = `${article.data.title} | ${copy.metaTitle}`;
   metaDescription={article.data.description}
   ogImage={article.data.cover}
   ogImageAlt={article.data.title}
-/>
-
-<ImageLightbox />
+>
+  <ArticleDetailRoot client:load lang={lang} page="articledetail" articleEntry={article} />
+  <ImageLightbox />
+</BaseLayout>

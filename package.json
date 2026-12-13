@@ -23,7 +23,7 @@
     "lint": "eslint . --max-warnings=0",
     "tsc": "tsc --noEmit",
     "prettier": "prettier . --write",
-    "check": "pnpm run tsc && pnpm run lint && astro check"
+    "check": "pnpm run tsc && pnpm run lint && astro check && svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^12.6.13",
@@ -53,6 +53,7 @@
     "globals": "^16.5.0",
     "postcss": "^8.5.34",
     "prettier": "^3.10.2",
+    "svelte-check": "^4.8.0",
     "svelte-eslint-parser": "^1.13.0",
     "svelte-preprocess": "^6.0.6",
     "svelte2tsx": "^0.7.64",

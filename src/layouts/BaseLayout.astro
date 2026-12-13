@@ -1,10 +1,9 @@
 ---
-import Root from './Root.svelte';
 import { dimensionsFor, ogImageFor, srcsetFor } from '../lib/responsive';
 import { translations } from '../lib/i18n';
 import { getProjectMeta } from '../content/projects';
 import type { CollectionEntry } from 'astro:content';
-import type { ArticleSummary, ProjectSummary } from '../lib/summaries';
+import type { ProjectSummary } from '../lib/summaries';
 
 type LangKey = keyof typeof translations;
 
@@ -14,7 +13,6 @@ const {
   noindex = false,
   projects = [],
   projectEntry = null,
-  articles = [],
   articleEntry = null,
   metaTitle,
   metaDescription,
@@ -26,7 +24,6 @@ const {
   noindex?: boolean;
   projects?: ProjectSummary[];
   projectEntry?: CollectionEntry<'projects'> | null;
-  articles?: ArticleSummary[];
   articleEntry?: CollectionEntry<'articles'> | null;
   metaTitle?: string;
   metaDescription?: string;
@@ -356,6 +353,6 @@ const blogPostingLd =
     )}
   </head>
   <body class={`${page}`}>
-    <Root lang={lang} page={page} projects={projects} projectEntry={projectEntry} articles={articles} articleEntry={articleEntry} client:load />
+    <slot />
   </body>
 </html>

@@ -1,6 +1,7 @@
 ---
 export const prerender = false;
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectDetailRoot from '../../layouts/roots/ProjectDetailRoot.svelte';
 import { resolveLang } from '../../lib/lang';
 import type { Lang } from '../../lib/i18n';
 import { translations } from '../../lib/i18n';
@@ -45,6 +46,7 @@ const metaTitle = `${localizedTitle} | ${workMeta.metaTitle}`;
   metaDescription={localizedDescription}
   ogImage={meta.heroImage}
   ogImageAlt={localizedTitle}
-/>
-
-<ImageLightbox />
+>
+  <ProjectDetailRoot client:load lang={lang} page="projectdetail" projectEntry={localizedEntry} />
+  <ImageLightbox />
+</BaseLayout>
