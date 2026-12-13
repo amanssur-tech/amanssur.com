@@ -80,10 +80,16 @@
      that only ever worked on the home page, where three fixed bands made the
      colours predictable. -->
 <nav
-  class="sticky top-3 z-50 mx-auto w-[calc(100%_-_2rem)] max-w-[74rem] rounded-xl border border-gray-200/70
-         bg-white/[0.72] shadow-[0_1.5px_5px_-1.5px_rgba(15,23,42,0.055),0_6px_24px_-5px_rgba(15,23,42,0.09)] backdrop-blur-md backdrop-saturate-150
-         dark:border-zinc-700/50 dark:bg-zinc-900/[0.72] dark:shadow-[0_8px_15px_-7px_rgba(255,255,255,0.08),0_5px_20px_-5px_rgba(0,0,0,0.25)]"
+  class="sticky top-3 z-50 mx-auto w-[calc(100%_-_2rem)] max-w-[74rem]"
 >
+  <!-- The frosted surface lives on this inner card, not on <nav>. A backdrop
+       filter on <nav> would become the backdrop root for the dropdown, and the
+       dropdown would then have nothing of the page to blur. -->
+  <div
+    class="rounded-xl border border-gray-200/70
+           bg-white/[0.72] shadow-[0_1.5px_5px_-1.5px_rgba(15,23,42,0.055),0_6px_24px_-5px_rgba(15,23,42,0.09)] backdrop-blur-md backdrop-saturate-150
+           dark:border-zinc-700/50 dark:bg-zinc-900/[0.72] dark:shadow-[0_8px_15px_-7px_rgba(255,255,255,0.08),0_5px_20px_-5px_rgba(0,0,0,0.25)]"
+  >
   <div class="mx-auto flex items-center justify-between px-4 sm:px-6 py-2.5">
     <a
       href="/"
@@ -146,22 +152,26 @@
 
     {/if}
     </button>
+  </div>
+  </div>
+
     {#if menuOpen}
-      <!-- Solid, not frosted: a full panel has the whole page behind it, and at
-           72% the text underneath collides with the links. -->
+      <!-- Frosted like the pill. It is a sibling of the card, not a child, so
+           this backdrop-filter actually samples the page behind it. -->
       <ul
         id="mobile-nav-menu"
-        class="absolute left-0 top-[calc(100%+0.5rem)] w-full rounded-xl border border-gray-200/70 bg-white p-2
+        class="absolute left-0 top-[calc(100%+0.5rem)] w-full rounded-xl border border-gray-200/70 bg-white/[0.72] p-2
+               backdrop-blur-md backdrop-saturate-150
                shadow-[0_1.5px_5px_-1.5px_rgba(15,23,42,0.055),0_6px_24px_-5px_rgba(15,23,42,0.09)]
                dark:shadow-[0_8px_15px_-7px_rgba(255,255,255,0.08),0_5px_20px_-5px_rgba(0,0,0,0.25)]
-              dark:border-zinc-700/50 dark:bg-zinc-900 md:hidden"
+              dark:border-zinc-700/50 dark:bg-zinc-900/[0.72] md:hidden"
       >
         {#each links as link}
           {@const isActive = active === keyFor(link.href)}
           <li>
             <a
               href={link.href}
-              class="relative block rounded-xl px-3 py-2.5 text-base transition-colors nav-hover
+              class="relative block rounded-xl px-2 sm:px-4 py-2.5 text-base transition-colors nav-hover
                      {isActive ? 'font-semibold' : 'font-medium'}"
               aria-current={isActive ? 'page' : undefined}
               on:click={() => (menuOpen = false)}
@@ -176,10 +186,9 @@
             </a>
           </li>
         {/each}
-        <li class="mt-1 border-t border-gray-200/70 px-3 pt-2 dark:border-zinc-700/50">
+        <li class="mt-1 border-t border-gray-200/70 px-2 sm:px-4 pt-2 dark:border-zinc-700/50">
           <LanguageToggle extraClasses="text-base" />
         </li>
       </ul>
     {/if}
-  </div>
 </nav>

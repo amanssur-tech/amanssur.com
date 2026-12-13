@@ -10,7 +10,7 @@ import unusedImports from "eslint-plugin-unused-imports";
 
 export default [
   {
-    ignores: ["node_modules/**", "dist/**", ".astro/**"],
+    ignores: ["node_modules/**", "dist/**", ".astro/**", "**/.wrangler/**"],
   },
 
   js.configs.recommended,

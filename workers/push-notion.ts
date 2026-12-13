@@ -62,7 +62,7 @@ function makeTitle(firstName?: string, lastName?: string) {
   return `${firstName || ""} ${lastName || ""}`.trim() || "(no name)";
 }
 
-const USE_AI = true;
+const USE_AI = process.env.USE_AI === "true";
 
 async function suggestNotesAndTags(
   message: string,

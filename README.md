@@ -23,8 +23,8 @@ Non fluffy version, just the essentials:
 - **Astro**: Handles routing, layouts, HTML, and meta data.
 - **Svelte**: Powers interactive bits like forms and UI components.
 - **Tailwind CSS**: Utility first styling for fast, consistent layouts.
-- **Cloudflare Pages**: Static hosting with a global CDN for fast delivery.
-- **Cloudflare Workers**: deployable scripts for background tasks and automations.
+- **Cloudflare Pages**: Static hosting with a global CDN; the only publish path (builds from Git).
+- **Cloudflare Workers**: local harnesses for background scripts, not part of the deploy.
 
 ## 💡 Key features
 
@@ -46,7 +46,14 @@ _(Some of these features are work in progress, the repository evolves together w
   - **`components`**: Reusable UI parts (navigation, footer, contact form, etc.)
   - **`wrappers`**: Layout and page wrappers
   - **`lib`**: Shared utilities such as translations and validation helpers
-- **`/workers`**: Automation and integration scripts
+- **`/workers`**: Local worker harnesses and integration scripts, never shipped with the site
+
+### Worker harnesses
+
+`pnpm dev:worker` runs `workers/mail-queue.ts` through `workers/wrangler.jsonc`, which supplies a
+throwaway `MAIL_QUEUE` KV binding. `retry-pending`, `digest:slack` and `push:notion` are Node
+scripts and read their credentials from the shell environment. `use AI` is opt-in via
+`USE_AI=true`. Nothing here publishes the site; Cloudflare Pages builds from the Git repository.
 
 ## 🧷 Toolchain pins
 

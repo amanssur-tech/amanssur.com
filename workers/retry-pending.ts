@@ -5,6 +5,23 @@
 // It can be run manually or scheduled as a cron job.
 
 import { sendFormNotificationMail, sendAutoReplyMail } from "../src/lib/mail";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+
+// The relay credentials come from the shell environment when this script runs
+// locally; the senders must receive them, or every retry fails to authenticate.
+const env: Record<string, string> = Object.fromEntries(
+  Object.entries(process.env).filter(
+    (entry): entry is [string, string] => typeof entry[1] === "string",
+  ),
+);
+
+// Local runs have no KV binding, so the script falls back to a JSON file; this
+// is the local mirror of the queue, not the production store.
+const QUEUE_FILE = resolve(
+  process.cwd(),
+  process.env.PENDING_MAILS_FILE ?? ".local/queue/pending-mails.json",
+);
 
 // Cloudflare KV namespace binding
 declare const PENDING_MAILS_KV: KVNamespace;
@@ -51,18 +68,33 @@ type QueueItem =
   | Record<string, unknown>;
 
 async function getPendingMails(): Promise<QueueItem[]> {
-  const data = await PENDING_MAILS_KV.get("pending-mails");
-  if (!data) return [];
+  if (typeof PENDING_MAILS_KV !== "undefined") {
+    const data = await PENDING_MAILS_KV.get("pending-mails");
+    if (!data) return [];
+    try {
+      return JSON.parse(data);
+    } catch {
+      return [];
+    }
+  }
+
+  if (!existsSync(QUEUE_FILE)) return [];
   try {
-    return JSON.parse(data);
+    return JSON.parse(readFileSync(QUEUE_FILE, "utf8"));
   } catch {
     return [];
   }
 }
 
 async function setPendingMails(queue: QueueItem[]): Promise<void> {
-  const data = JSON.stringify(queue, null, 2);
-  await PENDING_MAILS_KV.put("pending-mails", data);
+  if (typeof PENDING_MAILS_KV !== "undefined") {
+    const data = JSON.stringify(queue, null, 2);
+    await PENDING_MAILS_KV.put("pending-mails", data);
+    return;
+  }
+
+  mkdirSync(dirname(QUEUE_FILE), { recursive: true });
+  writeFileSync(QUEUE_FILE, JSON.stringify(queue, null, 2));
 }
 
 async function retryPendingMails() {
@@ -112,7 +144,7 @@ async function retryPendingMails() {
               html,
               subject: subject ?? "",
             },
-            {},
+            env,
           );
           console.log(
             `✓ Notification to ${email} relayed successfully on attempt ${attempt}`,
@@ -138,7 +170,7 @@ async function retryPendingMails() {
       let sent = false;
       for (let attempt = 1; attempt <= 3; attempt++) {
         try {
-          await sendAutoReplyMail({ toEmail, subject, text, html }, {});
+          await sendAutoReplyMail({ toEmail, subject, text, html }, env);
           console.log(
             `✓ Auto-reply to ${toEmail} sent successfully on attempt ${attempt}`,
           );

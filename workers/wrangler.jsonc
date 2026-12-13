@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mail-queue-local",
+  "main": "./mail-queue.ts",
+  "compatibility_date": "2026-12-01",
+  "kv_namespaces": [
+    {
+      "binding": "MAIL_QUEUE",
+      "id": "mail-queue-local"
+    }
+  ]
+}
