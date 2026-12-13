@@ -3,18 +3,23 @@
 ## Disclaimer
 
 **Liability for Content**  
-The content of this website was created with the utmost care. However, no liability can be assumed for the accuracy, completeness, and timeliness of the content. As a service provider, I am responsible for my own content on these pages in accordance with Section 7 (1) of the German Telemedia Act (TMG). However, according to Sections 8 to 10 of the German Telemedia Act (TMG), I am not obligated to monitor transmitted or stored third-party information or to investigate circumstances that indicate illegal activity. Legal obligations to remove or block the use of information remain unaffected. In this case, liability is only possible at the time of knowledge about a specific violation of law. Upon notification of such violations, I will remove this content immediately.  
+The content of this website has been created with the utmost care. However, no guarantee is given regarding its accuracy, completeness or timeliness. I am responsible for my own content under applicable law. Upon becoming aware of specific legal infringements, I will promptly remove the affected content.  
 
 **Liability for Links**  
-This website contains links to external third-party websites over whose content I have no influence. Therefore, I cannot accept any liability for this third-party content. The respective provider or operator is always responsible for the content of the linked pages. If I become aware of any violations of law, I will remove such links immediately.
+
+This website contains links to external third-party websites over whose content I have no influence. The respective provider or operator is responsible for the content of the linked pages. If I become aware of specific legal infringements involving linked content, I will promptly remove the affected links.
 
 ---
 
 ## Copyright
 
-The content and works on this website created by the site operator are subject to German copyright law. Contributions by third parties are marked as such. Reproduction, editing, distribution, and any type of exploitation outside the limits of copyright law require the written consent of the respective author or creator. Downloads and copies of this site are permitted for private, non-commercial use only. If you become aware of any copyright infringement, please notify me accordingly. I will remove such content immediately upon becoming aware of any violations of law.
+The content and works on this website are subject to applicable copyright law.
+
+Unless expressly stated otherwise, articles, project descriptions and other original editorial content authored by me may be shared, reproduced, distributed and republished in unmodified form on a non-exclusive, worldwide, royalty-free basis, including for commercial purposes, provided that Amanullah Manssur is clearly credited as the original author and a link to the original publication is included. Such use must not imply my endorsement of, or affiliation with, the person, organisation, product or service using the content.
+
+This permission does not extend to third-party content, personal photographs, branding assets or source code. Source code is governed by the license applicable to the respective project or repository. Where no license has been expressly granted, all applicable rights are reserved. Any use beyond the permissions granted herein, under separate licenses or by applicable law requires the permission of the respective rights holder. All other applicable rights are reserved.
+
+If you become aware of any copyright infringement, please notify me accordingly. Upon becoming aware of such infringements, I will promptly remove the affected content.
 
 **Brand & Assets**  
-All logos, icons, and branding elements on this site were created by me, Amanullah Manssur.  
-Although they are not registered trademarks yet, I reserve full rights over them.  
-Unauthorized use, reproduction, or redistribution is prohibited without my explicit permission.
+All applicable rights in logos, monograms, icons, brand graphics and other visual identity assets associated with this website are reserved by their respective rights holders. These assets are expressly excluded from the open-source and content-sharing licenses granted by me, unless explicitly stated otherwise. Except as permitted by applicable law or expressly authorised under a separate license, no permission is granted to use, reproduce, modify, distribute or otherwise exploit these assets without the prior written consent of the respective rights holder.

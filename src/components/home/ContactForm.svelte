@@ -273,7 +273,7 @@
         <!-- Honeypot -->
         <input
           type="text"
-          name="middleName"
+          name="contactGuard"
           tabindex="-1"
           autocomplete="off"
           class="hidden"

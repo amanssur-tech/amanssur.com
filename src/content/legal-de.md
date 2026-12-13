@@ -3,18 +3,23 @@
 ## Haftungsausschluss
 
 **Haftung für Inhalte**  
-Die Inhalte dieser Website wurden mit größter Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte kann jedoch keine Gewähr übernommen werden. Als Diensteanbieter bin ich gemäß § 7 Abs. 1 TMG für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Nach §§ 8 bis 10 TMG bin ich jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen oder nach Umständen zu forschen, die auf eine rechtswidrige Tätigkeit hinweisen. Verpflichtungen zur Entfernung oder Sperrung der Nutzung von Informationen nach den allgemeinen Gesetzen bleiben hiervon unberührt. Eine diesbezügliche Haftung ist jedoch erst ab dem Zeitpunkt der Kenntnis einer konkreten Rechtsverletzung möglich. Bei Bekanntwerden entsprechender Rechtsverletzungen werde ich diese Inhalte umgehend entfernen.
+Die Inhalte dieser Website wurden mit größter Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte kann jedoch keine Gewähr übernommen werden. Für eigene Inhalte bin ich nach den allgemeinen Gesetzen verantwortlich. Bei Bekanntwerden konkreter Rechtsverletzungen entferne ich die betreffenden Inhalte umgehend.
 
 **Haftung für Links**  
-Diese Website enthält Links zu externen Websites Dritter, auf deren Inhalte ich keinen Einfluss habe. Deshalb kann ich für diese fremden Inhalte auch keine Gewähr übernehmen. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber verantwortlich. Bei Bekanntwerden von Rechtsverletzungen werde ich derartige Links umgehend entfernen.
+
+Diese Website enthält Links zu externen Websites Dritter, auf deren Inhalte ich keinen Einfluss habe. Für die Inhalte der verlinkten Seiten ist der jeweilige Anbieter oder Betreiber verantwortlich. Bei Bekanntwerden konkreter Rechtsverletzungen in verlinkten Inhalten entferne ich die betreffenden Links umgehend.
 
 ---
 
 ## Urheberrecht
 
-Die durch den Seitenbetreiber erstellten Inhalte und Werke auf dieser Website unterliegen dem deutschen Urheberrecht. Beiträge Dritter sind als solche gekennzeichnet. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechts bedürfen der schriftlichen Zustimmung des jeweiligen Autors bzw. Erstellers. Downloads und Kopien dieser Seite sind nur für den privaten, nicht kommerziellen Gebrauch gestattet. Sollten Sie auf eine Urheberrechtsverletzung aufmerksam werden, bitte ich um einen entsprechenden Hinweis. Bei Bekanntwerden von Rechtsverletzungen werde ich derartige Inhalte umgehend entfernen.
+Die Inhalte und Werke auf dieser Website unterliegen dem jeweils anwendbaren Urheberrecht.
+
+Soweit nicht ausdrücklich anders angegeben, dürfen von mir verfasste Artikel, Projektbeschreibungen und sonstige eigene redaktionelle Inhalte in unveränderter Form nicht-exklusiv, weltweit und unentgeltlich geteilt, vervielfältigt, verbreitet und erneut veröffentlicht werden, auch für kommerzielle Zwecke, sofern Amanullah Manssur klar als Urheber genannt und ein Link zur Originalveröffentlichung angegeben wird. Eine solche Nutzung darf keine Billigung oder Verbindung mit der Person, Organisation, dem Produkt oder der Dienstleistung nahelegen, die die Inhalte verwendet.
+
+Diese Erlaubnis gilt nicht für Inhalte Dritter, persönliche Fotografien, Marken- und Gestaltungselemente oder Quellcode. Quellcode unterliegt der Lizenz des jeweiligen Projekts oder Repositorys. Soweit keine Lizenz ausdrücklich erteilt wurde, bleiben alle Rechte vorbehalten. Jede Nutzung über die hier erteilten Erlaubnisse hinaus, aufgrund gesonderter Lizenzen oder nach anwendbarem Recht bedarf der Zustimmung des jeweiligen Rechteinhabers. Alle übrigen Rechte bleiben vorbehalten.
+
+Sollten Sie auf eine Urheberrechtsverletzung aufmerksam werden, bitte ich um einen entsprechenden Hinweis. Bei Bekanntwerden solcher Rechtsverletzungen entferne ich die betreffenden Inhalte umgehend.
 
 **Marken & Assets**  
-Alle Logos, Icons und Branding-Elemente auf dieser Website wurden von mir, Amanullah Manssur, erstellt.  
-Auch wenn sie noch nicht als Marken registriert sind, behalte ich mir sämtliche Rechte daran vor.  
-Eine unautorisierte Nutzung, Vervielfältigung oder Weitergabe ist ohne meine ausdrückliche Genehmigung untersagt.
+Alle Rechte an Logos, Monogrammen, Icons, Markengrafiken und sonstigen visuellen Identitätselementen dieser Website bleiben bei den jeweiligen Rechteinhabern. Diese Elemente sind ausdrücklich von den von mir erteilten Open-Source- und Inhaltslizenzen ausgenommen, soweit nicht ausdrücklich anders angegeben. Soweit nicht nach anwendbarem Recht oder aufgrund einer gesonderten Lizenz ausdrücklich erlaubt, wird keine Erlaubnis erteilt, diese Elemente ohne vorherige schriftliche Zustimmung des jeweiligen Rechteinhabers zu verwenden, zu vervielfältigen, zu verändern, zu verbreiten oder anderweitig zu verwerten.

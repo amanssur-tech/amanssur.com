@@ -40,12 +40,13 @@ export const setLangCookie = (lang: Lang, cookies?: CookieWriter) => {
       path: "/",
       maxAge: COOKIE_MAX_AGE,
       sameSite: "lax",
+      secure: true,
     });
     return;
   }
 
   if (typeof document !== "undefined") {
-    document.cookie = `${COOKIE_NAME}=${lang}; Max-Age=${COOKIE_MAX_AGE}; Path=/; SameSite=lax`;
+    document.cookie = `${COOKIE_NAME}=${lang}; Max-Age=${COOKIE_MAX_AGE}; Path=/; SameSite=lax; Secure`;
   }
 };
 
@@ -75,7 +76,7 @@ export const resolveLang = ({
   const headerLang = detectLangFromHeader(acceptLanguage);
   const resolved: Lang = headerLang ?? "en";
 
-  if (cookies) setLangCookie(resolved, cookies);
-
+  // No cookie is written on the first request: the visitor has not chosen a
+  // language yet, and only an explicit choice is stored (see LanguageToggle).
   return resolved;
 };

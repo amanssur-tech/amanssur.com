@@ -5,7 +5,7 @@
   import { writable, type Writable } from 'svelte/store';
   import Shell from './Shell.svelte';
   import type { Lang } from '../lib/i18n';
-  import { detectLangFromNavigator, getLangCookie, setLangCookie } from '../lib/lang';
+  import { detectLangFromNavigator, getLangCookie } from '../lib/lang';
   import type { CollectionEntry } from 'astro:content';
   import type { ArticleSummary, ProjectSummary } from '../lib/summaries';
 
@@ -41,7 +41,6 @@
     }
 
     const browserLang = detectLangFromNavigator();
-    setLangCookie(browserLang);
     langStore.set(browserLang);
   });
 

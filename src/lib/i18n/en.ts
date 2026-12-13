@@ -142,9 +142,9 @@ export default {
   impressum: {
     title: "Legal Notice",
     heading: "Impressum",
-    responsible: "Responsible for the content according to § 5 DDG:",
+    responsible: "Website operator and person responsible for content:",
     email: "Email",
-    note: "(Note: This email address is for legal and privacy inquiries only. For all other matters, please use the ",
+    note: "(Note: This email address is primarily intended for legal and privacy inquiries. For general inquiries, please preferably use the ",
     form: { name: "contact form", href: "/#contact" },
     menu: "Menu",
   },

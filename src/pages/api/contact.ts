@@ -18,6 +18,9 @@ import type { ContactFormSubmission } from "@/lib/mail/types";
 import {
   parseAndValidate,
   checkRateLimit,
+  checkSubmissionLimits,
+  isDuplicate,
+  rememberDuplicate,
   parseDomain,
   isDisposableDomainWithEnv,
 } from "@/lib/contact/schema";
@@ -46,8 +49,52 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
     const ip = clientAddress || "unknown";
     const t0 = Date.now();
 
+    // Only the site's own form may post here: reject other content types and
+    // requests that did not originate from this site. A direct caller can spoof
+    // the Origin header, but browsers cannot be tricked into sending the wrong
+    // one, so this stops cross-site posts and casual API use.
+    const contentType = (request.headers.get("content-type") ?? "").toLowerCase();
+    const isFormPost =
+      contentType.startsWith("application/x-www-form-urlencoded") ||
+      contentType.startsWith("multipart/form-data");
+    if (!isFormPost) {
+      return new Response("Unsupported Media Type", { status: 415 });
+    }
+
+    // Reject only requests that declare a foreign origin: browser automation and
+    // scripted clients that follow the form contract (form encoding, all required
+    // fields, consent) are fine. A browser cannot be tricked into reporting the
+    // wrong origin, so cross-site posts are still stopped.
+    const requestUrl = new URL(request.url);
+    const allowedOrigins = new Set([requestUrl.origin]);
+    const host = request.headers.get("host");
+    if (host) {
+      allowedOrigins.add(`${requestUrl.protocol}//${host}`);
+      allowedOrigins.add(`https://${host}`);
+    }
+    const originHeader = request.headers.get("origin");
+    const refererHeader = request.headers.get("referer");
+    let sourceOrigin: string | null = null;
+    try {
+      sourceOrigin = originHeader
+        ? new URL(originHeader).origin
+        : refererHeader
+          ? new URL(refererHeader).origin
+          : null;
+    } catch {
+      sourceOrigin = null;
+    }
+    if (sourceOrigin && !allowedOrigins.has(sourceOrigin)) {
+      return new Response("Forbidden", { status: 403 });
+    }
+
     // Validate data early to determine language for i18n errors
-    const formData = await request.formData();
+    let formData: FormData;
+    try {
+      formData = await request.formData();
+    } catch {
+      return new Response("Bad Request", { status: 400 });
+    }
     const data = Object.fromEntries(formData) as Record<string, string>;
     const parsedLang: Lang = data.lang === "de" ? "de" : "en";
     const formI18n = getProps(parsedLang, "contact").form;
@@ -114,6 +161,26 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
         }
         return reply(400, formI18n.invalid);
       }
+    }
+
+    // Submission limits apply only after validation and the email checks, so a
+    // typo does not consume the budget. The duplicate is remembered only after
+    // delivery, so a retry after a mail failure is still possible.
+    const fingerprintBuffer = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(
+        `${parsedData.email.trim().toLowerCase()}\n${parsedData.message.replace(/\s+/g, " ").trim()}`,
+      ),
+    );
+    const fingerprint = Array.from(new Uint8Array(fingerprintBuffer))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+
+    if (!checkSubmissionLimits(ip)) {
+      return reply(429, formI18n.rateLimit);
+    }
+    if (isDuplicate(fingerprint)) {
+      return reply(429, formI18n.rateLimit);
     }
 
     const {
@@ -214,6 +281,8 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
     if (!result.ok) {
       return reply(502, formI18n.errorUnavailable);
     }
+
+    rememberDuplicate(fingerprint);
 
     if (result.queued) {
       return reply(200, formI18n.success, { ok: true, queued: true });

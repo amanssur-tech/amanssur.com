@@ -146,10 +146,10 @@ export default {
   impressum: {
     title: "Rechtliche Hinweise",
     heading: "Impressum",
-    responsible: "Verantwortlich für den Inhalt nach § 5 DDG:",
+    responsible: "Betreiber der Website und verantwortlich für den Inhalt:",
     email: "E-Mail",
     menu: "Menü",
-    note: "(Hinweis: Diese E-Mail-Adresse ist ausschließlich für rechtliche und Datenschutz-Anfragen vorgesehen. Für alle anderen Anliegen nutze bitte das ",
+    note: "(Hinweis: Diese E-Mail-Adresse ist in erster Linie für rechtliche und Datenschutz-Anfragen vorgesehen. Für allgemeine Anliegen nutzen Sie bitte vorzugsweise das ",
     form: { name: "Kontaktformular", href: "/#contact" },
   },
   notFound: {

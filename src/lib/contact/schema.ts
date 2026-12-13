@@ -52,45 +52,122 @@ export function isAllowedEmail(email: string): boolean {
 }
 
 // ---------------- Rate limiting ----------------
-// Lightweight in-memory window counter (good enough for dev / single-node).
-// In serverless prod, prefer a durable store (KV/Redis) — we already have a Worker setup for queues.
+// All counters are in memory and per isolate: they shape single-source abuse,
+// not a distributed flood (that is the edge's job). There is no durable store.
+//
+// Two layers:
+//   attempts    — 5 per minute per IP, rejects raw floods before any work
+//   submissions — accepted submissions only: 5s cooldown, 3/5min, 5/h, 10/day
+// plus a 10-minute duplicate window keyed by the payload.
 
-const WINDOW_MS = 60_000; // 1 minute
-const MAX_PER_WINDOW = 5; // max submissions per IP per WINDOW_MS
+const ATTEMPT_WINDOW_MS = 60_000;
+const ATTEMPT_MAX = 5;
+const ATTEMPT_MAX_ENTRIES = 5_000;
 
-const rl = new Map<string, { count: number; windowStart: number }>();
-// An isolate lives for a long time, so an unbounded map is a leak: prune expired
-// windows once it grows past this many distinct IPs. Live entries beyond the cap
-// are dropped oldest-first; a dropped IP simply starts a fresh window.
-const MAX_ENTRIES = 5_000;
+const attempts = new Map<string, { count: number; windowStart: number }>();
 
-function prune(now: number): void {
-  if (rl.size < MAX_ENTRIES) return;
-  for (const [key, entry] of rl) {
-    if (now - entry.windowStart > WINDOW_MS) rl.delete(key);
+function pruneAttempts(now: number): void {
+  if (attempts.size < ATTEMPT_MAX_ENTRIES) return;
+  for (const [key, entry] of attempts) {
+    if (now - entry.windowStart > ATTEMPT_WINDOW_MS) attempts.delete(key);
   }
-  while (rl.size >= MAX_ENTRIES) {
-    const oldest = rl.keys().next().value;
+  while (attempts.size >= ATTEMPT_MAX_ENTRIES) {
+    const oldest = attempts.keys().next().value;
     if (oldest === undefined) break;
-    rl.delete(oldest);
+    attempts.delete(oldest);
   }
 }
 
 export function checkRateLimit(ip: string): boolean {
   const now = Date.now();
-  prune(now);
-  const e = rl.get(ip);
-  if (!e) {
-    rl.set(ip, { count: 1, windowStart: now });
+  pruneAttempts(now);
+  const entry = attempts.get(ip);
+  if (!entry) {
+    attempts.set(ip, { count: 1, windowStart: now });
     return true;
   }
-  if (now - e.windowStart > WINDOW_MS) {
-    rl.set(ip, { count: 1, windowStart: now });
+  if (now - entry.windowStart > ATTEMPT_WINDOW_MS) {
+    attempts.set(ip, { count: 1, windowStart: now });
     return true;
   }
-  if (e.count >= MAX_PER_WINDOW) return false;
-  e.count += 1;
+  if (entry.count >= ATTEMPT_MAX) return false;
+  entry.count += 1;
   return true;
+}
+
+// Accepted-submission limits. Only a submission that passed validation reaches
+// this check, so a typo can be corrected without burning the daily budget.
+const COOLDOWN_MS = 5_000;
+const FIVE_MIN_MS = 5 * 60_000;
+const HOUR_MS = 60 * 60_000;
+const DAY_MS = 24 * 60 * 60_000;
+const MAX_FIVE_MIN = 3;
+const MAX_HOUR = 5;
+const MAX_DAY = 10;
+const SUBMISSION_MAX_ENTRIES = 5_000;
+
+const submissions = new Map<string, number[]>();
+
+function pruneSubmissions(now: number): void {
+  if (submissions.size < SUBMISSION_MAX_ENTRIES) return;
+  for (const [key, times] of submissions) {
+    const last = times[times.length - 1];
+    if (last === undefined || now - last > DAY_MS) submissions.delete(key);
+  }
+  while (submissions.size >= SUBMISSION_MAX_ENTRIES) {
+    const oldest = submissions.keys().next().value;
+    if (oldest === undefined) break;
+    submissions.delete(oldest);
+  }
+}
+
+/** Records a submission that passed validation; false when it must be refused. */
+export function checkSubmissionLimits(ip: string): boolean {
+  const now = Date.now();
+  pruneSubmissions(now);
+
+  const times = (submissions.get(ip) ?? []).filter((t) => now - t < DAY_MS);
+  const last = times[times.length - 1];
+  if (last !== undefined && now - last < COOLDOWN_MS) return false;
+
+  const within = (ms: number) => times.filter((t) => now - t < ms).length;
+  if (within(FIVE_MIN_MS) >= MAX_FIVE_MIN) return false;
+  if (within(HOUR_MS) >= MAX_HOUR) return false;
+  if (times.length >= MAX_DAY) return false;
+
+  times.push(now);
+  submissions.set(ip, times);
+  return true;
+}
+
+const DUPLICATE_WINDOW_MS = 10 * 60_000;
+const DUPLICATE_MAX_ENTRIES = 5_000;
+
+const duplicates = new Map<string, number>();
+
+function pruneDuplicates(now: number): void {
+  if (duplicates.size < DUPLICATE_MAX_ENTRIES) return;
+  for (const [key, seen] of duplicates) {
+    if (now - seen > DUPLICATE_WINDOW_MS) duplicates.delete(key);
+  }
+  while (duplicates.size >= DUPLICATE_MAX_ENTRIES) {
+    const oldest = duplicates.keys().next().value;
+    if (oldest === undefined) break;
+    duplicates.delete(oldest);
+  }
+}
+
+/** True when the same payload was accepted within the duplicate window. */
+export function isDuplicate(key: string): boolean {
+  const now = Date.now();
+  pruneDuplicates(now);
+  const seen = duplicates.get(key);
+  return seen !== undefined && now - seen < DUPLICATE_WINDOW_MS;
+}
+
+/** Records a payload after it has been delivered or queued. */
+export function rememberDuplicate(key: string): void {
+  duplicates.set(key, Date.now());
 }
 
 // ---------------- Zod schema ----------------
@@ -115,12 +192,12 @@ export const ContactSchema = z
     lang: z.enum(["en", "de"]),
     // Consent is required; the form sends "on" for a checked box, normalized in parseAndValidate.
     consent: z.string().refine((v) => v === "true", "consent required"),
-    // Honeypot — must be blank
-    middleName: z.string().max(100).optional().default(""),
+    // Honeypot — must be blank; name kept away from autofill tokens
+    contactGuard: z.string().max(100).optional().default(""),
   })
   .superRefine((data, ctx) => {
     // Honeypot trigger
-    if (data.middleName && data.middleName.trim() !== "") {
+    if (data.contactGuard && data.contactGuard.trim() !== "") {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: "Bot detected (honeypot).",
