@@ -6,7 +6,6 @@ import node from "@astrojs/node";
 import svelte from "@astrojs/svelte";
 import mdx from "@astrojs/mdx";
 import tailwindcss from "@tailwindcss/vite";
-import viteConfig from "./vite.config.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -26,7 +25,6 @@ export default defineConfig({
         }),
   integrations: [svelte(), mdx()],
   vite: {
-    ...viteConfig,
     plugins: [tailwindcss()],
     resolve: {
       alias: {

@@ -129,6 +129,31 @@ const itemListLd =
         })),
       }
     : null;
+
+// One BlogPosting per article, built entirely from the collection entry, so it
+// applies to one article or hundreds without per-article changes.
+const articleUrl = `https://amanssur.com${Astro.url.pathname}`;
+const blogPostingLd =
+  page === 'articledetail' && articleEntry
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        '@id': `${articleUrl}#article`,
+        headline: articleEntry.data.title,
+        description: articleEntry.data.description,
+        author: { '@id': 'https://amanssur.com/#person' },
+        publisher: { '@id': 'https://amanssur.com/#person' },
+        datePublished: articleEntry.data.publishedAt.toISOString(),
+        ...(articleEntry.data.updatedAt
+          ? { dateModified: articleEntry.data.updatedAt.toISOString() }
+          : {}),
+        inLanguage: articleEntry.data.lang,
+        mainEntityOfPage: articleUrl,
+        ...(articleEntry.data.cover
+          ? { image: `https://amanssur.com${articleEntry.data.cover}` }
+          : {}),
+      }
+    : null;
 ---
 <!DOCTYPE html>
 <html lang={lang} class="scroll-smooth">
@@ -204,6 +229,7 @@ const itemListLd =
       {
         "@context": "https://schema.org",
         "@type": "Person",
+        "@id": "https://amanssur.com/#person",
         "name": "Amanullah Manssur",
         "url": "https://amanssur.com",
         "image": "https://amanssur.com/images/hero-photo.webp",
@@ -320,6 +346,14 @@ const itemListLd =
         },
       })}
     />
+
+    {blogPostingLd && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify(blogPostingLd)}
+      />
+    )}
   </head>
   <body class={`${page}`}>
     <Root lang={lang} page={page} projects={projects} projectEntry={projectEntry} articles={articles} articleEntry={articleEntry} client:load />
