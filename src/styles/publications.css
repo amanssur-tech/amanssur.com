@@ -1,18 +1,13 @@
-/* src/styles/publications.css */
-
 /* ---------------------------
-   Detail-page surface.
-   A 2,000px band (1,000 down to gray-950, 1,000 back up) that starts 275px into
-   a 2,500px tile and then repeats. Pixel stops, so the band keeps its size on a
-   9,000px case study exactly as it does on a 1,600px article; percentages would
-   stretch it. Values picked in the tuner: repeat 2500, fade start 275.
+   Detail-page surface: a repeating band anchored in pixel stops, so its
+   proportions stay fixed on short and long pages alike; percentages would
+   stretch it.
 --------------------------- */
 .detail-surface {
   background-color: #ffffff;
   background-image:
-    /* floor: whatever phase the band is in, the last 320px settle on the base
-       colour, so a short article never ends on a near-black edge above a white
-       footer */
+    /* The band settles on the base colour before the footer, so a short article
+       never ends on a near-black edge above white. */
     linear-gradient(to bottom, rgba(255, 255, 255, 0) 0, #ffffff 100%),
     linear-gradient(
       to bottom,
@@ -65,17 +60,17 @@
     @apply mt-7 mb-3 w-full h-auto rounded-2xl border border-black/10 bg-zinc-100 dark:border-white/10 dark:bg-zinc-900;
   }
 
-  /* Full-page captures can be 2,400px tall and would run for three screens.
-     Cap the box, keep the top, crop the tail; clicking the figure opens the
-     whole thing in the lightbox. Short figures are untouched by the cap. */
+  /* Full-page captures can run for several screens. Cap the box, keep the top,
+     crop the tail; clicking the figure opens the whole thing in the lightbox.
+     Short figures are untouched by the cap. */
   .prose img {
     max-height: 700px;
     object-fit: cover;
     object-position: top center;
   }
 
-  /* the fade is applied at runtime to images the cap actually crops, so a
-     500px chart never gets its bottom faded for no reason */
+  /* The fade is applied at runtime only to images the cap crops, so a short chart
+     never gets its bottom faded for no reason. */
   .prose img.is-tall {
     -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
     mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
@@ -87,9 +82,9 @@
     margin-inline: auto;
   }
 
-  /* Small diagrams keep their designed size: stretched to the full column a
-     520px-wide SVG makes its own labels absurdly large. Their caption travels
-     with them, so it cannot drift out to the full column's left edge. */
+  /* Small diagrams keep their designed size: stretched to the full column an SVG
+     makes its own labels absurdly large. Their caption travels with them, so it
+     cannot drift out to the full column's left edge. */
   .prose img.diagram {
     max-width: 560px;
     margin-inline: auto;
@@ -117,11 +112,10 @@
     margin: 0;
   }
 
-  /* In dark mode a white screenshot glares. Dip the whole image by 15%: enough
-     to take the bite off, not enough to wash out the small UI text inside it.
-     Hover restores true colours, as does the lightbox, which sits outside
-     .prose. Images that carry their own dark palette (the diagrams) and
-     artwork that is already dark (the cover) are left alone. */
+  /* In dark mode a white screenshot glares. Dip the whole image slightly: enough
+     to take the bite off, not enough to wash out small UI text. Hover restores
+     true colours, as does the lightbox outside .prose. Images with their own
+     dark palette (diagrams) and already-dark artwork (the cover) are left alone. */
   @media (prefers-color-scheme: dark) {
     .prose img {
       filter: brightness(0.85);
@@ -221,9 +215,8 @@
     box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
   }
 
-  /* A vector has no useful intrinsic pixel size, so it used to open at its
-     document width — sometimes smaller than it already sits in the column.
-     Scale it up instead: that is the whole point of clicking a diagram. */
+  /* A vector has no useful intrinsic pixel size, so scale it up instead of
+     opening at its document width; enlarging the diagram is the point. */
   .article-lightbox img[src$='.svg'] {
     width: min(92vw, 1100px);
     height: auto;
@@ -256,8 +249,8 @@
 --------------------------- */
 .prose.prose-article {
   --prose-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
-  /* a serif sets smaller than its nominal size; 1.17rem (18.72px) matches the
-     sans at 16 and sits just under a 4% step up from it */
+  /* A serif sets smaller than its nominal size; this size matches the sans
+     reading size and sits slightly above it. */
   font-size: 1.17rem;
 }
 
@@ -290,12 +283,11 @@
 /* ---------------------------
    Article body typography.
 
-   Kept outside @layer components on purpose. Both wrappers put `space-y-6` on
-   the article, and Tailwind's space utilities live in the utilities layer, which
-   beats every layered rule regardless of specificity. These rules started life
-   in ProjectDetail's scoped <style> block, which was unlayered, so staying unlayered
-   is what preserves the original rhythm: 40px above an h2, 16px below a
-   paragraph, 8px between list items.
+   Kept outside @layer components on purpose. The wrappers use Tailwind spacing
+   utilities, which live in the utilities layer and beat every layered rule
+   regardless of specificity. These rules began in ProjectDetail's unlayered
+   scoped style block, so staying unlayered preserves the original rhythm around
+   headings, paragraphs and list items.
 --------------------------- */
 
 .prose h2 {

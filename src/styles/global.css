@@ -5,9 +5,8 @@
 /* ---------------------------
    Source Serif 4 — the article body face.
 
-   Self-hosted, latin subset, variable weight 200–700, roman and italic. Two
-   ~50 KB files, and the browser only downloads them on a page that actually
-   uses the family: the article detail page and nowhere else.
+   Self-hosted, Latin subset, variable weight, roman and italic. The browser
+   only downloads it on the article detail page.
 --------------------------- */
 @font-face {
   font-family: "Source Serif 4";
@@ -83,7 +82,6 @@
     @apply appearance-none aspect-square opacity-100 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-black/60;
   }
 
-  /* Use SVG background to display custom checkmark when checked */
   input[type="checkbox"]:checked {
     @apply border-transparent bg-blue-600;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E");
@@ -91,7 +89,6 @@
 }
 
 @theme {
-  /* Custom CV brand colors */
   --color-cvblue: #0042aa;
   --color-cvgrey: #101828;
   --color-cvgreylight: #d2daea;
@@ -101,7 +98,7 @@
   --color-cvbar: #e5ebf6;
   --color-cvbardark: #1d2939;
 
-  /* Use for undoing the squint on non-text cv elements */
+  /* The CV uses a narrower font; stretch non-text elements to match. */
   --cv-fix-scale: scaleX(calc(10 / 9));
 }
 
@@ -110,8 +107,6 @@
 --------------------------- */
 
 @layer components {
-  /* Coloring clickable Texts */
-
   .nav-hover {
     @apply inline-block transition duration-250 hover:scale-101 focus-visible:scale-101 active:scale-99
          hover:text-sky-950/80 dark:hover:text-sky-100/80;

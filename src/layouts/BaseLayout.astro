@@ -177,8 +177,8 @@ const blogPostingLd =
     {usesCvSheet && (
       <link rel="preload" href="/fonts/Syne-Variable.woff2" as="font" type="font/woff2" crossorigin />
     )}
-    {/* the portrait only exists on the home page — preloading it everywhere
-        downloaded 130KB on every other route for nothing */}
+    {/* The portrait only exists on the home page; preloading it everywhere would
+        cost every other route a download it cannot use. */}
     {page === 'home' && (
       <link
         rel="preload"

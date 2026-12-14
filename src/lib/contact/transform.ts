@@ -1,5 +1,4 @@
-// src/lib/contact/transform.ts
-// Normalization & mapping helpers used by the contact API route.
+// Contact normalization and email-field mapping helpers.
 
 import type { Reason, ContactFormSubmission } from "@/lib/mail/types";
 import { getProps, type Lang } from "@/lib/i18n";
@@ -35,9 +34,7 @@ export function escapeHtml(str: string): string {
 export function normalizeWebsite(url?: string | null): string | undefined {
   const s = sanitize(url);
   if (!s) return undefined;
-  // If it already looks like a URL with a scheme, keep it.
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) return s;
-  // Add https:// by default.
   return `https://${s}`;
 }
 
@@ -48,12 +45,10 @@ export function normalizeWebsite(url?: string | null): string | undefined {
 export function normalizePhone(phone?: string | null): string | undefined {
   const s = sanitize(phone);
   if (!s) return undefined;
-  // Remove everything except digits, spaces, and plus.
   let cleaned = s
     .replaceAll(/[^0-9+\s]/g, " ")
     .replaceAll(/\s+/g, " ")
     .trim();
-  // Collapse multiple leading plus signs to one.
   cleaned = cleaned.replaceAll(/^\++/g, "+");
   return cleaned || undefined;
 }

@@ -10,19 +10,16 @@
 
   $: current = $lang;
 
-  // Add more languages here when you want (order = menu order)
+  // Menu order follows this list; add new languages here.
   const LANGS: { code: Lang; label: string; title: string }[] = [
     { code: 'en', label: 'EN', title: 'English' },
     { code: 'de', label: 'DE', title: 'Deutsch' },
-    // { code: 'fr', label: 'FR', title: 'Français' },
-    // { code: 'es', label: 'ES', title: 'Español' },
   ];
 
   let open = false;
   let buttonEl: HTMLButtonElement;
   let rootEl: HTMLDivElement;
 
-  // Close dropdown when clicking outside
   function handleWindowClick(e: MouseEvent) {
     const target = e.target as HTMLElement;
     if (!target.closest?.('[data-langtoggle-root]')) open = false;
@@ -83,7 +80,6 @@
 </script>
 
 <div class="relative inline-block text-sm " data-langtoggle-root bind:this={rootEl}>
-  <!-- Button -->
   <button
     type="button"
     class="inline-flex items-center gap-1.5 rounded-md border border-neutral-300 px-2.5 py-1.5
@@ -94,7 +90,6 @@
     title="Change language"
     bind:this={buttonEl}
   >
-    <!-- Lucide-style globe (monochrome via currentColor) -->
     <svg
       class="h-4 w-4"
       viewBox="0 0 24 24"
@@ -105,14 +100,12 @@
       stroke-linejoin="round"
       aria-hidden="true"
     >
-      <!-- circle + meridians/parallels -->
       <circle cx="12" cy="12" r="10" />
       <path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20" />
     </svg>
 
     <span class="font-medium">{LANGS.find(l => l.code === current)?.label ?? current.toUpperCase()}</span>
 
-    <!-- chevron-down -->
     <svg
       class="h-3.5 w-3.5"
       viewBox="0 0 24 24"
@@ -127,7 +120,6 @@
     </svg>
   </button>
 
-  <!-- Dropdown -->
   {#if open}
     <ul
       class="absolute right-0 z-50 mt-1.5 min-w-[6.3rem] rounded-md border border-neutral-200 bg-white
@@ -146,7 +138,6 @@
           >
             <span class="font-medium">{l.title}</span>
             {#if l.code === current}
-              <!-- checkmark -->
               <svg
                 class="h-4 w-4 opacity-80"
                 viewBox="0 0 24 24"
@@ -167,7 +158,6 @@
   {/if}
 </div>
 
-<!-- close on outside click -->
 <svelte:window 
   on:click={handleWindowClick} 
   on:keydown={handleKeyDown} 

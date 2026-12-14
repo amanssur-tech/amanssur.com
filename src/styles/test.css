@@ -1,6 +1,4 @@
 @reference "./global.css";
-/* src/styles/test.css */
-
 /* ---------------------------
    Special print-only logic; some raw properties cannot be Tailwind-fied
 --------------------------- */
@@ -22,13 +20,13 @@
 
   body.cv .cv-container {
     @apply block;
-    width: 1055px; /* raw, no print:w-[...] support */
-    height: auto; /* raw */
-    container-type: inline-size; /* raw */
-    margin: 0; /* raw */
-    max-width: none; /* raw */
-    min-width: 0; /* raw */
-    box-shadow: none; /* raw */
+    width: 1055px; /* raw: print utilities are unavailable here */
+    height: auto;
+    container-type: inline-size;
+    margin: 0;
+    max-width: none;
+    min-width: 0;
+    box-shadow: none;
   }
 }
 
@@ -37,7 +35,6 @@
    CV container sizing
 --------------------------- */
 
-  /* New scale wrapper to handle scaling and centering */
   .cv-scale-wrapper {
     @apply flex justify-center;
   }
@@ -51,8 +48,7 @@
     container-name: cv;
   }
 
-  /* Dynamically scale size for the container spacings and cv-inner elements */
-  /* IMPORTANT:
+  /*
      The font-size rule is intentionally duplicated here (Wrapper + Inner).
      Because `.cv-container` uses `container-type: inline-size`, it breaks font-size inheritance.
      Without redefining the base here, child elements lose the scaling and proportions explode.
@@ -116,9 +112,9 @@
     ul {
       @apply list-none p-0 my-[.6em] mx-[-.45em] grid gap-[.7em];
       grid-template-columns: repeat(auto-fill, minmax(15.1em, 0.95fr));
-      /* the list used to carry its own 1.035em of the base, which is why bullets and
+      /* The list used to carry its own size of the base, which is why bullets and
          chips needed different factors to land on the same size. Inherit instead, so
-         one value (1.0365em) means one size for every text element in the CV. */
+         one value means one size for every text element in the CV. */
       font-size: inherit;
     }
 
@@ -197,7 +193,7 @@
       @apply mt-[.8em];
     }
 
-    /* word-spacing stays raw since Tailwind has no utility */
+    /* word-spacing stays raw: Tailwind has no utility for it. */
     p em {
       @apply float-right not-italic;
       word-spacing: 0.1em;

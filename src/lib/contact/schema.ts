@@ -1,11 +1,10 @@
-// src/lib/contact/schema.ts
-// Validation & guards for the contact API: zod schema, rate limit, email domain checks.
+// Contact validation, email-domain policy and per-isolate rate limits.
 
 import { z } from "zod";
 import { isDisposableDomain } from "@/lib/antispam/disposable";
 import type { Reason } from "@/lib/mail/types";
 
-/** Read env from Cloudflare-compatible env, with fallback. */
+/** Look up a variable in the provided env; missing values are logged. */
 function env(key: string, cfEnv?: Record<string, string>): string | undefined {
   if (cfEnv && key in cfEnv) return cfEnv[key];
   console.warn("[schema.env] Key not found:", key);
@@ -43,7 +42,7 @@ export function isDisposableDomainWithEnv(domain: string): boolean {
   return false;
 }
 
-/** Simple check: currently just ensures domain is not disposable */
+/** True when the address parses and its domain is not on the disposable list. */
 export function isAllowedEmail(email: string): boolean {
   const domain = parseDomain(email);
   if (!domain) return false;
@@ -51,14 +50,10 @@ export function isAllowedEmail(email: string): boolean {
   return true;
 }
 
-// ---------------- Rate limiting ----------------
-// All counters are in memory and per isolate: they shape single-source abuse,
-// not a distributed flood (that is the edge's job). There is no durable store.
-//
-// Two layers:
-//   attempts    — 5 per minute per IP, rejects raw floods before any work
-//   submissions — accepted submissions only: 5s cooldown, 3/5min, 5/h, 10/day
-// plus a 10-minute duplicate window keyed by the payload.
+// Counters are in memory and per isolate: they shape single-source abuse, not a
+// distributed flood (the edge handles that). No durable store.
+// Attempts reject raw floods before validation; accepted submissions have their
+// own cooldown, rolling windows and a duplicate window keyed by the payload.
 
 const ATTEMPT_WINDOW_MS = 60_000;
 const ATTEMPT_MAX = 5;

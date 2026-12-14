@@ -1,25 +1,10 @@
-// scripts/digest-slack.ts
-// Posts a daily (or custom range) digest of form submissions to Slack.
-//
-// Usage examples:
-//   pnpm run digest:slack                      # last 24h, loads .env.production by default
-//   ENV_FILE=.env pnpm run digest:slack        # use .env instead
-//   ENV_FILE=.env.production pnpm run digest:slack -- --hours=48
-//   ENV_FILE=.env.production pnpm run digest:slack -- --since=2025-08-10T00:00:00Z
-//   ENV_FILE=.env.production pnpm run digest:slack -- --dry
+// Local digest tool for stored contact submissions; posts a summary to Slack
+// for the requested range.
 
 import { sendSlackMessage } from "../src/lib/slack.ts";
 
-// In Cloudflare Workers, we don't have access to Node's 'fs' or 'path' modules,
-// nor 'process' global. Environment variables are injected via the 'env' object passed
-// to the Worker. For dotenv support, environment variables should be set in the
-// Worker environment or via Wrangler configuration.
-
-// We expect the following KV namespace binding to be passed as 'env.SUBMISSIONS'
-// which stores the submissions JSON string.
-
-// Basic shape we expect to store for each submission
-// (We keep it flexible to tolerate older entries.)
+// Environment values arrive through the Worker env, not Node process globals.
+// Submissions live in the SUBMISSIONS KV binding; older shapes are tolerated.
 interface Submission {
   ts?: string; // ISO timestamp when stored
   date?: string; // alternative timestamp field
@@ -33,9 +18,7 @@ interface Submission {
   ip: string;
 }
 
-// In Workers, we cannot access process.argv.
-// Instead, we accept options as an object parameter or via URLSearchParams.
-// Here, we define a helper to parse options from a URLSearchParams or a plain object.
+// Worker requests have no process.argv; parse options from params instead.
 function parseArgsFromParams(
   params: URLSearchParams | Record<string, string | undefined>,
 ) {
@@ -55,8 +38,6 @@ function parseArgsFromParams(
   return out;
 }
 
-// Load submissions from KV namespace.
-// Expects env.SUBMISSIONS KV namespace binding.
 async function loadSubmissions(env: {
   SUBMISSIONS: KVNamespace;
 }): Promise<Submission[]> {
@@ -76,8 +57,6 @@ async function loadSubmissions(env: {
   }
 }
 
-// Save submissions array back to KV.
-// This is used to clear the submissions after posting.
 async function saveSubmissions(
   env: { SUBMISSIONS: KVNamespace },
   subs: Submission[],
@@ -156,13 +135,10 @@ function summarize(subs: Submission[], since: Date) {
   if (reasonLines) text += `\n\n*By reason:*\n${reasonLines}`;
   if (items) text += `\n\n*Submissions:*\n${items}`;
 
-  // Slack has high limits, but keep it short-ish
   if (text.length > 9500) text = text.slice(0, 9490) + "…";
   return text;
 }
 
-// The main function adapted for Cloudflare Workers environment.
-// Accepts 'env' which includes KV namespace bindings and optionally 'params' for args.
 export async function main(
   env: { SUBMISSIONS: KVNamespace; [key: string]: unknown },
   params?: URLSearchParams | Record<string, string | undefined>,
@@ -188,10 +164,7 @@ export async function main(
 
   await sendSlackMessage(msg, env as Record<string, string>);
 
-  // After successful post, clear the submissions so it doesn't grow forever
+  // Clear only after a successful post, so a failed digest does not lose entries.
   await saveSubmissions(env, []);
   console.log("[digest-slack] Posted to Slack successfully.");
 }
-
-// For compatibility with Node.js for local testing, we can export a wrapper.
-// But in Cloudflare Worker, main() should be called with env and params from the request context.

@@ -1,5 +1,4 @@
-// src/lib/mail/mailer.ts
-// Central mail orchestration used by /api/contact
+// Contact mail flow: direct relay send, durable queue fallback and Slack alerts.
 
 import { sendSlackMessage } from "@/lib/slack";
 import { enqueuePending } from "@/lib/data/store";
@@ -193,8 +192,8 @@ export async function handleContactMailFlow(params: {
     return { ok: true, queued: true, t2 };
   }
 
-  // The submission reached the site owner. The auto-reply is still owed to the visitor,
-  // a failure here is queued in every environment, not just DEV.
+  // The submission reached the site owner. The auto-reply is still owed to the
+  // visitor, and a failure here is queued in every environment.
   try {
     await sendAutoReplyMail(
       {

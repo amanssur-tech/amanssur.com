@@ -22,7 +22,7 @@ const anchored = new MarkdownIt({ html: true, linkify: false, breaks: false }).u
 });
 
 export type ProseOptions = {
-  /** the `sizes` value that matches this column's CSS cap; see lib/responsive */
+  /** Layout cap for this column; see lib/responsive. */
   sizes?: string;
 };
 
@@ -30,7 +30,7 @@ export type ProseOptions = {
  * Upgrades every raster `<img>` the writers put in a document:
  *
  * - `srcset`/`sizes` from the generated ladder, so each screen downloads the
- *   width it can actually show (a 390px phone was pulling 1792px screenshots)
+ *   width it can actually show instead of the full-size capture
  * - `loading="lazy"` below the fold, `eager` + `fetchpriority="high"` for an
  *   image marked `data-eager` (the article cover, which is the LCP element)
  * - `decoding="async"`, so decoding never blocks the first paint

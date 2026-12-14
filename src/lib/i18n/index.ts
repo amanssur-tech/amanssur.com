@@ -1,7 +1,6 @@
 import en from "./en";
 import de from "./de";
 
-// Define the shape of each translation file
 export type TranslationSchema = {
   meta: {
     title: string;
@@ -138,11 +137,8 @@ export type TranslationSchema = {
     form: { name: string; href: string };
   };
   notFound: { heading: string; home: string };
-  // ... add more sections as needed
-  // e.g., blog, services, testimonials, etc.
 };
 
-// Map of all translations
 export const translations = {
   en,
   de,
@@ -151,7 +147,6 @@ export const translations = {
 export type Lang = keyof typeof translations;
 export type ComponentKey = keyof TranslationSchema;
 
-// Helper function to get translated props for a component
 export const getProps = <K extends ComponentKey>(
   lang: Lang,
   key: K,

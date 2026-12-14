@@ -156,5 +156,4 @@ export default {
     heading: "Hoppla — die Seite, die du suchst, existiert nicht.",
     home: "Zurück zur Startseite",
   },
-  // ... other translations
 };

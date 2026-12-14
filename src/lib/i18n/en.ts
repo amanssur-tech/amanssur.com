@@ -152,5 +152,4 @@ export default {
     heading: "Oops — the page you’re looking for doesn’t exist.",
     home: "Back to Home",
   },
-  // ... other translations
 };

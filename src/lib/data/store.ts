@@ -1,5 +1,5 @@
-// src/lib/data/store.ts
-// Cloudflare-safe version: no filesystem access, just remote queue or logging.
+// Remote queue client. Cloudflare isolates have no writable disk; queued mail
+// lives on the Stellar host, so this module only signs and posts jobs.
 
 import { hmacSHA256 } from "@/lib/mail";
 import type { QueueItem } from "@/lib/mail/types";

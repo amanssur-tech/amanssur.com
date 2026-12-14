@@ -1,4 +1,3 @@
-<!-- src/layouts/BaseLayout.svelte -->
 <script lang="ts">
   import NavBar from '../components/layout/NavBar.svelte';
   import Footer from '../components/layout/Footer.svelte';

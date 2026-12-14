@@ -1,6 +1,4 @@
-// src/lib/mail/templates/contact-autoreply.ts
-// Builds the auto-reply email content (to the sender) from i18n + form data.
-// Returns { subject, text, html }.
+// Builds the visitor auto-reply from i18n and form data.
 import { escapeHtml } from "@/lib/contact/transform";
 
 export interface AutoReplyI18n {
@@ -64,7 +62,7 @@ export function buildAutoReply(p: AutoReplyParams) {
   /* Only fix contrast. No layout/margins touched. */
   @media (prefers-color-scheme: dark) {
     /* Let client pick background; we only fix text/accents */
-    .dm-body { color: #ddd !important; }                /* overrides container's inline #333 */
+    .dm-body { color: #ddd !important; }                /* overrides the container's inline colour */
     .dm-body strong { color: #eee !important; }         /* headings/bold */
     .dm-body .dm-muted { color: #aaa !important; }      /* your muted spans */
     .dm-body a { color: #4E93FF !important; }           /* readable links on dark */

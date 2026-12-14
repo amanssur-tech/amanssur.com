@@ -1,8 +1,4 @@
-// workers/retry-pending.ts
-// This script retries sending pending emails stored in Cloudflare KV.
-// It reads the queue from KV, attempts to send each email,
-// and removes successfully sent items from the queue. Remaining items are saved back.
-// It can be run manually or scheduled as a cron job.
+// Local retry harness for queued mail; production drains on the Stellar host.
 
 import { sendFormNotificationMail, sendAutoReplyMail } from "../src/lib/mail";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -23,7 +19,6 @@ const QUEUE_FILE = resolve(
   process.env.PENDING_MAILS_FILE ?? ".local/queue/pending-mails.json",
 );
 
-// Cloudflare KV namespace binding
 declare const PENDING_MAILS_KV: KVNamespace;
 
 interface KVNamespace {
@@ -205,7 +200,6 @@ async function retryPendingMails() {
   }
 }
 
-// Run retry logic
 retryPendingMails().catch((err) => {
   console.error("Unexpected error during retry:", err);
 });

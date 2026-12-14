@@ -1,5 +1,4 @@
-// src/lib/mail/types.ts
-// Centralized, reusable types for the mail/queue pipeline.
+// Shared types for the mail templates, contact API and queue pipeline.
 
 // Form reasons used across email templates, API, and CRM mapping
 export type Reason =
@@ -32,7 +31,7 @@ export interface MailContent {
   html: string;
 }
 
-// Queue item types for retry logic (file-based dev fallback or KV)
+// Queue item types for the remote queue and local retry harness.
 export interface QueuedNotification {
   type: "notification";
   queuedAt: string; // ISO timestamp when queued

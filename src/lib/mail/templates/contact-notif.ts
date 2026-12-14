@@ -1,6 +1,4 @@
-// src/lib/mail/templates/contact-notif.ts
-// Builds the notification email (to you) for a new contact submission.
-// Returns { subject, text, html }.
+// Builds the site-owner notification for a new contact submission.
 
 import { escapeHtml } from "@/lib/contact/transform";
 

@@ -1,4 +1,6 @@
 /* global document */
+// Browser helper for exporting the CV from Safari: removes page chrome and the
+// layout spacer so the printed sheet keeps A4 proportions.
 (function () {
   if (document.getElementById("cv-clean-btn")) return;
 
@@ -20,16 +22,13 @@
   });
 
   btn.onclick = () => {
-    // Remove unwanted elements
     document
       .querySelectorAll("footer, nav.sticky, .cv-actions, .cv-controls")
       .forEach((el) => el.remove());
 
-    // Reset body
     document.body.style.margin = "0";
     document.body.style.padding = "0";
 
-    // Normalize wrapper (fill viewport)
     const wrapper = document.querySelector(".cv-scale-wrapper");
     if (wrapper) {
       Object.assign(wrapper.style, {
@@ -41,12 +40,11 @@
       });
     }
 
-    // Aggressively normalize cv-container (keep inner padding!)
     const cv = document.querySelector(".cv-container");
     if (cv) {
       Object.assign(cv.style, {
         display: "block",
-        width: "100vw", // stretch full viewport width
+        width: "100vw",
         height: "auto",
         margin: "0",
         maxWidth: "100vw",
@@ -57,17 +55,14 @@
       });
     }
 
-    // Neutralise the layout's bottom spacer for the export only.
-    // BaseLayout adds a 4rem ::after block below <main>'s last child. Because it is a
-    // pseudo-element it cannot be removed from the DOM, and it adds 64px to the exported
-    // page, which breaks the A4 ratio (2101/1440 = 1.459 instead of 1.414). Hidden here,
-    // so the spacer keeps doing its job on every other page and in normal browsing.
+    // The layout reserves space below the last child with a pseudo-element.
+    // It cannot be removed from the DOM, so hide it for the export only; the
+    // spacer still applies to every other page and in normal browsing.
     const exportStyles = document.createElement("style");
     exportStyles.textContent =
       "main > :last-child::after { display: none !important; }";
     document.head.appendChild(exportStyles);
 
-    // Remove button so it won’t export
     btn.remove();
   };
 

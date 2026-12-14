@@ -9,7 +9,7 @@
   let visible = false;
   let ticking = false;
 
-  const THRESHOLD = 300; // px scrolled before showing the button
+  const THRESHOLD = 300;
 
   function handleScroll() {
     if (ticking) return;
@@ -27,7 +27,7 @@
   }
 
   onMount(() => {
-    // Passive listener for performance, your Lighthouse score can relax.
+    // Passive so scroll work stays off the main thread.
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);

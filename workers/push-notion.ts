@@ -1,5 +1,4 @@
-// workers/push-notion.ts
-// Reads submissions from Cloudflare KV and pushes them to Notion CRM
+// Local tool: pushes stored contact submissions to Notion.
 
 interface KVNamespace {
   get(key: string): Promise<string | null>;

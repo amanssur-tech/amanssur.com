@@ -11,7 +11,7 @@
   export let ariaLabel: string;
   export let langCode: string;
   export let tags: string[] = [];
-  // optional wide cover (2.4:1), shown as a band across the top of the card
+  // Optional wide cover band across the top of the card.
   export let cover: string | undefined = undefined;
 </script>
 

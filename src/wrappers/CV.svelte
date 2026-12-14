@@ -20,7 +20,6 @@
 
   let showPhoto = false;
 
-  // (optional) remember preference between visits
   if (typeof window !== 'undefined') {
     const saved = localStorage.getItem('cv:showPhoto');
     if (saved) showPhoto = saved === '1';
@@ -36,7 +35,6 @@
 
 </script>
 
-<!-- Toggle + Download controls -->
 <div class="cv-controls mt-8 flex w-full justify-center items-center gap-6 print:hidden">
   <button
     type="button"
@@ -47,7 +45,6 @@
     title="Show/Hide photo in CV"
   >
   <span class="grid place-items-center h-4 w-4 rounded-full border border-current">
-    <!-- Toggle dot: fill when ON, visible when ON, hidden when OFF -->
     <span
       class="h-2 w-2 rounded-full transition-transform origin-center"
       class:bg-current={showPhoto}     
@@ -58,7 +55,6 @@
   <span>{showPhoto ? cvContent.photoSelected : cvContent.photoUnselected}</span>
   </button>
 
-  <!-- New: Download button -->
   <a
     href={cvHref}
     download={cvFile}
@@ -67,7 +63,6 @@
     aria-label={`${cvContent.download} PDF`}
     title={cvContent.download}
   >
-    <!-- minimal download glyph -->
     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
       <path d="M12 15l4-4h-3V4h-2v7H8l4 4z"/><path d="M5 19h14v2H5z"/>
     </svg>

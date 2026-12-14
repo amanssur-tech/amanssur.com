@@ -37,7 +37,6 @@
 
     const formEl = e.target as HTMLFormElement;
 
-    // Trim all text inputs & textareas before sending
     for (const el of Array.from(formEl.elements) as Array<HTMLInputElement | HTMLTextAreaElement | Element>) {
       if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
         el.value = el.value.trim();
@@ -264,13 +263,11 @@
           required
         ></textarea>
 
-        <!-- Send current language -->
         <input
           type="hidden"
           name="lang"
           value="{$lang}"
         />
-        <!-- Honeypot -->
         <input
           type="text"
           name="contactGuard"

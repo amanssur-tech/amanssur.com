@@ -1,8 +1,4 @@
-/****
- * Sends a message to a Slack Incoming Webhook.
- * @param messageOrPayload - A string message or a full Slack JSON payload.
- * @returns Promise<void>
- */
+/** Post a message or raw payload to the configured Slack webhook. */
 export async function sendSlackMessage(
   messageOrPayload: string | Record<string, unknown>,
   env: Record<string, string>,
@@ -12,7 +8,6 @@ export async function sendSlackMessage(
     throw new Error("Slack webhook URL not configured in SLACK_WEBHOOK_URL");
   }
 
-  // If the input is a string, wrap as { text: ... }
   const payload =
     typeof messageOrPayload === "string"
       ? { text: messageOrPayload }

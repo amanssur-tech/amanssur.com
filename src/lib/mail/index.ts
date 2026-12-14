@@ -1,4 +1,4 @@
-// src/lib/mail/index.ts
+// Relay transport and mail-body builders shared by direct sends and queue replay.
 
 import type { NotificationMailOptions, AutoReplyMailOptions } from "./types";
 
@@ -13,7 +13,6 @@ export {
   type ContactNotifParams,
 } from "./templates/contact-notif";
 
-// Cloudflare-native env function reading from provided env object
 function env(key: string, cfEnv: Record<string, string>): string | undefined {
   return cfEnv[key];
 }
@@ -44,7 +43,7 @@ export const getEnv = env;
  *
  * The relay answers with a status code and nothing else is guaranteed, so the
  * status is the only thing that says whether a message was handed off. Both
- * senders used to log the status and return normally, which made an HTTP 500
+ * senders used to log the status and return normally, which made an HTTP error
  * indistinguishable from a delivered email — every caller downstream, including
  * the queue retry, treated a failed send as success.
  */

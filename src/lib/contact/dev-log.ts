@@ -1,4 +1,4 @@
-// src/lib/contact/dev-log.ts
+// Development logging with masking for slow submissions.
 
 function maskToken(s: string | undefined): string {
   if (!s) return "";

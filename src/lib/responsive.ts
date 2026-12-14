@@ -3,36 +3,34 @@ import manifest from './image-manifest.json';
 /**
  * Responsive images.
  *
- * `scripts/responsive-images.mjs` writes the width ladder for every content
- * image into the manifest; this module turns that into the `srcset`/`sizes`
- * pairs the markup needs. Without it the same 1792px screenshot was sent to a
- * 390px phone as to a 2560px monitor.
+ * `scripts/responsive-images.mjs` writes a width ladder for every content image
+ * into the manifest; this module turns that into the `srcset`/`sizes` pairs the
+ * markup needs, so each screen downloads a usable width instead of the full
+ * capture.
  *
- * The `sizes` values mirror the CSS caps, not the viewport: a case-study body
- * image can never exceed 896px, an article one 672px, a card 350px. Declaring
- * the real cap is what lets the browser pick a smaller file on every screen,
- * not just on phones.
+ * The `sizes` values mirror the CSS caps, not the viewport: declaring the real
+ * column or card cap lets the browser choose a smaller file on every screen.
  */
 type Entry = { width: number; height?: number; variants: number[]; jpeg?: string | null };
 
 const images = manifest as Record<string, Entry>;
 
 export const SIZES = {
-  /** case-study body: max-w-4xl column, px-6 */
+  /** case-study body column */
   caseStudy: '(max-width: 960px) calc(100vw - 48px), 896px',
-  /** article body and cover: max-w-3xl column, px-6 */
+  /** article body and cover column */
   article: '(max-width: 768px) calc(100vw - 48px), 672px',
-  /** project detail hero: max-w-5xl column, px-6 */
+  /** project detail hero column */
   projectHero: '(max-width: 1100px) calc(100vw - 48px), 908px',
-  /** project and article card in the md two-column grids (Projects, Articles) */
+  /** project and article cards in the two-column overview grids */
   cardOverview:
     '(max-width: 767px) calc(100vw - 48px), (max-width: 1023px) calc(50vw - 36px), 350px',
-  /** same card in the sm two-column Selected Work row */
+  /** selected-work card in its two-column row */
   cardRow:
     '(max-width: 639px) calc(100vw - 48px), (max-width: 1023px) calc(50vw - 36px), 350px',
-  /** homepage portrait: fixed 320px */
+  /** homepage portrait */
   hero: '320px',
-  /** CV portrait: 14.3745em on the scaled sheet */
+  /** CV portrait on the scaled sheet */
   portrait: '274px',
 } as const;
 

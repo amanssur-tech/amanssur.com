@@ -15,7 +15,6 @@
 
   <div class="font-medium grid grid-cols-1 sm:grid-cols-2 max-w-5xl px-6 mt-1 mx-auto text-sm justify-items-center sm:justify-items-stretch">
 
-    <!-- Column 1: Follow me on -->
     <div class="inline-flex items-center gap-4 justify-start">
       <span class=" text-gray-700 dark:text-gray-300">{footer.follow}</span>
       <a href="https://github.com/amanssur-tech" target="_blank" rel="noopener" aria-label="GitHub" class="hover:text-gray-800 dark:hover:text-gray-200">
@@ -35,7 +34,6 @@
       </a>
     </div>
 
-    <!-- Column 2: Manssur Media -->
     <div class="inline-flex items-center gap-2 justify-end">
       <span class=" text-gray-700 dark:text-gray-300">{footer.mywork}</span>
       <a href="https://manssurmedia.com" aria-label="Manssur Media" target="_blank" rel="noopener" class="inline-flex items-center hover:text-gray-800 dark:hover:text-gray-200">
@@ -54,7 +52,6 @@
 
   </div>
 
-      <!-- Legal -->
     <div class="font-semibold inline-flex gap-2 mt-4 justify-center items-center md:justify-end">
       <span class=" text-gray-700 dark:text-gray-300">{footer.notice}</span>
       <a href={footer.legal.href} class="hover:text-gray-800 dark:hover:text-gray-200 transition-colors">{footer.legal.name}</a>

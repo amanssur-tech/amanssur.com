@@ -19,7 +19,7 @@ export const publishedArticles = (entries: ArticleEntry[]) =>
     .filter((entry) => entry.data.published)
     .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
 
-/** ~220 words a minute, rounded up, never zero. */
+/** Rounded up so even a short piece shows a minute; never zero. */
 export const readingMinutes = (body?: string) => {
   const words = (body ?? '').trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.ceil(words / 220));

@@ -1,5 +1,4 @@
-// src/lib/antispam/disposable.ts
-// Simple helper to detect disposable email domains
+// Known disposable email domains.
 
 const disposableDomains = new Set<string>([
   "10minutemail.com",
@@ -26,11 +25,7 @@ const disposableDomains = new Set<string>([
   "mintemail.com",
 ]);
 
-/**
- * Checks if a domain is in the disposable list.
- * @param domain - The domain part of the email address.
- * @returns true if disposable, false otherwise.
- */
+/** True when the domain is on the disposable list. */
 export function isDisposableDomain(domain: string): boolean {
   return disposableDomains.has(domain.toLowerCase());
 }

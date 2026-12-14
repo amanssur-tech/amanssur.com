@@ -1,5 +1,5 @@
-// src/pages/api/contactForm.ts
-// force rebuild 2025-10-05
+// Contact endpoint: validates and rate-limits submissions, sends or queues the
+// notification and auto-reply, and answers JSON or no-JS HTML.
 export const prerender = false;
 
 import type { APIRoute } from "astro";
@@ -88,7 +88,6 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
       return new Response("Forbidden", { status: 403 });
     }
 
-    // Validate data early to determine language for i18n errors
     let formData: FormData;
     try {
       formData = await request.formData();
@@ -127,12 +126,10 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
               headers: { "Content-Type": "application/json" },
             });
 
-    // Rate limit check
     if (!checkRateLimit(ip)) {
       return reply(429, formI18n.rateLimit);
     }
 
-    // Validate & parse using centralized schema
     let parsedData: ContactFormSubmission;
     try {
       ({ data: parsedData } = parseAndValidate(formData));
@@ -140,7 +137,7 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
       return reply(400, formI18n.invalid);
     }
     const t1 = Date.now();
-    let t2 = t1; // will be updated right after notification send succeeds
+    let t2 = t1;
 
     // Allowlist bypass: if EMAIL_ALLOWLIST contains this exact email, skip disposable checks
     const allowCsv = env.EMAIL_ALLOWLIST ?? "";
@@ -226,10 +223,9 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
         }),
       );
     } catch {
-      // ignore logging errors
+      // Logging is best-effort; a failure must not block the response.
     }
 
-    // Build notif email with the extracted template
     const {
       subject: notifSubject,
       text: notifText,
@@ -247,7 +243,7 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
       phoneNorm: phoneNorm || undefined,
       websiteNorm: websiteNorm || undefined,
     });
-    // Prebuild auto‑reply so we can enqueue it even if notif send fails in DEV
+    // Build the auto-reply before sending so the queue has the exact body.
     const ar = buildAutoReply({
       t: getProps(lang, "contact").autoreply,
       firstName,

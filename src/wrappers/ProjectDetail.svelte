@@ -26,9 +26,8 @@
   const fallbackImage = '/images/og-banner.jpg';
   const heroImage = entryMeta?.heroImage || fallbackImage;
 
-  // WebP is what every browser gets; the JPEG beside it is only the fallback for
-  // browsers that predate WebP (and the file social crawlers share). AVIF is gone
-  // from the project: it bought little over WebP and doubled every asset.
+  // WebP is the default; the JPEG beside it is the fallback for older browsers
+  // and link previews.
   const buildImageSet = (src: string) => {
     const match = src.match(/\.(avif|webp|jpe?g)$/i);
     if (!match) {

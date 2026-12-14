@@ -17,7 +17,6 @@
   
   <div class="mx-auto max-w-4xl grid grid-cols-1 md:grid-cols-[1fr_auto] gap-0 items-center md:-translate-y-10">
     
-    <!-- Text -->
     <div class="text-center">
       <h1 class="text-5xl sm:text-6xl font-bold mb-6">{hero.heading}</h1>
       <p class="text-2xl max-w-2xl mx-auto md:mx-0">{hero.subheading}</p>
@@ -28,7 +27,6 @@
       </div>
     </div>
 
-    <!-- Image -->
     <div class="flex justify-center md:justify-end">
       <img
         src="/images/hero-photo.webp"
@@ -50,11 +48,8 @@
   /* The portrait is cropped by its own frame at the bottom (torso) and on the
      left (upper arm). Fade all three edges into the page so none ends in a
      hard cut. The mask only carries alpha, so a single rule serves light and
-     dark.
-
-     Bottom: 48px (calc keeps it exact if the portrait is resized). Left: 10% of
-     its 320px width (32px). Right: 5% (16px), just enough to soften the
-     shoulder. */
+     dark. The offsets are proportional to the frame; the bottom offset uses
+     calc so it survives a resize. */
   .hero-photo {
     -webkit-mask-image:
       linear-gradient(to bottom, rgba(0, 0, 0, 1) calc(100% - 48px), rgba(0, 0, 0, 0) 100%),

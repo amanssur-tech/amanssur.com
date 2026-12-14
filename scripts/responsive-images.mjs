@@ -1,11 +1,6 @@
-// Regenerates the responsive WebP variants for every content image and writes
-// the manifest the renderer reads (src/lib/image-manifest.json).
-//
-// One size for every device was the old behaviour: a 390px phone downloaded the
-// same 1792px screenshot as a desktop. This produces the ladder the srcset needs.
-//
-// Run after adding or replacing an image:  node scripts/responsive-images.mjs
-// Needs `cwebp` (brew install webp) and macOS `sips` for the intrinsic size.
+// Regenerates responsive WebP variants for content images and the manifest the
+// renderer reads. Run after adding or replacing an image.
+// Requires cwebp (brew install webp) and macOS sips for intrinsic dimensions.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, writeFileSync } from 'node:fs';

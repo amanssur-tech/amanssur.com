@@ -1,4 +1,6 @@
 /// <reference types="@cloudflare/workers-types" />
+// Local development harness for the mail queue contract. Production queueing
+// happens on the Stellar host; this Worker exists for local tests.
 import { sendFormNotificationMail, sendAutoReplyMail } from "../src/lib/mail";
 import type {
   NotificationMailOptions,
