@@ -36,6 +36,7 @@ export interface MailContent {
 export interface QueuedNotification {
   type: "notification";
   queuedAt: string; // ISO timestamp when queued
+  relay?: Record<string, unknown>;
   payload: {
     firstName: string;
     lastName: string;
@@ -46,12 +47,14 @@ export interface QueuedNotification {
     // Optional prebuilt bodies so the retrier doesn’t need templates
     text?: string | undefined;
     html?: string | undefined;
+    subject?: string | undefined;
   };
 }
 
 export interface QueuedAutoResponder {
   type: "autoresponder";
   queuedAt: string; // ISO timestamp when queued
+  relay?: Record<string, unknown>;
   payload: {
     toEmail: string;
     subject: string;

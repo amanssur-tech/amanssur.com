@@ -4,7 +4,12 @@
 import { sendSlackMessage } from "@/lib/slack";
 import { enqueuePending } from "@/lib/data/store";
 import type { QueuedNotification, QueuedAutoResponder } from "@/lib/mail/types";
-import { sendFormNotificationMail, sendAutoReplyMail } from "@/lib/mail";
+import {
+  buildAutoReplyRelayBody,
+  buildNotificationRelayBody,
+  sendFormNotificationMail,
+  sendAutoReplyMail,
+} from "@/lib/mail";
 
 export type MailFlowResult = {
   /** True when the site owner's notification was delivered or durably queued. */
@@ -93,9 +98,33 @@ export async function handleContactMailFlow(params: {
   const sendEnv = env;
   const mode = isProd ? "PROD" : "DEV";
 
+  const notificationRelay = buildNotificationRelayBody(
+    {
+      firstName,
+      lastName,
+      email,
+      message,
+      lang: lang as "en" | "de",
+      subject: notifSubject,
+      html: notifHtml,
+      text: notifText,
+    },
+    sendEnv,
+  );
+  const autoresponderRelay = buildAutoReplyRelayBody(
+    {
+      toEmail: email,
+      subject: ar.subject,
+      text: ar.text,
+      html: ar.html,
+    },
+    sendEnv,
+  );
+
   const notificationJob = {
     type: "notification",
     queuedAt: new Date().toISOString(),
+    relay: notificationRelay,
     payload: {
       firstName,
       lastName,
@@ -105,12 +134,14 @@ export async function handleContactMailFlow(params: {
       ip,
       text: notifText,
       html: notifHtml,
+      subject: notifSubject,
     },
   } as QueuedNotification;
 
   const autoresponderJob = {
     type: "autoresponder",
     queuedAt: new Date().toISOString(),
+    relay: autoresponderRelay,
     payload: {
       toEmail: email,
       subject: ar.subject,

@@ -1,6 +1,7 @@
 // src/lib/data/store.ts
 // Cloudflare-safe version: no filesystem access, just remote queue or logging.
 
+import { hmacSHA256 } from "@/lib/mail";
 import type { QueueItem } from "@/lib/mail/types";
 
 /** Append a single submission record for digests/CRMs (no local persistence). */
@@ -25,15 +26,33 @@ export async function enqueuePending(
     throw new Error("enqueuePending: MAIL_QUEUE_URL is not configured");
   }
 
+  const relayToken = env.STELLAR_RELAY_TOKEN;
+  const hmacSecret = env.STELLAR_HMAC_SECRET;
+  if (!relayToken || !hmacSecret) {
+    throw new Error(
+      "enqueuePending: STELLAR_RELAY_TOKEN and STELLAR_HMAC_SECRET are required",
+    );
+  }
+
+  const record = item as Record<string, unknown>;
+  const body = JSON.stringify({
+    type: record.type,
+    queuedAt: record.queuedAt,
+    payload: record.payload,
+    relay: record.relay,
+  });
+  const signature = await hmacSHA256(hmacSecret, body);
+
   let response: Response;
   try {
     response = await fetch(remote, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        type: (item as Record<string, unknown>).type as string,
-        payload: (item as Record<string, unknown>).payload,
-      }),
+      headers: {
+        "Content-Type": "application/json",
+        "X-Relay-Token": relayToken,
+        "X-Signature": signature,
+      },
+      body,
     });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);

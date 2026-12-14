@@ -18,7 +18,7 @@ function env(key: string, cfEnv: Record<string, string>): string | undefined {
   return cfEnv[key];
 }
 
-async function hmacSHA256(key: string, message: string): Promise<string> {
+export async function hmacSHA256(key: string, message: string): Promise<string> {
   const enc = new TextEncoder();
   const keyData = await crypto.subtle.importKey(
     "raw",
@@ -99,26 +99,55 @@ async function postToRelay(
   console.log(`[Mail] ${label} accepted by relay (HTTP ${response.status})`);
 }
 
+/** Build the exact relay body for a notification so the queue can replay it. */
+export function buildNotificationRelayBody(
+  opts: NotificationMailOptions,
+  cfEnv: Record<string, string>,
+): Record<string, unknown> {
+  const to = env("MAIL_TO", cfEnv);
+  if (!to) {
+    throw new Error("notification: MAIL_TO is not defined");
+  }
+
+  return {
+    smtpAccount: "form",
+    to,
+    from: `${opts.firstName} ${opts.lastName}`,
+    replyTo: `${opts.firstName} ${opts.lastName} <${opts.email}>`,
+    subject: opts.subject,
+    text: opts.text,
+    html: opts.html,
+  };
+}
+
+/** Build the exact relay body for an auto-reply so the queue can replay it. */
+export function buildAutoReplyRelayBody(
+  opts: AutoReplyMailOptions,
+  cfEnv: Record<string, string>,
+): Record<string, unknown> {
+  const from = env("MAIL_FROM_AUTOREPLY", cfEnv);
+  const replyTo = env("MAIL_TO", cfEnv);
+  if (!from || !replyTo) {
+    throw new Error("auto-reply: MAIL_FROM_AUTOREPLY and MAIL_TO must be defined");
+  }
+
+  return {
+    smtpAccount: "autoreply",
+    to: opts.toEmail,
+    from,
+    replyTo,
+    subject: opts.subject,
+    text: opts.text,
+    html: opts.html,
+  };
+}
+
 /** Send the notification email to you (MAIL_TO) using the form@ account. */
 export async function sendFormNotificationMail(
   opts: NotificationMailOptions,
   cfEnv: Record<string, string>,
 ): Promise<void> {
-  const { firstName, lastName, email, html, text } = opts;
-
-  await postToRelay(
-    cfEnv,
-    {
-      smtpAccount: "form",
-      to: String(env("MAIL_TO", cfEnv)),
-      from: `${firstName} ${lastName}`,
-      replyTo: `${firstName} ${lastName} <${email}>`,
-      subject: opts.subject,
-      text,
-      html,
-    },
-    "notification",
-  );
+  await postToRelay(cfEnv, buildNotificationRelayBody(opts, cfEnv), "notification");
 }
 
 /** Send the auto‑reply to the client using the autoreply@ account. */
@@ -126,17 +155,5 @@ export async function sendAutoReplyMail(
   opts: AutoReplyMailOptions,
   cfEnv: Record<string, string>,
 ): Promise<void> {
-  await postToRelay(
-    cfEnv,
-    {
-      smtpAccount: "autoreply",
-      to: opts.toEmail,
-      from: String(env("MAIL_FROM_AUTOREPLY", cfEnv)),
-      replyTo: String(env("MAIL_TO", cfEnv)),
-      subject: opts.subject,
-      text: opts.text,
-      html: opts.html,
-    },
-    "auto-reply",
-  );
+  await postToRelay(cfEnv, buildAutoReplyRelayBody(opts, cfEnv), "auto-reply");
 }
