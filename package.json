@@ -17,7 +17,6 @@
     "dev:worker": "wrangler dev -c workers/wrangler.jsonc",
     "deploy:worker": "wrangler deploy -c workers/wrangler.jsonc",
     "retry-pending": "tsx workers/retry-pending.ts",
-    "digest:slack": "tsx workers/digest-slack.ts",
     "push:notion": "tsx workers/push-notion.ts",
     "contents": "scripts/project_contents.sh",
     "lint": "eslint . --max-warnings=0",

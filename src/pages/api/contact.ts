@@ -13,6 +13,7 @@ import {
   sanitize,
 } from "@/lib/contact/transform";
 import { appendSubmission } from "@/lib/data/store.ts";
+import { recordSubmissionDigest } from "@/lib/data/digest";
 import { buildAutoReply, buildContactNotif } from "@/lib/mail";
 import type { ContactFormSubmission } from "@/lib/mail/types";
 import {
@@ -279,6 +280,23 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
     }
 
     rememberDuplicate(fingerprint);
+
+    try {
+      await recordSubmissionDigest(
+        {
+          firstName,
+          lastName,
+          email,
+          reason: reasonLabel,
+          subject: subjectEsc,
+          message,
+          lang,
+        },
+        env,
+      );
+    } catch (e) {
+      console.error("[DIGEST-RECORD]", e);
+    }
 
     if (result.queued) {
       return reply(200, formI18n.success, { ok: true, queued: true });

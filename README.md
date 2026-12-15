@@ -32,7 +32,7 @@ Non fluffy version, just the essentials:
 - **Portfolio and CV section** that highlights my background, skills, and experience.
 - **Downloadable CV** in multiple variants, optimized for sharing and printing.
 - **Contact form** with validation and a human friendly design.
-- **Service and automation scripts** under `/workers` for things like mail handling or digests.
+- **Service and automation scripts** under `/workers` for local mail handling.
 
 _(Some of these features are work in progress, the repository evolves together with my CV and portfolio.)_
 
@@ -51,7 +51,7 @@ _(Some of these features are work in progress, the repository evolves together w
 ### Worker harnesses
 
 `pnpm dev:worker` runs `workers/mail-queue.ts` through `workers/wrangler.jsonc`, which supplies a
-throwaway `MAIL_QUEUE` KV binding. `retry-pending`, `digest:slack` and `push:notion` are Node
+throwaway `MAIL_QUEUE` KV binding. `retry-pending` and `push:notion` are Node
 scripts and read their credentials from the shell environment. `use AI` is opt-in via
 `USE_AI=true`. Nothing here publishes the site; Cloudflare Pages builds from the Git repository.
 

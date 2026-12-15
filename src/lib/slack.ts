@@ -2,11 +2,10 @@
 export async function sendSlackMessage(
   messageOrPayload: string | Record<string, unknown>,
   env: Record<string, string>,
-  webhookKey = "SLACK_WEBHOOK_URL",
 ): Promise<void> {
-  const webhookUrl = env[webhookKey];
+  const webhookUrl = env.SLACK_WEBHOOK_URL;
   if (!webhookUrl) {
-    throw new Error(`Slack webhook URL not configured in ${webhookKey}`);
+    throw new Error("Slack webhook URL not configured in SLACK_WEBHOOK_URL");
   }
 
   const payload =
