@@ -15,9 +15,9 @@ const Copy = z.object({
 
 const Project = z.object({
   tech: z.array(z.string()),
-  liveUrl: z.string().url().optional(),
+  liveUrl: z.url().optional(),
   liveLabel: z.object({ en: z.string(), de: z.string() }).optional(),
-  repoUrl: z.string().url().optional(),
+  repoUrl: z.url().optional(),
   heroImage: z.string(),
   hideLiveUrl: z.boolean().optional(),
   hideRepoUrl: z.boolean().optional(),
@@ -126,8 +126,9 @@ export const projectMeta = z.record(z.string(), Project).parse({
 });
 
 /**
- * Astro reports legacy collection entries with the file extension in `id`
- * ("case-intake-automation.md"), while the keys above are plain slugs.
+ * Metadata keys are plain slugs. Astro reports content ids as slugs for the
+ * glob loader, but the normalisation stays so an id that ever carries the
+ * markdown extension still matches its key.
  */
 const KEY_RE = /\.mdx?$/;
 

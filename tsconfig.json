@@ -13,14 +13,12 @@
     "moduleResolution": "Bundler",
     "allowJs": true,
     "resolveJsonModule": true,
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"],
-      "@/lib/*": ["src/lib/*"]
+      "@/*": ["./src/*"],
+      "@/lib/*": ["./src/lib/*"]
     },
     "types": [
       "astro/client",
-      "@cloudflare/workers-types",
       "./worker-configuration.d.ts",
       "node"
     ],

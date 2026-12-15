@@ -82,7 +82,7 @@ async function postToRelay(
     });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    throw new Error(`${label}: relay unreachable — ${msg}`);
+    throw new Error(`${label}: relay unreachable — ${msg}`, { cause: err });
   }
 
   if (!response.ok) {

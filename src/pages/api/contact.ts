@@ -3,6 +3,7 @@
 export const prerender = false;
 
 import type { APIRoute } from "astro";
+import { env as workerEnv } from "cloudflare:workers";
 import { getProps, type Lang } from "../../lib/i18n";
 import {
   normalizeWebsite,
@@ -27,7 +28,7 @@ import {
 } from "@/lib/contact/schema";
 import { handleContactMailFlow } from "@/lib/mail/mailer";
 
-export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
+export const POST: APIRoute = async ({ request, clientAddress }) => {
   try {
     const readEnv = (source: unknown): Record<string, string> => {
       if (typeof source !== "object" || source === null) return {};
@@ -38,14 +39,9 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
       }
       return out;
     };
-    const localsEnv = locals as {
-      runtime?: { env?: unknown };
-      env?: unknown;
-    };
-    const env: Record<string, string> = {
-      ...readEnv(localsEnv.runtime?.env),
-      ...readEnv(localsEnv.env),
-    };
+    // Worker bindings arrive on the cloudflare:workers env, not on Astro.locals;
+    // non-string bindings are dropped so callers only ever see config strings.
+    const env: Record<string, string> = readEnv(workerEnv);
     const isProd = env.MODE === "production";
     const ip = clientAddress || "unknown";
     const t0 = Date.now();
@@ -151,7 +147,7 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
 
     if (!isAllowlisted) {
       const domain = parseDomain(parsedData.email);
-      if (!domain || isDisposableDomainWithEnv(domain)) {
+      if (!domain || isDisposableDomainWithEnv(domain, env)) {
         if (env.MODE !== "production") {
           console.warn(
             `[DISPOSABLE-EMAIL] Blocked submission from ${parsedData.email} (domain: ${domain || "n/a"}, ip: ${ip})`,

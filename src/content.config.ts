@@ -1,15 +1,21 @@
-import { defineCollection, z } from "astro:content";
+import { defineCollection } from "astro:content";
+import { glob } from "astro/loaders";
+import { z } from "astro/zod";
 
 // Bodies only. All metadata lives in ./projects.ts, so every language file has
 // the same shape and there is one place to edit titles, descriptions and tags.
-const projects = defineCollection({ type: "content" });
-const projectsDe = defineCollection({ type: "content" });
+const projects = defineCollection({
+  loader: glob({ pattern: "*.md", base: "./src/content/projects" }),
+});
+const projectsDe = defineCollection({
+  loader: glob({ pattern: "*.md", base: "./src/content/projectsDe" }),
+});
 
 // Articles carry their metadata in frontmatter: a piece is written once, in one
 // language, and never translated, so there is no second copy to keep in sync
 // the way there is for projects.
 const articles = defineCollection({
-  type: "content",
+  loader: glob({ pattern: "*.md", base: "./src/content/articles" }),
   schema: z.object({
     title: z.string(),
     description: z.string(),

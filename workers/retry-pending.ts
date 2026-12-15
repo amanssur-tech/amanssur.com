@@ -93,7 +93,7 @@ async function setPendingMails(queue: QueueItem[]): Promise<void> {
 }
 
 async function retryPendingMails() {
-  let queue: QueueItem[] = [];
+  let queue: QueueItem[];
 
   try {
     queue = await getPendingMails();

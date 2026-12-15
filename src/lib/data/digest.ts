@@ -56,7 +56,7 @@ export async function recordSubmissionDigest(
     });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    throw new Error(`recordSubmissionDigest: digest store unreachable — ${msg}`);
+    throw new Error(`recordSubmissionDigest: digest store unreachable — ${msg}`, { cause: e });
   }
 
   if (!response.ok) {

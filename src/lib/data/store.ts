@@ -56,7 +56,7 @@ export async function enqueuePending(
     });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    throw new Error(`enqueuePending: queue unreachable — ${msg}`);
+    throw new Error(`enqueuePending: queue unreachable — ${msg}`, { cause: e });
   }
 
   if (!response.ok) {

@@ -5,7 +5,6 @@ import ProjectDetailRoot from '../../layouts/roots/ProjectDetailRoot.svelte';
 import { renderProse } from '../../lib/markdown';
 import { SIZES } from '../../lib/responsive';
 import { resolveLang } from '../../lib/lang';
-import type { Lang } from '../../lib/i18n';
 import { translations } from '../../lib/i18n';
 import { getCollection } from 'astro:content';
 import { getProjectMeta, projectKey } from '../../content/projects';
@@ -29,7 +28,7 @@ if (!project || !meta || !meta.published) {
 }
 
 const lang =
-  ((Astro.locals as Record<string, unknown>).lang as Lang | undefined) ??
+  Astro.locals.lang ??
   resolveLang({ cookies: Astro.cookies, acceptLanguage: Astro.request.headers.get('accept-language') });
 
 const german = projectsDe.find((entry) => projectKey(entry) === slug);

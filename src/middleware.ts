@@ -2,9 +2,8 @@ import type { MiddlewareHandler } from "astro";
 import { resolveLang } from "./lib/lang";
 
 // The old /portfolio namespace is retired, but backlinks and search results still
-// point at it. Cloudflare Pages does not apply public/_redirects to requests that
-// a Function serves, and _routes.json sends everything here, so the redirect has
-// to live in the middleware.
+// point at it. Unknown paths fall through the asset server to the Worker, so the
+// redirect has to live in the middleware.
 const PORTFOLIO_PREFIX = "/portfolio";
 
 const legacyPortfolioTarget = (pathname: string, search: string): string | null => {
@@ -26,7 +25,7 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
   const acceptLanguage = context.request.headers.get("accept-language");
   const lang = resolveLang({ cookies: context.cookies, acceptLanguage });
 
-  (context.locals as Record<string, unknown>).lang = lang;
+  context.locals.lang = lang;
 
   return next();
 };

@@ -18,17 +18,14 @@ export function parseDomain(addr: string): string | null {
 }
 
 /** Allow list / block list logic can be extended later. For now: reject disposable domains. */
-export function isDisposableDomainWithEnv(domain: string): boolean {
+export function isDisposableDomainWithEnv(
+  domain: string,
+  runtimeEnv?: Record<string, string>,
+): boolean {
   if (!domain) return false;
   // Base disposable list
   if (isDisposableDomain(domain)) return true;
   // Optional extra comma-separated list from env (e.g., "yopmail.com,trashmail.com")
-  const runtimeEnv =
-    typeof globalThis === "undefined"
-      ? undefined
-      : ((globalThis as Record<string, unknown>).env as
-          | Record<string, string>
-          | undefined);
   const extra = env("DISPOSABLE_EXTRA", runtimeEnv);
   if (extra) {
     const set = new Set(
@@ -171,7 +168,7 @@ export const ContactSchema = z
   .object({
     firstName: z.string().min(1, "firstName required").max(50, "firstName too long"),
     lastName: z.string().min(1, "lastName required").max(50, "lastName too long"),
-    email: z.string().email("invalid email").max(100, "email too long"),
+    email: z.email("invalid email").max(100, "email too long"),
     phone: z.string().max(25, "phone too long").optional(),
     company: z.string().max(100, "company too long").optional(),
     website: z.string().max(200, "website too long").optional(),
@@ -194,7 +191,7 @@ export const ContactSchema = z
     // Honeypot trigger
     if (data.contactGuard && data.contactGuard.trim() !== "") {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: "Bot detected (honeypot).",
       });
     }
@@ -207,7 +204,7 @@ export const ContactSchema = z
       const s = (data.subjectOther || "").trim();
       if (!s) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           message: 'Subject required for "Other".',
         });
       }

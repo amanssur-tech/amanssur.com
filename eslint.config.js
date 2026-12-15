@@ -3,14 +3,22 @@ import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import sveltePlugin from "eslint-plugin-svelte";
 import svelteParser from "svelte-eslint-parser";
-import astroParser from "astro-eslint-parser";
+import * as astroParser from "astro-eslint-parser";
 import astroPlugin from "eslint-plugin-astro";
 import globals from "globals";
 import unusedImports from "eslint-plugin-unused-imports";
 
 export default [
   {
-    ignores: ["node_modules/**", "dist/**", ".astro/**", "**/.wrangler/**"],
+    // worker-configuration.d.ts is emitted by `wrangler types`; linting it only
+    // produces noise from directives the generator copies in.
+    ignores: [
+      "node_modules/**",
+      "dist/**",
+      ".astro/**",
+      "**/.wrangler/**",
+      "worker-configuration.d.ts",
+    ],
   },
 
   js.configs.recommended,
@@ -47,6 +55,9 @@ export default [
     },
     rules: {
       ...sveltePlugin.configs.recommended.rules,
+      // Reactive declarations overwrite these defaults before the template
+      // reads them, which the core rule mistakes for a dead assignment.
+      "no-useless-assignment": "off",
     },
   },
 

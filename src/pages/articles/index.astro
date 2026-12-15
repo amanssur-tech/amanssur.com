@@ -3,14 +3,13 @@ export const prerender = false;
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticlesRoot from '../../layouts/roots/ArticlesRoot.svelte';
 import { resolveLang } from '../../lib/lang';
-import type { Lang } from '../../lib/i18n';
 import { translations } from '../../lib/i18n';
 import { getCollection } from 'astro:content';
 import { publishedArticles } from '../../lib/articles';
 import { articleSummary } from '../../lib/summaries';
 
 const lang =
-  ((Astro.locals as Record<string, unknown>).lang as Lang | undefined) ??
+  Astro.locals.lang ??
   resolveLang({ cookies: Astro.cookies, acceptLanguage: Astro.request.headers.get('accept-language') });
 const page = 'articles';
 const articles = publishedArticles(await getCollection('articles')).map(articleSummary);

@@ -23,8 +23,8 @@ Non fluffy version, just the essentials:
 - **Astro**: Handles routing, layouts, HTML, and meta data.
 - **Svelte**: Powers interactive bits like forms and UI components.
 - **Tailwind CSS**: Utility first styling for fast, consistent layouts.
-- **Cloudflare Pages**: Static hosting with a global CDN; the only publish path (builds from Git).
-- **Cloudflare Workers**: local harnesses for background scripts, not part of the deploy.
+- **Cloudflare Workers**: hosts the rendered pages, static assets and the contact endpoint; the only publish path (Workers Builds from Git).
+- **Local worker harnesses**: scripts under `/workers` for local testing, not part of the deploy.
 
 ## 💡 Key features
 
@@ -53,18 +53,18 @@ _(Some of these features are work in progress, the repository evolves together w
 `pnpm dev:worker` runs `workers/mail-queue.ts` through `workers/wrangler.jsonc`, which supplies a
 throwaway `MAIL_QUEUE` KV binding. `retry-pending` and `push:notion` are Node
 scripts and read their credentials from the shell environment. `use AI` is opt-in via
-`USE_AI=true`. Nothing here publishes the site; Cloudflare Pages builds from the Git repository.
+`USE_AI=true`. Nothing here publishes the site; Cloudflare Workers builds from the Git repository.
 
 ## 🧷 Toolchain pins
 
-- **Node `24.24.0`** — `.nvmrc`; this is the file Cloudflare Pages reads. `engines` in
-  `package.json` documents the same line, but the Pages v3 build image ignores `engines`.
-- **pnpm `12.29.0`** — `packageManager`; Pages installs it through Corepack.
+- **Node `24.24.0`** in `.nvmrc`; this is the file the Workers Builds image reads. `engines` in
+  `package.json` documents the same line.
+- **pnpm `12.29.0`** in `packageManager`; Workers Builds installs it through Corepack.
 
 **Revisit by December 2027.** Node 24 gets security fixes until 30 Apr 2028; pnpm 12 has no
-announced end of support. Then move Node to 26 (or 28, if LTS) once the Pages build image
-ships it — Node 25 and later no longer bundle Corepack, which is how Pages honours
-`packageManager` — and pnpm to 13 once it is stable. Tracked as `I074` in `.local/scheduled.md`.
+announced end of support. Then move Node to 26 (or 28, if LTS) once the Workers Builds image
+ships it. Node 25 and later no longer bundle Corepack, which is how Workers Builds honours
+`packageManager`, and pnpm to 13 once it is stable. Tracked as `I074` in `.local/scheduled.md`.
 
 ## 🚀 Local development
 
@@ -77,6 +77,9 @@ pnpm run dev
 
 # build for production
 pnpm run build
+
+# preview the built site in the Workers runtime
+pnpm run preview
 ```
 
 ## 🎨 Brand and assets

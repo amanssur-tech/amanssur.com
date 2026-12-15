@@ -10,7 +10,8 @@ export type ArticleEntry = CollectionEntry<'articles'>;
 
 const KEY_RE = /\.mdx?$/;
 
-/** Astro reports legacy entries with the file extension in `id`. */
+/** Content ids are slugs for the glob loader; normalise one that still carries
+ *  the markdown extension so it matches the slug the routes compare against. */
 export const articleKey = (entry: { id: string }) => entry.id.replace(KEY_RE, '');
 
 /** Newest first; drafts never reach the list. */
