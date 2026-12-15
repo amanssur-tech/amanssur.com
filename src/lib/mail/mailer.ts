@@ -29,8 +29,9 @@ async function alertSlack(
 ): Promise<void> {
   try {
     await sendSlackMessage(message, env);
-  } catch {
-    // Alerting is best effort; never let it change the outcome.
+  } catch (e) {
+    // Alerting is best effort; log failures so a bad webhook is visible.
+    console.error("[MAIL-SLACK-FAIL]", e);
   }
 }
 

@@ -162,7 +162,8 @@ export async function main(
     return;
   }
 
-  await sendSlackMessage(msg, env as Record<string, string>);
+  // Digest summaries use their own channel; operational alerts use SLACK_WEBHOOK_URL.
+  await sendSlackMessage(msg, env as Record<string, string>, "SLACK_DIGEST_WEBHOOK_URL");
 
   // Clear only after a successful post, so a failed digest does not lose entries.
   await saveSubmissions(env, []);
