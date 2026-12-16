@@ -1,103 +1,87 @@
 # amanssur.com
 
-Personal website, portfolio, and contact hub of **Amanullah Manssur**.
+[![Amanullah Manssur | Solutions Engineer | Enterprise SaaS, Data and Technical Pre-Sales](.github/assets/readme-banner.webp)](https://amanssur.com/)
 
-## ✨ Overview
+The personal website and engineering portfolio of **Amanullah Manssur**, a Solutions Engineer working at the intersection of technical consulting, enterprise SaaS, software development and business systems integration.
 
-amanssur.com is my central place on the web where I present myself as an **IT solutions consultant**, show selected projects, and make it easy for businesses and recruiters to contact me.
+Built to showcase practical work, share technical insights and make it easy to connect. The website itself is an engineering project, with an emphasis on maintainability, performance and a thoughtful user experience.
 
-## 📸 Preview
+**[Visit the website](https://amanssur.com/)** · [Projects](https://amanssur.com/projects) · [Articles](https://amanssur.com/articles) · [CV](https://amanssur.com/cv) · [Contact](https://amanssur.com/#contact)
 
-<img width="1920" height="1080" alt="Website Preview" src="https://github.com/user-attachments/assets/6a3bd5dc-6555-4dbe-92ea-9d86a741ff24" />
+## What you'll find
 
-## 🌍 Who is this site for?
+| Section | Description |
+| :--- | :--- |
+| [Projects](https://amanssur.com/projects) | Selected engineering projects and case studies covering software, integrations, data workflows and automation. |
+| [Articles](https://amanssur.com/articles) | Technical writing on software, AI, engineering and related topics. |
+| [CV](https://amanssur.com/cv) | Professional experience, skills and downloadable CVs in English and German, with and without a photo. |
+| [Contact](https://amanssur.com/#contact) | A purpose-built contact experience for professional opportunities, collaborations and inquiries. |
 
-- Businesses that need **web, cloud, or automation solutions**
-- Recruiters who want to quickly **scan my profile and CV**
-- People who are curious about my **tech stack, projects, and workflows**
+## Engineering highlights
 
-## 🧱 Tech stack
+- **Server-rendered architecture:** Astro handles routing, metadata and HTML rendering, while Svelte powers page-level UI and client-side interactions.
+- **Internationalization:** English and German navigation, interface and project content. Articles retain their original publication language.
+- **Responsive, adaptive design:** layouts for desktop and mobile, system-aware light and dark themes, and reduced-motion support.
+- **Content-driven publishing:** Markdown collections and structured metadata power projects and articles. Markdown is rendered server-side before content reaches the browser.
+- **Optimized media:** responsive image variants, modern WebP assets, appropriate loading priorities and self-hosted fonts.
+- **Contact workflow:** server-side input validation, consent handling, abuse prevention, notification delivery and a visitor auto-reply, with support for form submissions without JavaScript.
 
-Non fluffy version, just the essentials:
+## Technology stack
 
-- **Astro**: Handles routing, layouts, HTML, and meta data.
-- **Svelte**: Powers interactive bits like forms and UI components.
-- **Tailwind CSS**: Utility first styling for fast, consistent layouts.
-- **Cloudflare Workers**: hosts the rendered pages, static assets and the contact endpoint; the only publish path (Workers Builds from Git).
-- **Local worker harnesses**: scripts under `/workers` for local testing, not part of the deploy.
+| Technology | Role |
+| :--- | :--- |
+| [Astro 7](https://astro.build/) | Application framework, routing and server-side rendering |
+| [Svelte 5](https://svelte.dev/) | UI components, page roots and interactive behavior |
+| [TypeScript](https://www.typescriptlang.org/) | Type-safe application and integration code |
+| [Tailwind CSS 4](https://tailwindcss.com/) | Responsive styling and design system |
+| [Markdown-it](https://github.com/markdown-it/markdown-it) · [Zod](https://zod.dev/) | Markdown rendering and schema validation |
+| [Cloudflare Workers](https://workers.cloudflare.com/) · [Wrangler](https://developers.cloudflare.com/workers/wrangler/) | Runtime, deployment and local Worker tooling |
 
-## 💡 Key features
+### Architecture
 
-- **Bilingual site (EN / DE)** with clean URLs and language aware navigation.
-- **Portfolio and CV section** that highlights my background, skills, and experience.
-- **Downloadable CV** in multiple variants, optimized for sharing and printing.
-- **Contact form** with validation and a human friendly design.
-- **Service and automation scripts** under `/workers` for local mail handling.
-
-_(Some of these features are work in progress, the repository evolves together with my CV and portfolio.)_
-
-## 📂 Repository structure
-
-- **`/public`**: Static assets
-  - Images, favicons, fonts
-  - CV PDFs and other downloadable documents
-- **`/src`**: Main application code
-  - **`pages`**: Route level pages (Home, CV, Legal, etc.)
-  - **`components`**: Reusable UI parts (navigation, footer, contact form, etc.)
-  - **`wrappers`**: Layout and page wrappers
-  - **`lib`**: Shared utilities such as translations and validation helpers
-- **`/workers`**: Local worker harnesses and integration scripts, never shipped with the site
-
-### Worker harnesses
-
-`pnpm dev:worker` runs `workers/mail-queue.ts` through `workers/wrangler.jsonc`, which supplies a
-throwaway `MAIL_QUEUE` KV binding. `retry-pending` and `push:notion` are Node
-scripts and read their credentials from the shell environment. `use AI` is opt-in via
-`USE_AI=true`. Nothing here publishes the site; Cloudflare Workers builds from the Git repository.
-
-## 🧷 Toolchain pins
-
-- **Node `24.24.0`** in `.nvmrc`; this is the file the Workers Builds image reads. `engines` in
-  `package.json` documents the same line.
-- **pnpm `12.29.0`** in `packageManager`; Workers Builds installs it through Corepack.
-
-**Revisit by December 2027.** Node 24 gets security fixes until 30 Apr 2028; pnpm 12 has no
-announced end of support. Then move Node to 26 (or 28, if LTS) once the Workers Builds image
-ships it. Node 25 and later no longer bundle Corepack, which is how Workers Builds honours
-`packageManager`, and pnpm to 13 once it is stable. Tracked as `I074` in `.local/scheduled.md`.
-
-## 🚀 Local development
-
-```bash
-# install dependencies
-pnpm install
-
-# start dev server
-pnpm run dev
-
-# build for production
-pnpm run build
-
-# preview the built site in the Workers runtime
-pnpm run preview
+```mermaid
+flowchart LR
+    B[Browser] <--> W[Cloudflare Worker]
+    W --> R[Astro routes / SSR]
+    C[Markdown content and metadata] --> R
+    R --> S[HTML and Svelte UI]
+    W --> A[Contact endpoint]
+    A --> M[Mail handling]
 ```
 
-## 🎨 Brand and assets
+The application is deployed as an Astro server build on Cloudflare Workers. Page rendering and the contact API run in the Worker runtime. Static assets are served alongside the application, while Svelte hydrates page roots in the browser.
 
-All logos, icons, photos, and branding elements in this repository were created by **Amanullah Manssur**.
+## Repository structure
 
-They are **not** open for reuse. You may not copy, redistribute, or reuse them in other projects without my explicit permission, even if you fork this repository.
+```text
+.
+├── public/                 # Static assets, fonts, images and CV PDFs
+├── scripts/                # Build and maintenance utilities
+├── src/
+│   ├── components/         # Reusable UI and feature components
+│   ├── content/            # Projects, articles, CV and legal content
+│   ├── layouts/            # Astro layouts and Svelte page roots
+│   ├── lib/                # Rendering, i18n, contact and integration utilities
+│   ├── pages/              # Page routes and API endpoints
+│   ├── styles/             # Global and page-specific styles
+│   └── wrappers/           # Page-level Svelte views
+├── workers/                # Separate local harnesses and integration scripts
+├── astro.config.mjs        # Framework and adapter configuration
+└── wrangler.jsonc          # Cloudflare Worker configuration
+```
 
-## 🔗 Live site
+## Deployment
 
-The live version of this project is available at:
+Production is deployed through **Cloudflare Workers Builds** from the Git repository. The Astro Cloudflare adapter generates the Worker entry point and static asset configuration during the build.
 
-👉 **<https://amanssur.com>**
+The scripts in `workers/` serve local development and integration workflows; they are not part of the production site build.
 
-## 📬 Contact
+## License
 
-The easiest way to reach me is through the contact form on the site:
+The source code is available under the [MIT License](LICENSE).
 
-👉 **<https://amanssur.com/#contact>**
+The site's logo, imagery, personal branding and other protected assets are **not** covered by the MIT License. They remain the property of Amanullah Manssur and require explicit written permission for reuse. See [LICENSE-ASSETS.md](LICENSE-ASSETS.md) for the applicable terms. Third-party components and fonts retain their respective licenses.
 
-You can also find my other links and contact channels directly on the homepage.
+---
+
+Designed and developed by **[Amanullah Manssur](https://amanssur.com/)**.
