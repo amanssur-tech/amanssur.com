@@ -2,7 +2,11 @@
 
 import { sendSlackMessage } from "@/lib/slack";
 import { enqueuePending } from "@/lib/data/store";
-import type { QueuedNotification, QueuedAutoResponder } from "@/lib/mail/types";
+import type {
+  QueuedNotification,
+  QueuedAutoResponder,
+  SubmissionMeta,
+} from "@/lib/mail/types";
 import {
   buildAutoReplyRelayBody,
   buildNotificationRelayBody,
@@ -75,6 +79,7 @@ export async function handleContactMailFlow(params: {
   notifSubject: string;
   ar: { subject: string; text: string; html: string };
   slackCtx: string;
+  submission: SubmissionMeta;
   env: Record<string, string>;
   isProd: boolean;
 }): Promise<MailFlowResult> {
@@ -90,6 +95,7 @@ export async function handleContactMailFlow(params: {
     notifSubject,
     ar,
     slackCtx,
+    submission,
     env,
     isProd,
   } = params;
@@ -110,7 +116,13 @@ export async function handleContactMailFlow(params: {
       text: notifText,
     },
     sendEnv,
+    submission,
   );
+  // The queue carries the submission metadata at the job root; replaying the
+  // stripped relay must not create a second digest record later.
+  const queueNotificationRelay = { ...notificationRelay };
+  delete queueNotificationRelay.submissionId;
+  delete queueNotificationRelay.digest;
   const autoresponderRelay = buildAutoReplyRelayBody(
     {
       toEmail: email,
@@ -124,7 +136,9 @@ export async function handleContactMailFlow(params: {
   const notificationJob = {
     type: "notification",
     queuedAt: new Date().toISOString(),
-    relay: notificationRelay,
+    submissionId: submission.submissionId,
+    digest: submission.digest,
+    relay: queueNotificationRelay,
     payload: {
       firstName,
       lastName,
@@ -166,6 +180,7 @@ export async function handleContactMailFlow(params: {
         text: notifText,
       },
       sendEnv,
+      submission,
     );
     t2 = Date.now();
   } catch (err) {

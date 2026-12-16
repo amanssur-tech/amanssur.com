@@ -80,15 +80,15 @@
      that only ever worked on the home page, where three fixed bands made the
      colours predictable. -->
 <nav
-  class="sticky top-3 z-50 mx-auto w-[calc(100%_-_2rem)] max-w-[74rem]"
+  class="sticky top-3 z-50 mx-auto w-[calc(100%-2rem)] max-w-[74rem]"
 >
   <!-- The frosted surface lives on this inner card, not on <nav>. A backdrop
        filter on <nav> would become the backdrop root for the dropdown, and the
        dropdown would then have nothing of the page to blur. -->
   <div
     class="rounded-xl border border-gray-200/70
-           bg-white/[0.72] shadow-[0_1.5px_5px_-1.5px_rgba(15,23,42,0.055),0_6px_24px_-5px_rgba(15,23,42,0.09)] backdrop-blur-md backdrop-saturate-150
-           dark:border-zinc-700/50 dark:bg-zinc-900/[0.72] dark:shadow-[0_8px_15px_-7px_rgba(255,255,255,0.08),0_5px_20px_-5px_rgba(0,0,0,0.25)]"
+           bg-white/72 shadow-[0_1.5px_5px_-1.5px_rgba(15,23,42,0.055),0_6px_24px_-5px_rgba(15,23,42,0.09)] backdrop-blur-md backdrop-saturate-150
+           dark:border-zinc-700/50 dark:bg-zinc-900/72 dark:shadow-[0_8px_15px_-7px_rgba(255,255,255,0.08),0_5px_20px_-5px_rgba(0,0,0,0.25)]"
   >
   <div class="mx-auto flex items-center justify-between px-4 sm:px-6 py-2.5">
     <a
@@ -120,8 +120,8 @@
                  instead of popping. Left at 0 it costs nothing visually. -->
             <span
               class="pointer-events-none absolute -inset-x-2.5 -inset-y-1.5 rounded-[9px]
-                     bg-gray-900/[0.05] transition-opacity duration-200 ease-in-out
-                     dark:bg-white/[0.07]"
+                     bg-gray-900/5 transition-opacity duration-200 ease-in-out
+                     dark:bg-white/7"
               style:opacity={active === keyFor(link.href) ? '1' : '0'}
               aria-hidden="true"
             ></span>
@@ -134,7 +134,7 @@
     <button
       type="button"
       class="md:hidden flex size-11 items-center justify-center rounded-lg
-         focus-visible:outline focus-visible:outline-2
+         focus-visible:outline-2
          focus-visible:outline-offset-2"
       on:click={toggleMenu}
       aria-label="Toggle menu"
@@ -160,11 +160,11 @@
            this backdrop-filter actually samples the page behind it. -->
       <ul
         id="mobile-nav-menu"
-        class="absolute left-0 top-[calc(100%+0.5rem)] w-full rounded-xl border border-gray-200/70 bg-white/[0.72] p-2
+        class="absolute left-0 top-[calc(100%+0.5rem)] w-full rounded-xl border border-gray-200/70 bg-white/72 p-2
                backdrop-blur-md backdrop-saturate-150
                shadow-[0_1.5px_5px_-1.5px_rgba(15,23,42,0.055),0_6px_24px_-5px_rgba(15,23,42,0.09)]
                dark:shadow-[0_8px_15px_-7px_rgba(255,255,255,0.08),0_5px_20px_-5px_rgba(0,0,0,0.25)]
-              dark:border-zinc-700/50 dark:bg-zinc-900/[0.72] md:hidden"
+              dark:border-zinc-700/50 dark:bg-zinc-900/72 md:hidden"
       >
         {#each links as link}
           {@const isActive = active === keyFor(link.href)}
@@ -177,8 +177,8 @@
               on:click={() => (menuOpen = false)}
             >
               <span
-                class="pointer-events-none absolute inset-0 rounded-xl bg-gray-900/[0.05]
-                       transition-opacity duration-200 ease-in-out dark:bg-white/[0.07]"
+                class="pointer-events-none absolute inset-0 rounded-xl bg-gray-900/5
+                       transition-opacity duration-200 ease-in-out dark:bg-white/7"
                 style:opacity={isActive ? '1' : '0'}
                 aria-hidden="true"
               ></span>

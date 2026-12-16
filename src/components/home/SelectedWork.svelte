@@ -217,7 +217,7 @@
             class="group flex h-full flex-col overflow-hidden rounded-3xl border border-black/10 bg-white/90 shadow-lg shadow-black/5 transition motion-safe:hover:-translate-y-1 hover:shadow-xl motion-reduce:transition-none dark:border-white/10 dark:bg-zinc-900/70 dark:shadow-black/60"
             aria-label={card.title}
           >
-            <div class="aspect-[16/10] w-full shrink-0 overflow-hidden bg-zinc-100 dark:bg-zinc-800">
+            <div class="aspect-16/10 w-full shrink-0 overflow-hidden bg-zinc-100 dark:bg-zinc-800">
               {#if card.image}
                 <img
                   src={card.image}

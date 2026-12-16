@@ -32,9 +32,27 @@ export interface MailContent {
 }
 
 // Queue item types for the remote queue and local retry harness.
+export interface SubmissionDigest {
+  ts: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  reason: string;
+  subject: string;
+  message: string;
+  lang: string;
+}
+
+export interface SubmissionMeta {
+  submissionId: string;
+  digest: SubmissionDigest;
+}
+
 export interface QueuedNotification {
   type: "notification";
   queuedAt: string; // ISO timestamp when queued
+  submissionId: string;
+  digest: SubmissionDigest;
   relay?: Record<string, unknown>;
   payload: {
     firstName: string;

@@ -155,7 +155,7 @@
   }
 
   .prose tbody td {
-    @apply px-3.5 py-2.5 align-top border-b border-black/[0.07] dark:border-white/[0.08];
+    @apply px-3.5 py-2.5 align-top border-b border-black/[0.07] dark:border-white/8;
   }
 
   .prose tbody tr:last-child td {
@@ -172,7 +172,7 @@
     }
 
     .prose tbody td {
-      @apply px-[0.45rem] py-2 break-words;
+      @apply px-[0.45rem] py-2 wrap-break-word;
     }
   }
 
@@ -188,7 +188,7 @@
   }
 
   .article-lightbox {
-    @apply fixed inset-0 z-[100] flex h-full w-full items-center justify-center p-6;
+    @apply fixed inset-0 z-100 flex h-full w-full items-center justify-center p-6;
     background: rgba(9, 9, 11, 0.93);
     backdrop-filter: blur(3px);
     /* native <dialog>: the UA gives it width/height fit-content, which would
@@ -363,7 +363,7 @@
    quote, with its own metadata, title, divider and warning line. Nothing
    else on the site uses blockquotes today. */
 .prose blockquote.ticket {
-  @apply my-7 rounded-xl border border-black/10 bg-black/[0.02] px-5 py-4 text-[0.9375rem] leading-relaxed text-zinc-700 dark:border-white/15 dark:bg-white/[0.03] dark:text-zinc-300;
+  @apply my-7 rounded-xl border border-black/10 bg-black/2 px-5 py-4 text-[0.9375rem] leading-relaxed text-zinc-700 dark:border-white/15 dark:bg-white/3 dark:text-zinc-300;
 }
 
 .prose blockquote.ticket p {

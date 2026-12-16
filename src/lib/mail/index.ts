@@ -1,6 +1,10 @@
 // Relay transport and mail-body builders shared by direct sends and queue replay.
 
-import type { NotificationMailOptions, AutoReplyMailOptions } from "./types";
+import type {
+  NotificationMailOptions,
+  AutoReplyMailOptions,
+  SubmissionMeta,
+} from "./types";
 
 export {
   buildAutoReply,
@@ -102,13 +106,14 @@ async function postToRelay(
 export function buildNotificationRelayBody(
   opts: NotificationMailOptions,
   cfEnv: Record<string, string>,
+  submission?: SubmissionMeta,
 ): Record<string, unknown> {
   const to = env("MAIL_TO", cfEnv);
   if (!to) {
     throw new Error("notification: MAIL_TO is not defined");
   }
 
-  return {
+  const body: Record<string, unknown> = {
     smtpAccount: "form",
     to,
     from: `${opts.firstName} ${opts.lastName}`,
@@ -117,6 +122,11 @@ export function buildNotificationRelayBody(
     text: opts.text,
     html: opts.html,
   };
+  if (submission) {
+    body.submissionId = submission.submissionId;
+    body.digest = submission.digest;
+  }
+  return body;
 }
 
 /** Build the exact relay body for an auto-reply so the queue can replay it. */
@@ -145,8 +155,13 @@ export function buildAutoReplyRelayBody(
 export async function sendFormNotificationMail(
   opts: NotificationMailOptions,
   cfEnv: Record<string, string>,
+  submission?: SubmissionMeta,
 ): Promise<void> {
-  await postToRelay(cfEnv, buildNotificationRelayBody(opts, cfEnv), "notification");
+  await postToRelay(
+    cfEnv,
+    buildNotificationRelayBody(opts, cfEnv, submission),
+    "notification",
+  );
 }
 
 /** Send the auto‑reply to the client using the autoreply@ account. */

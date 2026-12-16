@@ -22,7 +22,8 @@
     "lint": "eslint . --max-warnings=0",
     "tsc": "tsc --noEmit",
     "prettier": "prettier . --write",
-    "check": "pnpm run tsc && pnpm run lint && astro check && svelte-check --tsconfig ./tsconfig.json"
+    "check:tailwind": "node scripts/check-tailwind-css.mjs",
+    "check": "pnpm run tsc && pnpm run lint && pnpm run check:tailwind && astro check && svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.11",

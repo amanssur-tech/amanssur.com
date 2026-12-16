@@ -35,9 +35,14 @@ export async function enqueuePending(
   }
 
   const record = item as Record<string, unknown>;
+  const submissionMeta =
+    typeof record.submissionId === "string"
+      ? { submissionId: record.submissionId, digest: record.digest }
+      : {};
   const body = JSON.stringify({
     type: record.type,
     queuedAt: record.queuedAt,
+    ...submissionMeta,
     payload: record.payload,
     relay: record.relay,
   });

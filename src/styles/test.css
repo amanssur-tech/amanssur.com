@@ -143,7 +143,7 @@
   }
 
   .cv-intro:has(.cv-headshot) {
-    @apply grid-cols-[auto_1fr] gap-x-[3.3em] items-center -ml-[.45em] -mt-[.2em];
+    @apply grid-cols-[auto_1fr] gap-x-[3.3em] items-center ml-[-0.45em] mt-[-0.2em];
   }
   .cv-intro-text {
     @apply flex flex-col justify-start gap-[.9em];

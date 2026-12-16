@@ -6,7 +6,7 @@
 
 <div class="min-h-screen">
   <NavBar />
-  <main class="[&>:last-child]:after:block [&>:last-child]:after:h-16">
+  <main class="*:last:after:block *:last:after:h-16">
     <slot />
   </main>
   <Footer />

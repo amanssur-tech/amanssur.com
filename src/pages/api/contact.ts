@@ -14,7 +14,6 @@ import {
   sanitize,
 } from "@/lib/contact/transform";
 import { appendSubmission } from "@/lib/data/store.ts";
-import { recordSubmissionDigest } from "@/lib/data/digest";
 import { buildAutoReply, buildContactNotif } from "@/lib/mail";
 import type { ContactFormSubmission } from "@/lib/mail/types";
 import {
@@ -251,6 +250,20 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       ...(reason ? { reason } : {}),
     });
 
+    const submission = {
+      submissionId: crypto.randomUUID(),
+      digest: {
+        ts: new Date().toISOString(),
+        firstName,
+        lastName,
+        email,
+        reason: reasonLabel,
+        subject: subjectEsc,
+        message,
+        lang,
+      },
+    };
+
     const result = await handleContactMailFlow({
       firstName,
       lastName,
@@ -263,6 +276,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       notifSubject,
       ar,
       slackCtx,
+      submission,
       env,
       isProd,
     });
@@ -277,23 +291,6 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
     rememberDuplicate(fingerprint);
 
-    try {
-      await recordSubmissionDigest(
-        {
-          firstName,
-          lastName,
-          email,
-          reason: reasonLabel,
-          subject: subjectEsc,
-          message,
-          lang,
-        },
-        env,
-      );
-    } catch (e) {
-      console.error("[DIGEST-RECORD]", e);
-    }
-
     if (result.queued) {
       return reply(200, formI18n.success, { ok: true, queued: true });
     }
@@ -301,7 +298,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const t3 = Date.now();
     if (!isProd) {
       console.log(
-        `[contact] validate=${t1 - t0}ms notif=${t2 - t1}ms bg=${t3 - t2}ms total=${t3 - t0}ms`,
+        `[contact] validate=${t1 - t0}ms notif=${t2 - t1}ms total=${t3 - t0}ms`,
       );
     }
 
