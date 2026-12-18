@@ -8,8 +8,9 @@
   export let page = 'home';
   export let projects: ProjectSummary[] = [];
   export let articles: ArticleSummary[] = [];
+  export let turnstileSiteKey = '';
 </script>
 
 <RootBase {lang} {page}>
-  <Home {projects} {articles} />
+  <Home {projects} {articles} {turnstileSiteKey} />
 </RootBase>

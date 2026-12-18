@@ -87,6 +87,10 @@ export default {
         "Entschuldigung — der Server kann deine Nachricht gerade nicht annehmen. Bitte versuche es zu einem späteren Zeitpunkt erneut.",
       rateLimit:
         "Du sendest Nachrichten zu schnell. Bitte warte einen Moment, bevor du es erneut versuchst.",
+      verificationRequired:
+        "Bitte schließe die Sicherheitsprüfung ab, bevor du deine Nachricht sendest.",
+      verificationFailed:
+        "Überprüfung fehlgeschlagen. Bitte schließe die Sicherheitsprüfung ab und versuche es erneut.",
       sending: "Wird gesendet...",
       invalid: "Ungültige Daten eingegeben. Bitte überprüfe deine Eingabe.",
       company: "Unternehmen (opt.)",

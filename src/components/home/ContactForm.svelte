@@ -6,6 +6,26 @@
   import { logDev } from '../../lib/contact/dev-log';
 
   const lang = getContext('lang') as Writable<Lang>;
+  export let turnstileSiteKey = '';
+
+  type TurnstileWidgetOptions = {
+    sitekey: string;
+    action: string;
+    theme: 'auto' | 'light' | 'dark';
+    'response-field': boolean;
+    callback: (token: string) => void;
+    'expired-callback': () => void;
+    'error-callback': () => void;
+  };
+
+  type TurnstileApi = {
+    render: (container: HTMLElement, options: TurnstileWidgetOptions) => string;
+    reset: (widgetId?: string) => void;
+    remove?: (widgetId: string) => void;
+  };
+
+  const turnstileWindow = () => window as Window & { turnstile?: TurnstileApi };
+  const turnstileScriptId = 'cf-turnstile-script';
   const defaultContact = getProps('en', 'contact');
   let heading = defaultContact.heading;
   let paragraph = defaultContact.paragraph;
@@ -26,12 +46,98 @@
   let isLoading = false;
   let successEl: HTMLDivElement | null = null;
   let reason = '';
+  let turnstileContainer: HTMLDivElement | null = null;
+  let turnstileWidgetId: string | null = null;
+  let turnstileToken = '';
+  let turnstileScriptError = false;
+
+  function loadTurnstileScript(): Promise<TurnstileApi> {
+    const current = turnstileWindow().turnstile;
+    if (current) return Promise.resolve(current);
+
+    return new Promise((resolve, reject) => {
+      const existing = document.getElementById(turnstileScriptId) as HTMLScriptElement | null;
+      if (existing?.dataset.state === 'error') {
+        reject(new Error('Turnstile unavailable'));
+        return;
+      }
+      if (existing?.dataset.state === 'loaded') {
+        const api = turnstileWindow().turnstile;
+        if (api) resolve(api);
+        else reject(new Error('Turnstile unavailable'));
+        return;
+      }
+
+      const script = existing ?? document.createElement('script');
+      if (!existing) {
+        script.id = turnstileScriptId;
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        script.async = true;
+        script.defer = true;
+        script.dataset.state = 'loading';
+        document.head.appendChild(script);
+      }
+
+      const cleanup = () => {
+        script.removeEventListener('load', onLoad);
+        script.removeEventListener('error', onError);
+      };
+      const onLoad = () => {
+        cleanup();
+        script.dataset.state = 'loaded';
+        const api = turnstileWindow().turnstile;
+        if (api) resolve(api);
+        else reject(new Error('Turnstile unavailable'));
+      };
+      const onError = () => {
+        cleanup();
+        script.dataset.state = 'error';
+        reject(new Error('Turnstile failed to load'));
+      };
+      script.addEventListener('load', onLoad);
+      script.addEventListener('error', onError);
+    });
+  }
+
+  async function mountTurnstile() {
+    if (!turnstileSiteKey || !turnstileContainer) return;
+    try {
+      const api = await loadTurnstileScript();
+      if (!turnstileContainer) return;
+      turnstileWidgetId = api.render(turnstileContainer, {
+        sitekey: turnstileSiteKey,
+        action: 'contact',
+        theme: 'auto',
+        'response-field': false,
+        callback: (token) => {
+          turnstileToken = token;
+        },
+        'expired-callback': () => {
+          turnstileToken = '';
+        },
+        'error-callback': () => {
+          turnstileToken = '';
+        },
+      });
+    } catch {
+      turnstileScriptError = true;
+    }
+  }
+
+  function resetTurnstile() {
+    turnstileToken = '';
+    if (turnstileWidgetId) turnstileWindow().turnstile?.reset(turnstileWidgetId);
+  }
 
   let formWrapper: HTMLDivElement | null = null;
   let hasPulsed = false;
 
   async function handleSubmit(e: SubmitEvent) {
     e.preventDefault();
+    if (!turnstileToken) {
+      errorMessage = form.verificationRequired;
+      return;
+    }
     errorMessage = '';
     isLoading = true;
 
@@ -45,7 +151,10 @@
 
     const formData = new FormData(formEl);
     const formDataObj = Object.fromEntries(formData) as Record<string, unknown>;
-    logDev('[ContactForm] Submitting data', formDataObj);
+    const loggableFormData = { ...formDataObj };
+    delete loggableFormData['cf-turnstile-response'];
+    delete loggableFormData.contactGuard;
+    logDev('[ContactForm] Submitting data', loggableFormData);
 
     const start = performance.now();
 
@@ -59,32 +168,34 @@
       const duration = Math.round(performance.now() - start);
 
       if (res.ok) {
-        logDev('[ContactForm] Submission successful', formDataObj, duration);
+        logDev('[ContactForm] Submission successful', loggableFormData, duration);
         submitted = true;
         formEl.reset();
         await tick();
         successEl?.focus();
       } else if (res.status === 429) {
-        logDev('[ContactForm] Rate limit hit', formDataObj, duration);
+        logDev('[ContactForm] Rate limit hit', loggableFormData, duration);
         errorMessage = form.rateLimit;
       } else if (res.status === 400) {
-        logDev('[ContactForm] Validation failed', formDataObj, duration);
+        logDev('[ContactForm] Validation failed', loggableFormData, duration);
         errorMessage = form.invalid;
       } else {
         const msg = await res.text();
-        logDev('[ContactForm] Server returned error', { ...formDataObj, serverMsg: msg }, duration);
+        logDev('[ContactForm] Server returned error', { ...loggableFormData, serverMsg: msg }, duration);
         errorMessage = msg || form.error;
       }
     } catch (err: unknown) {
       const duration = Math.round(performance.now() - start);
-      logDev('[ContactForm] Submit failed', { ...formDataObj, error: String(err) }, duration);
+      logDev('[ContactForm] Submit failed', { ...loggableFormData, error: String(err) }, duration);
       errorMessage = form.error;
     } finally {
       isLoading = false;
+      if (!submitted) resetTurnstile();
     }
   }
 
   onMount(() => {
+    void mountTurnstile();
     if (!formWrapper) return;
     const observer = new IntersectionObserver(
       (entries) => {
@@ -98,7 +209,10 @@
       { threshold: .88 }
     );
     observer.observe(formWrapper);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (turnstileWidgetId) turnstileWindow().turnstile?.remove?.(turnstileWidgetId);
+    };
   });
 </script>
 
@@ -292,7 +406,20 @@
           </label>
         </div>
 
-        <button type="submit" disabled={isLoading} aria-disabled={isLoading} class="px-6 py-3 rounded-xl font-medium transition-colors cursor-pointer 
+        <input
+          type="hidden"
+          name="cf-turnstile-response"
+          value={turnstileToken}
+        />
+        {#if turnstileSiteKey && !turnstileScriptError}
+          <div class="flex justify-center" bind:this={turnstileContainer}></div>
+        {:else}
+          <p id="turnstile-error" class="text-sm text-red-500" role="status">
+            {form.verificationFailed}
+          </p>
+        {/if}
+
+        <button type="submit" disabled={isLoading || !turnstileToken} aria-disabled={isLoading || !turnstileToken} class="px-6 py-3 rounded-xl font-medium transition-colors cursor-pointer
          shadow-md hover:shadow-lg shadow-gray-700/20 bg-black text-white hover:bg-black/80 active:bg-black/70 dark:bg-gray-700/80 dark:hover:bg-gray-600/80 dark:active:bg-gray-700/80">
         {isLoading ? form.sending : form.submit}
         </button>

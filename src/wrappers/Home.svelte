@@ -7,9 +7,10 @@
 
   export let projects: ProjectSummary[] = [];
   export let articles: ArticleSummary[] = [];
+  export let turnstileSiteKey = '';
 </script>
 
 <Hero />
 <About />
 <SelectedWork {projects} {articles} />
-<ContactForm />
+<ContactForm {turnstileSiteKey} />

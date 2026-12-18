@@ -1,5 +1,5 @@
-// Contact endpoint: validates and rate-limits submissions, sends or queues the
-// notification and auto-reply, and answers JSON or no-JS HTML.
+// Contact endpoint: validates and rate-limits submissions, verifies Turnstile,
+// sends or queues the notification and auto-reply, and answers JSON or no-JS HTML.
 export const prerender = false;
 
 import type { APIRoute } from "astro";
@@ -26,8 +26,33 @@ import {
   isDisposableDomainWithEnv,
 } from "@/lib/contact/schema";
 import { handleContactMailFlow } from "@/lib/mail/mailer";
+import { verifyTurnstile } from "@/lib/contact/turnstile";
+import { checkSharedRateLimit } from "@/lib/contact/rate-limit";
+import {
+  logContactDecision,
+  senderDomainFrom,
+  type ContactDecision,
+} from "@/lib/contact/telemetry";
 
 export const POST: APIRoute = async ({ request, clientAddress }) => {
+  const telemetry: ContactDecision = {
+    rayId: request.headers.get("cf-ray"),
+    senderDomain: null,
+    honeypot: "unknown",
+    turnstile: "not_checked",
+    rateLimit: "not_checked",
+    outcome: "error",
+    status: 500,
+  };
+  let decisionLogged = false;
+
+  const recordDecision = (status: number, outcome: string): void => {
+    telemetry.status = status;
+    telemetry.outcome = outcome;
+    decisionLogged = true;
+    logContactDecision(telemetry);
+  };
+
   try {
     const readEnv = (source: unknown): Record<string, string> => {
       if (typeof source !== "object" || source === null) return {};
@@ -54,13 +79,14 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       contentType.startsWith("application/x-www-form-urlencoded") ||
       contentType.startsWith("multipart/form-data");
     if (!isFormPost) {
+      recordDecision(415, "unsupported_media_type");
       return new Response("Unsupported Media Type", { status: 415 });
     }
 
     // Reject only requests that declare a foreign origin: browser automation and
     // scripted clients that follow the form contract (form encoding, all required
-    // fields, consent) are fine. A browser cannot be tricked into reporting the
-    // wrong origin, so cross-site posts are still stopped.
+    // fields, consent, and a Turnstile token) are fine. A browser cannot be
+    // tricked into reporting the wrong origin, so cross-site posts are stopped.
     const requestUrl = new URL(request.url);
     const allowedOrigins = new Set([requestUrl.origin]);
     const host = request.headers.get("host");
@@ -81,6 +107,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       sourceOrigin = null;
     }
     if (sourceOrigin && !allowedOrigins.has(sourceOrigin)) {
+      recordDecision(403, "forbidden_origin");
       return new Response("Forbidden", { status: 403 });
     }
 
@@ -88,8 +115,22 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     try {
       formData = await request.formData();
     } catch {
+      recordDecision(400, "invalid_body");
       return new Response("Bad Request", { status: 400 });
     }
+
+    telemetry.senderDomain = senderDomainFrom(formData.get("email"));
+    const guardPresent = formData.has("contactGuard");
+    const guardValue = formData.get("contactGuard");
+    telemetry.honeypot = !guardPresent
+      ? "missing"
+      : typeof guardValue === "string" && guardValue.trim() === ""
+        ? "blank"
+        : "filled";
+
+    const turnstileValue = formData.get("cf-turnstile-response");
+    const turnstileToken = typeof turnstileValue === "string" ? turnstileValue : "";
+
     const data = Object.fromEntries(formData) as Record<string, string>;
     const parsedLang: Lang = data.lang === "de" ? "de" : "en";
     const formI18n = getProps(parsedLang, "contact").form;
@@ -121,16 +162,27 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
               status,
               headers: { "Content-Type": "application/json" },
             });
+    const finish = (
+      status: number,
+      outcome: string,
+      message: string,
+      json?: unknown,
+    ): Response => {
+      recordDecision(status, outcome);
+      return reply(status, message, json);
+    };
 
     if (!checkRateLimit(ip)) {
-      return reply(429, formI18n.rateLimit);
+      telemetry.rateLimit = "local_attempt_limited";
+      return finish(429, "rate_limited", formI18n.rateLimit);
     }
+    telemetry.rateLimit = "local_attempt_allowed";
 
     let parsedData: ContactFormSubmission;
     try {
       ({ data: parsedData } = parseAndValidate(formData));
     } catch {
-      return reply(400, formI18n.invalid);
+      return finish(400, "invalid", formI18n.invalid);
     }
     const t1 = Date.now();
     let t2 = t1;
@@ -152,9 +204,25 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
             `[DISPOSABLE-EMAIL] Blocked submission from ${parsedData.email} (domain: ${domain || "n/a"}, ip: ${ip})`,
           );
         }
-        return reply(400, formI18n.invalid);
+        return finish(400, "invalid", formI18n.invalid);
       }
     }
+
+    // Turnstile is checked before any submission budget or delivery path is
+    // touched, so an invalid token cannot consume a genuine caller's quota.
+    // Local hostnames are admitted only in a dev build; deployed production
+    // must not accept a token minted for localhost.
+    const turnstile = await verifyTurnstile({
+      token: turnstileToken,
+      remoteIp: ip,
+      env,
+      isProd: !import.meta.env.DEV,
+    });
+    if (!turnstile.ok) {
+      telemetry.turnstile = `failed:${turnstile.reason}`;
+      return finish(403, "turnstile_failed", formI18n.verificationFailed);
+    }
+    telemetry.turnstile = "passed";
 
     // Submission limits apply only after validation and the email checks, so a
     // typo does not consume the budget. The duplicate is remembered only after
@@ -170,10 +238,27 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       .join("");
 
     if (!checkSubmissionLimits(ip)) {
-      return reply(429, formI18n.rateLimit);
+      telemetry.rateLimit = "local_submission_limited";
+      return finish(429, "rate_limited", formI18n.rateLimit);
     }
     if (isDuplicate(fingerprint)) {
-      return reply(429, formI18n.rateLimit);
+      telemetry.rateLimit = "duplicate";
+      return finish(429, "rate_limited", formI18n.rateLimit);
+    }
+    telemetry.rateLimit = "local_allowed";
+
+    const shared = await checkSharedRateLimit({ ip, env });
+    if (shared.status === "limited") {
+      telemetry.rateLimit = "local_allowed_shared_limited";
+      return finish(429, "rate_limited", formI18n.rateLimit);
+    }
+    if (shared.status === "unavailable") {
+      telemetry.rateLimit = "local_allowed_shared_unavailable";
+      console.warn(
+        "[contact-rate-limit] shared limiter unavailable; continuing with Turnstile and local limits",
+      );
+    } else {
+      telemetry.rateLimit = "local_allowed_shared_allowed";
     }
 
     const {
@@ -286,13 +371,16 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     // Nothing was delivered and nothing was stored: say so instead of claiming
     // the message went through. The form shows this text as its error message.
     if (!result.ok) {
-      return reply(502, formI18n.errorUnavailable);
+      return finish(502, "mail_failed", formI18n.errorUnavailable);
     }
 
     rememberDuplicate(fingerprint);
 
     if (result.queued) {
-      return reply(200, formI18n.success, { ok: true, queued: true });
+      return finish(200, "accepted_queued", formI18n.success, {
+        ok: true,
+        queued: true,
+      });
     }
 
     const t3 = Date.now();
@@ -302,10 +390,15 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       );
     }
 
-    return reply(200, formI18n.success, { ok: true });
+    return finish(200, "accepted", formI18n.success, { ok: true });
   } catch (err) {
     const formI18n = getProps("en", "contact").form; // fallback to English
     console.error("Contact form error:", err);
+    if (!decisionLogged) {
+      telemetry.outcome = "error";
+      telemetry.status = 500;
+      logContactDecision(telemetry);
+    }
     return new Response(formI18n.error, { status: 500 });
   }
 };

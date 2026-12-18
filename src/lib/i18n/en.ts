@@ -84,6 +84,10 @@ export default {
         "Sorry — the server cannot take your message right now. Please try again at a later time.",
       rateLimit:
         "You’re sending messages too quickly. Please wait a moment before trying again.",
+      verificationRequired:
+        "Please complete the security check before sending your message.",
+      verificationFailed:
+        "Verification failed. Please complete the security check and try again.",
       sending: "Sending...",
       invalid: "Invalid data provided. Please check your input.",
       company: "Company (opt.)",
