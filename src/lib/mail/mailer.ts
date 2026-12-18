@@ -104,35 +104,38 @@ export async function handleContactMailFlow(params: {
   const sendEnv = env;
   const mode = isProd ? "PROD" : "DEV";
 
-  const notificationRelay = buildNotificationRelayBody(
-    {
-      firstName,
-      lastName,
-      email,
-      message,
-      lang: lang as "en" | "de",
-      subject: notifSubject,
-      html: notifHtml,
-      text: notifText,
-    },
-    sendEnv,
-    submission,
-  );
+  // A broken notification sender cannot be queued either; alert and stop here.
+  let notificationRelay: Record<string, unknown>;
+  try {
+    notificationRelay = buildNotificationRelayBody(
+      {
+        firstName,
+        lastName,
+        email,
+        message,
+        lang: lang as "en" | "de",
+        subject: notifSubject,
+        html: notifHtml,
+        text: notifText,
+      },
+      sendEnv,
+      submission,
+    );
+  } catch (err) {
+    await alertSlack(
+      sendEnv,
+      `[MAIL-LOST][${mode}] notification failed and could not be queued — nothing was captured\nReason: ${reasonOf(
+        err,
+      )}\n${slackCtx}`,
+    );
+    return { ok: false, queued: false, t2 };
+  }
+
   // The queue carries the submission metadata at the job root; replaying the
   // stripped relay must not create a second digest record later.
   const queueNotificationRelay = { ...notificationRelay };
   delete queueNotificationRelay.submissionId;
   delete queueNotificationRelay.digest;
-  const autoresponderRelay = buildAutoReplyRelayBody(
-    {
-      toEmail: email,
-      subject: ar.subject,
-      text: ar.text,
-      html: ar.html,
-    },
-    sendEnv,
-  );
-
   const notificationJob = {
     type: "notification",
     queuedAt: new Date().toISOString(),
@@ -152,20 +155,31 @@ export async function handleContactMailFlow(params: {
     },
   } as QueuedNotification;
 
-  const autoresponderJob = {
-    type: "autoresponder",
-    queuedAt: new Date().toISOString(),
-    relay: autoresponderRelay,
-    payload: {
-      toEmail: email,
-      subject: ar.subject,
-      text: ar.text,
-      html: ar.html,
-      firstName,
-      lastName,
-      lang: lang as "en" | "de",
-    },
-  } as QueuedAutoResponder;
+  const buildAutoResponderJob = (): QueuedAutoResponder => {
+    const autoresponderRelay = buildAutoReplyRelayBody(
+      {
+        toEmail: email,
+        subject: ar.subject,
+        text: ar.text,
+        html: ar.html,
+      },
+      sendEnv,
+    );
+    return {
+      type: "autoresponder",
+      queuedAt: new Date().toISOString(),
+      relay: autoresponderRelay,
+      payload: {
+        toEmail: email,
+        subject: ar.subject,
+        text: ar.text,
+        html: ar.html,
+        firstName,
+        lastName,
+        lang: lang as "en" | "de",
+      },
+    };
+  };
 
   try {
     await sendFormNotificationMail(
@@ -195,22 +209,34 @@ export async function handleContactMailFlow(params: {
       return { ok: false, queued: false, t2 };
     }
 
-    const autoReplyQueued = await tryQueue(autoresponderJob, sendEnv);
+    let autoReplyQueued = false;
+    let autoReplyError: unknown;
+    try {
+      autoReplyQueued = await tryQueue(buildAutoResponderJob(), sendEnv);
+    } catch (e) {
+      autoReplyError = e;
+    }
     const queueSummary = autoReplyQueued
       ? "both emails queued for retry"
       : "notification queued for retry; auto-reply could not be queued";
+    const autoReplyDetail = autoReplyError
+      ? `\nAuto-reply: ${reasonOf(autoReplyError)}`
+      : "";
     await alertSlack(
       sendEnv,
       `[MAIL-QUEUED][${mode}] notification failed, ${queueSummary}\nReason: ${reasonOf(
         err,
-      )}\n${slackCtx}`,
+      )}${autoReplyDetail}\n${slackCtx}`,
     );
     return { ok: true, queued: true, t2 };
   }
 
   // The submission reached the site owner. The auto-reply is still owed to the
-  // visitor, and a failure here is queued in every environment.
+  // visitor; build its relay body here so missing auto-reply config is reported
+  // separately and cannot undo the notification above.
+  let autoresponderJob: QueuedAutoResponder | undefined;
   try {
+    autoresponderJob = buildAutoResponderJob();
     await sendAutoReplyMail(
       {
         toEmail: email,
@@ -221,7 +247,9 @@ export async function handleContactMailFlow(params: {
       sendEnv,
     );
   } catch (e) {
-    const queued = await tryQueue(autoresponderJob, sendEnv);
+    const queued = autoresponderJob
+      ? await tryQueue(autoresponderJob, sendEnv)
+      : false;
     await alertSlack(
       sendEnv,
       queued

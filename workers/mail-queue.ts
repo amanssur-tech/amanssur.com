@@ -1,22 +1,20 @@
 // Local development harness for the mail queue contract. Production queueing
 // happens on the Stellar host; this Worker exists for local tests.
-import { sendFormNotificationMail, sendAutoReplyMail } from "../src/lib/mail";
-import type {
-  NotificationMailOptions,
-  AutoReplyMailOptions,
-} from "../src/lib/mail/types";
+import { sendStoredRelayBody } from "../src/lib/mail";
 
-declare const MAIL_QUEUE: KVNamespace;
+type WorkerEnv = Record<string, unknown> & { MAIL_QUEUE: KVNamespace };
 
 interface MailItem {
   type: "notification" | "autoresponder";
   payload: Record<string, unknown>;
-  relay?: Record<string, unknown>;
+  relay: Record<string, unknown>;
   queuedAt?: string;
+  submissionId?: string;
+  digest?: Record<string, unknown>;
 }
 
-async function readQueue(): Promise<MailItem[]> {
-  const queueValue = await MAIL_QUEUE.get("queue");
+async function readQueue(env: WorkerEnv): Promise<MailItem[]> {
+  const queueValue = await env.MAIL_QUEUE.get("queue");
   if (!queueValue) return [];
 
   try {
@@ -28,37 +26,34 @@ async function readQueue(): Promise<MailItem[]> {
   }
 }
 
-async function writeQueue(queue: MailItem[]): Promise<void> {
-  await MAIL_QUEUE.put("queue", JSON.stringify(queue));
+async function writeQueue(env: WorkerEnv, queue: MailItem[]): Promise<void> {
+  await env.MAIL_QUEUE.put("queue", JSON.stringify(queue));
 }
 
-async function processMailQueue(env: Record<string, unknown>) {
-  const queue = await readQueue();
+async function processMailQueue(env: WorkerEnv): Promise<void> {
+  const queue = await readQueue(env);
   const remainingQueue: MailItem[] = [];
 
   for (const mail of queue) {
     try {
-      if (mail.type === "notification") {
-        await sendFormNotificationMail(
-          mail.payload as unknown as NotificationMailOptions,
-          env as Record<string, string>,
-        );
-      } else if (mail.type === "autoresponder") {
-        await sendAutoReplyMail(
-          mail.payload as unknown as AutoReplyMailOptions,
-          env as Record<string, string>,
-        );
+      if (!mail.relay || typeof mail.relay !== "object") {
+        throw new Error("Stored relay body missing");
       }
+      await sendStoredRelayBody(
+        env as unknown as Record<string, string>,
+        mail.relay,
+        mail.type === "notification" ? "notification" : "auto-reply",
+      );
     } catch (error) {
       console.error(`Failed to send mail of type ${mail.type}:`, error);
       remainingQueue.push(mail);
     }
   }
 
-  await writeQueue(remainingQueue);
+  await writeQueue(env, remainingQueue);
 }
 
-async function enqueue(request: Request): Promise<Response> {
+async function enqueue(request: Request, env: WorkerEnv): Promise<Response> {
   const data = (await request.json().catch(() => null)) as
     | Record<string, unknown>
     | null;
@@ -80,7 +75,7 @@ async function enqueue(request: Request): Promise<Response> {
     );
   }
 
-  const queue = await readQueue();
+  const queue = await readQueue(env);
   const item: MailItem = {
     type,
     payload: payload as Record<string, unknown>,
@@ -89,40 +84,42 @@ async function enqueue(request: Request): Promise<Response> {
   if (typeof data.queuedAt === "string") {
     item.queuedAt = data.queuedAt;
   }
+  if (typeof data.submissionId === "string") {
+    item.submissionId = data.submissionId;
+  }
+  if (
+    data.digest &&
+    typeof data.digest === "object" &&
+    !Array.isArray(data.digest)
+  ) {
+    item.digest = data.digest as Record<string, unknown>;
+  }
   queue.push(item);
-  await writeQueue(queue);
+  await writeQueue(env, queue);
 
   return Response.json({ success: true }, { status: 201 });
 }
 
-addEventListener(
-  "scheduled",
-  (event: ScheduledEvent & { env: Record<string, unknown> }) => {
-    event.waitUntil(processMailQueue(event.env));
-  },
-);
+export default {
+  async fetch(request: Request, env: WorkerEnv): Promise<Response> {
+    const url = new URL(request.url);
+    if (request.method === "POST" && url.pathname !== "/drain") {
+      return enqueue(request, env);
+    }
 
-addEventListener(
-  "fetch",
-  (event: FetchEvent & { env: Record<string, unknown> }) => {
-    event.respondWith(
-      (async () => {
-        const url = new URL(event.request.url);
-        if (event.request.method === "POST" && url.pathname !== "/drain") {
-          return enqueue(event.request);
-        }
-
-        try {
-          await processMailQueue(event.env);
-          return new Response("Mail queue processed successfully.", {
-            status: 200,
-          });
-        } catch (error) {
-          return new Response(`Error processing mail queue: ${error}`, {
-            status: 500,
-          });
-        }
-      })(),
-    );
+    try {
+      await processMailQueue(env);
+      return new Response("Mail queue processed successfully.", {
+        status: 200,
+      });
+    } catch (error) {
+      return new Response(`Error processing mail queue: ${error}`, {
+        status: 500,
+      });
+    }
   },
-);
+
+  async scheduled(_event: ScheduledEvent, env: WorkerEnv): Promise<void> {
+    await processMailQueue(env);
+  },
+};

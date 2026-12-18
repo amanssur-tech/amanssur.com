@@ -46,6 +46,7 @@
   let isLoading = false;
   let successEl: HTMLDivElement | null = null;
   let reason = '';
+  let submissionId = '';
   let turnstileContainer: HTMLDivElement | null = null;
   let turnstileWidgetId: string | null = null;
   let turnstileToken = '';
@@ -129,6 +130,12 @@
     if (turnstileWidgetId) turnstileWindow().turnstile?.reset(turnstileWidgetId);
   }
 
+  function createSubmissionId(): string {
+    if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  }
+
   let formWrapper: HTMLDivElement | null = null;
   let hasPulsed = false;
 
@@ -171,6 +178,7 @@
         logDev('[ContactForm] Submission successful', loggableFormData, duration);
         submitted = true;
         formEl.reset();
+        submissionId = createSubmissionId();
         await tick();
         successEl?.focus();
       } else if (res.status === 429) {
@@ -195,6 +203,7 @@
   }
 
   onMount(() => {
+    if (!submissionId) submissionId = createSubmissionId();
     void mountTurnstile();
     if (!formWrapper) return;
     const observer = new IntersectionObserver(
@@ -362,6 +371,19 @@
               class="w-[calc(3500%/72)] p-3 rounded"
               required
             />
+          {:else}
+            <noscript>
+              <label for="subject" class="sr-only">{form.subject}</label>
+              <input
+                id="subject"
+                name="subject"
+                autocomplete="off"
+                maxlength="100"
+                type="text"
+                placeholder={form.subject}
+                class="w-[calc(3500%/72)] p-3 rounded"
+              />
+            </noscript>
           {/if}
         </div>
         <label for="message" class="sr-only">{form.message}</label>
@@ -381,6 +403,11 @@
           type="hidden"
           name="lang"
           value="{$lang}"
+        />
+        <input
+          type="hidden"
+          name="submissionId"
+          value={submissionId}
         />
         <input
           type="text"

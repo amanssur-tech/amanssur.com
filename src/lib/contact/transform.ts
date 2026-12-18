@@ -1,6 +1,6 @@
 // Contact normalization and email-field mapping helpers.
 
-import type { Reason, ContactFormSubmission } from "@/lib/mail/types";
+import type { Reason } from "@/lib/mail/types";
 import { getProps, type Lang } from "@/lib/i18n";
 
 /** Basic trimming utility (keeps empty string as undefined if input is blank). */
@@ -82,41 +82,4 @@ export function mapReasonToLabel(
   const key = reasonKeyMap[reason];
   const label = form?.[key];
   return typeof label === "string" && label ? label : reason;
-}
-
-/** Build a record suitable for submissions.json logging. */
-export function buildSubmissionRecord(input: {
-  firstName: string;
-  lastName: string;
-  email: string;
-  message: string;
-  lang: Lang;
-  reason?: Reason;
-  subjectOther?: string | undefined;
-  company?: string | undefined;
-  phone?: string | undefined;
-  website?: string | undefined;
-  ip: string | undefined;
-}): Partial<ContactFormSubmission> & { ts: string; ip?: string | undefined } {
-  const ts = new Date().toISOString();
-  const subjectOther = sanitize(input.subjectOther);
-  const company = sanitize(input.company);
-  const phoneNorm = normalizePhone(input.phone);
-  const websiteNorm = normalizeWebsite(input.website);
-  const ip = sanitize(input.ip);
-
-  return {
-    firstName: input.firstName,
-    lastName: input.lastName,
-    email: input.email,
-    message: input.message,
-    lang: input.lang,
-    reason: input.reason,
-    ...(subjectOther ? { subjectOther } : {}),
-    ...(company ? { company } : {}),
-    ...(phoneNorm ? { phone: phoneNorm } : {}),
-    ...(websiteNorm ? { website: websiteNorm } : {}),
-    ip,
-    ts,
-  };
 }

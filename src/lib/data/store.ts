@@ -4,10 +4,7 @@
 import { hmacSHA256 } from "@/lib/mail";
 import type { QueueItem } from "@/lib/mail/types";
 
-/** Append a single submission record for digests/CRMs (no local persistence). */
-export async function appendSubmission(submission: Record<string, unknown>) {
-  console.log("[store] appendSubmission received:", submission);
-}
+const QUEUE_TIMEOUT_MS = 10_000;
 
 /**
  * Enqueue a mail job on the remote queue.
@@ -58,6 +55,7 @@ export async function enqueuePending(
         "X-Signature": signature,
       },
       body,
+      signal: AbortSignal.timeout(QUEUE_TIMEOUT_MS),
     });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);

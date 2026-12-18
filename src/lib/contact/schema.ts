@@ -2,14 +2,8 @@
 
 import { z } from "zod";
 import { isDisposableDomain } from "@/lib/antispam/disposable";
-import type { Reason } from "@/lib/mail/types";
-
-/** Look up a variable in the provided env; missing values are logged. */
-function env(key: string, cfEnv?: Record<string, string>): string | undefined {
-  if (cfEnv && key in cfEnv) return cfEnv[key];
-  console.warn("[schema.env] Key not found:", key);
-  return undefined;
-}
+import type { ContactFormSubmission, Reason } from "@/lib/mail/types";
+import { normalizePhone, normalizeWebsite } from "@/lib/contact/transform";
 
 /** Extract domain from an email address; returns null if not parseable */
 export function parseDomain(addr: string): string | null {
@@ -26,7 +20,7 @@ export function isDisposableDomainWithEnv(
   // Base disposable list
   if (isDisposableDomain(domain)) return true;
   // Optional extra comma-separated list from env (e.g., "yopmail.com,trashmail.com")
-  const extra = env("DISPOSABLE_EXTRA", runtimeEnv);
+  const extra = runtimeEnv?.DISPOSABLE_EXTRA;
   if (extra) {
     const set = new Set(
       extra
@@ -113,7 +107,7 @@ function pruneSubmissions(now: number): void {
   }
 }
 
-/** Records a submission that passed validation; false when it must be refused. */
+/** Checks the accepted-submission allowance without consuming it. */
 export function checkSubmissionLimits(ip: string): boolean {
   const now = Date.now();
   pruneSubmissions(now);
@@ -126,10 +120,44 @@ export function checkSubmissionLimits(ip: string): boolean {
   if (within(FIVE_MIN_MS) >= MAX_FIVE_MIN) return false;
   if (within(HOUR_MS) >= MAX_HOUR) return false;
   if (times.length >= MAX_DAY) return false;
+  return true;
+}
 
+/** Records a submission only after delivery or durable queue acceptance. */
+export function recordSubmission(ip: string): void {
+  const now = Date.now();
+  pruneSubmissions(now);
+  const times = (submissions.get(ip) ?? []).filter((t) => now - t < DAY_MS);
   times.push(now);
   submissions.set(ip, times);
-  return true;
+}
+
+function collapseWhitespace(value: string | undefined): string {
+  return (value ?? "").replace(/\s+/g, " ").trim();
+}
+
+/** Hashes every meaningful normalized field so a corrected retry is not a duplicate. */
+export async function submissionFingerprint(
+  data: ContactFormSubmission,
+): Promise<string> {
+  const normalized = [
+    collapseWhitespace(data.firstName),
+    collapseWhitespace(data.lastName),
+    (data.email ?? "").trim().toLowerCase(),
+    normalizePhone(data.phone) ?? "",
+    collapseWhitespace(data.company),
+    normalizeWebsite(data.website) ?? "",
+    data.reason ?? "",
+    data.reason === "other" ? collapseWhitespace(data.subjectOther) : "",
+    collapseWhitespace(data.message),
+  ];
+  const buffer = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(JSON.stringify(normalized)),
+  );
+  return Array.from(new Uint8Array(buffer))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
 }
 
 const DUPLICATE_WINDOW_MS = 10 * 60_000;
@@ -166,13 +194,13 @@ export function rememberDuplicate(key: string): void {
 
 export const ContactSchema = z
   .object({
-    firstName: z.string().min(1, "firstName required").max(50, "firstName too long"),
-    lastName: z.string().min(1, "lastName required").max(50, "lastName too long"),
+    firstName: z.string().trim().min(1, "firstName required").max(50, "firstName too long"),
+    lastName: z.string().trim().min(1, "lastName required").max(50, "lastName too long"),
     email: z.email("invalid email").max(100, "email too long"),
     phone: z.string().max(25, "phone too long").optional(),
     company: z.string().max(100, "company too long").optional(),
     website: z.string().max(200, "website too long").optional(),
-    message: z.string().min(1, "message required").max(1000, "message too long"),
+    message: z.string().trim().min(1, "message required").max(1000, "message too long"),
     reason: z.enum([
       "recruitment",
       "collaboration",
@@ -180,7 +208,7 @@ export const ContactSchema = z
       "interview",
       "other",
     ] as [Reason, ...Reason[]]),
-    subjectOther: z.string().max(100, "subject too long").optional(),
+    subjectOther: z.string().trim().max(100, "subject too long").optional(),
     lang: z.enum(["en", "de"]),
     // Consent is required; the form sends "on" for a checked box, normalized in parseAndValidate.
     consent: z.string().refine((v) => v === "true", "consent required"),

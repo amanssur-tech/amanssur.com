@@ -17,6 +17,8 @@ export {
   type ContactNotifParams,
 } from "./templates/contact-notif";
 
+const RELAY_TIMEOUT_MS = 10_000;
+
 function env(key: string, cfEnv: Record<string, string>): string | undefined {
   return cfEnv[key];
 }
@@ -83,6 +85,7 @@ async function postToRelay(
         "X-Signature": signature,
       },
       body: bodyString,
+      signal: AbortSignal.timeout(RELAY_TIMEOUT_MS),
     });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
@@ -162,6 +165,15 @@ export async function sendFormNotificationMail(
     buildNotificationRelayBody(opts, cfEnv, submission),
     "notification",
   );
+}
+
+/** Replay a relay body that was stored at enqueue time, without rebuilding it. */
+export async function sendStoredRelayBody(
+  cfEnv: Record<string, string>,
+  body: Record<string, unknown>,
+  label = "queued mail",
+): Promise<void> {
+  await postToRelay(cfEnv, body, label);
 }
 
 /** Send the auto‑reply to the client using the autoreply@ account. */

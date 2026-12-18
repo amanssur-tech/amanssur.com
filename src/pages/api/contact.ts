@@ -2,6 +2,8 @@
 // sends or queues the notification and auto-reply, and answers JSON or no-JS HTML.
 export const prerender = false;
 
+const SUBMISSION_ID_PATTERN = /^[A-Za-z0-9_-]{8,80}$/;
+
 import type { APIRoute } from "astro";
 import { env as workerEnv } from "cloudflare:workers";
 import { getProps, type Lang } from "../../lib/i18n";
@@ -10,16 +12,16 @@ import {
   normalizePhone,
   langFullName,
   mapReasonToLabel,
-  buildSubmissionRecord,
   sanitize,
 } from "@/lib/contact/transform";
-import { appendSubmission } from "@/lib/data/store.ts";
 import { buildAutoReply, buildContactNotif } from "@/lib/mail";
 import type { ContactFormSubmission } from "@/lib/mail/types";
 import {
   parseAndValidate,
   checkRateLimit,
   checkSubmissionLimits,
+  recordSubmission,
+  submissionFingerprint,
   isDuplicate,
   rememberDuplicate,
   parseDomain,
@@ -66,7 +68,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     // Worker bindings arrive on the cloudflare:workers env, not on Astro.locals;
     // non-string bindings are dropped so callers only ever see config strings.
     const env: Record<string, string> = readEnv(workerEnv);
-    const isProd = env.MODE === "production";
+    const isProd = import.meta.env.PROD;
     const ip = clientAddress || "unknown";
     const t0 = Date.now();
 
@@ -184,6 +186,16 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     } catch {
       return finish(400, "invalid", formI18n.invalid);
     }
+    const rawSubmissionId = formData.get("submissionId");
+    const requestedSubmissionId =
+      typeof rawSubmissionId === "string" ? rawSubmissionId.trim() : "";
+    if (
+      requestedSubmissionId &&
+      !SUBMISSION_ID_PATTERN.test(requestedSubmissionId)
+    ) {
+      return finish(400, "invalid", formI18n.invalid);
+    }
+    const submissionId = requestedSubmissionId || crypto.randomUUID();
     const t1 = Date.now();
     let t2 = t1;
 
@@ -199,7 +211,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     if (!isAllowlisted) {
       const domain = parseDomain(parsedData.email);
       if (!domain || isDisposableDomainWithEnv(domain, env)) {
-        if (env.MODE !== "production") {
+        if (!isProd) {
           console.warn(
             `[DISPOSABLE-EMAIL] Blocked submission from ${parsedData.email} (domain: ${domain || "n/a"}, ip: ${ip})`,
           );
@@ -216,7 +228,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       token: turnstileToken,
       remoteIp: ip,
       env,
-      isProd: !import.meta.env.DEV,
+      isProd,
     });
     if (!turnstile.ok) {
       telemetry.turnstile = `failed:${turnstile.reason}`;
@@ -225,17 +237,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     telemetry.turnstile = "passed";
 
     // Submission limits apply only after validation and the email checks, so a
-    // typo does not consume the budget. The duplicate is remembered only after
-    // delivery, so a retry after a mail failure is still possible.
-    const fingerprintBuffer = await crypto.subtle.digest(
-      "SHA-256",
-      new TextEncoder().encode(
-        `${parsedData.email.trim().toLowerCase()}\n${parsedData.message.replace(/\s+/g, " ").trim()}`,
-      ),
-    );
-    const fingerprint = Array.from(new Uint8Array(fingerprintBuffer))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
+    // typo does not consume the budget. Acceptance is recorded only after the
+    // mail flow accepts or queues the submission.
+    const fingerprint = await submissionFingerprint(parsedData);
 
     if (!checkSubmissionLimits(ip)) {
       telemetry.rateLimit = "local_submission_limited";
@@ -286,27 +290,6 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const msgPreview = message.replaceAll(/\s+/g, " ").slice(0, 300);
     const slackCtx = `From: ${firstName} ${lastName} <${email}>\nReason: ${reason || "-"}${subjectEsc ? ` (${subjectEsc})` : ""}\nLang: ${lang} | IP: ${ip}\nMsg: ${msgPreview}`;
 
-    // Log submission for daily digest (non-blocking)
-    try {
-      appendSubmission(
-        buildSubmissionRecord({
-          firstName,
-          lastName,
-          email,
-          message,
-          lang,
-          company: company || undefined,
-          website: website || undefined,
-          phone: phone || undefined,
-          ip,
-          ...(subjectOther ? { subjectOther } : {}),
-          ...(reason ? { reason } : {}),
-        }),
-      );
-    } catch {
-      // Logging is best-effort; a failure must not block the response.
-    }
-
     const {
       subject: notifSubject,
       text: notifText,
@@ -336,7 +319,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     });
 
     const submission = {
-      submissionId: crypto.randomUUID(),
+      submissionId,
       digest: {
         ts: new Date().toISOString(),
         firstName,
@@ -374,6 +357,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       return finish(502, "mail_failed", formI18n.errorUnavailable);
     }
 
+    recordSubmission(ip);
     rememberDuplicate(fingerprint);
 
     if (result.queued) {

@@ -1,3 +1,5 @@
+const SLACK_TIMEOUT_MS = 5_000;
+
 /** Post a message or raw payload to the configured Slack webhook. */
 export async function sendSlackMessage(
   messageOrPayload: string | Record<string, unknown>,
@@ -13,13 +15,20 @@ export async function sendSlackMessage(
       ? { text: messageOrPayload }
       : messageOrPayload;
 
-  const response = await fetch(webhookUrl, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
+  let response: Response;
+  try {
+    response = await fetch(webhookUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(SLACK_TIMEOUT_MS),
+    });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    throw new Error(`Slack webhook unreachable — ${msg}`, { cause: e });
+  }
 
   if (!response.ok) {
     const text = await response.text();
