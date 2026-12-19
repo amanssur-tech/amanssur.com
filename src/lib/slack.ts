@@ -1,13 +1,12 @@
 const SLACK_TIMEOUT_MS = 5_000;
 
-/** Post a message or raw payload to the configured Slack webhook. */
-export async function sendSlackMessage(
+/** Post a message or raw payload to one explicit Slack webhook URL. */
+export async function postSlackWebhook(
+  webhookUrl: string,
   messageOrPayload: string | Record<string, unknown>,
-  env: Record<string, string>,
 ): Promise<void> {
-  const webhookUrl = env.SLACK_WEBHOOK_URL;
   if (!webhookUrl) {
-    throw new Error("Slack webhook URL not configured in SLACK_WEBHOOK_URL");
+    throw new Error("Slack webhook URL is not configured");
   }
 
   const payload =
@@ -36,4 +35,16 @@ export async function sendSlackMessage(
       `Slack webhook error: ${response.status} ${response.statusText}: ${text}`,
     );
   }
+}
+
+/** Post a message or raw payload to the configured site-alert webhook. */
+export async function sendSlackMessage(
+  messageOrPayload: string | Record<string, unknown>,
+  env: Record<string, string>,
+): Promise<void> {
+  const webhookUrl = env.SLACK_WEBHOOK_URL;
+  if (!webhookUrl) {
+    throw new Error("Slack webhook URL not configured in SLACK_WEBHOOK_URL");
+  }
+  await postSlackWebhook(webhookUrl, messageOrPayload);
 }

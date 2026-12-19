@@ -5,8 +5,11 @@ import { enqueuePending } from "@/lib/data/store";
 import type {
   QueuedNotification,
   QueuedAutoResponder,
-  SubmissionMeta,
 } from "@/lib/mail/types";
+import type {
+  ContactStateAcceptance,
+  ContactStateRpc,
+} from "@/lib/contact/state-types";
 import {
   buildAutoReplyRelayBody,
   buildNotificationRelayBody,
@@ -42,10 +45,11 @@ async function alertSlack(
 /** Returns true when the job is safely on the queue. */
 async function tryQueue(
   item: QueuedNotification | QueuedAutoResponder,
-  env: Record<string, string>,
+  state: ContactStateRpc,
+  acceptance?: ContactStateAcceptance,
 ): Promise<boolean> {
   try {
-    await enqueuePending(item, env);
+    await enqueuePending(item, state, acceptance);
     return true;
   } catch (e) {
     console.error(`[MAIL-ERROR] could not queue ${item.type}:`, e);
@@ -61,7 +65,7 @@ async function tryQueue(
  *
  * The contract:
  *   both delivered                    → ok, no alert (the emails are the notification)
- *   notification failed but queued    → ok, the submission survives and the queue retries
+ *   notification failed but queued    → ok, acceptance committed, queue retries
  *   notification lost and not queued  → not ok, the visitor is asked to try later
  *   auto-reply lost and not queued    → still ok (the submission reached the site owner), alerted
  *
@@ -79,9 +83,10 @@ export async function handleContactMailFlow(params: {
   notifSubject: string;
   ar: { subject: string; text: string; html: string };
   slackCtx: string;
-  submission: SubmissionMeta;
   env: Record<string, string>;
   isProd: boolean;
+  state: ContactStateRpc;
+  acceptance: ContactStateAcceptance;
 }): Promise<MailFlowResult> {
   const {
     firstName,
@@ -89,15 +94,15 @@ export async function handleContactMailFlow(params: {
     email,
     message,
     lang,
-    ip,
     notifText,
     notifHtml,
     notifSubject,
     ar,
     slackCtx,
-    submission,
     env,
     isProd,
+    state,
+    acceptance,
   } = params;
 
   let t2 = Date.now();
@@ -119,7 +124,6 @@ export async function handleContactMailFlow(params: {
         text: notifText,
       },
       sendEnv,
-      submission,
     );
   } catch (err) {
     await alertSlack(
@@ -131,29 +135,11 @@ export async function handleContactMailFlow(params: {
     return { ok: false, queued: false, t2 };
   }
 
-  // The queue carries the submission metadata at the job root; replaying the
-  // stripped relay must not create a second digest record later.
-  const queueNotificationRelay = { ...notificationRelay };
-  delete queueNotificationRelay.submissionId;
-  delete queueNotificationRelay.digest;
-  const notificationJob = {
+  const notificationJob: QueuedNotification = {
     type: "notification",
     queuedAt: new Date().toISOString(),
-    submissionId: submission.submissionId,
-    digest: submission.digest,
-    relay: queueNotificationRelay,
-    payload: {
-      firstName,
-      lastName,
-      email,
-      message,
-      lang: lang as "en" | "de",
-      ip,
-      text: notifText,
-      html: notifHtml,
-      subject: notifSubject,
-    },
-  } as QueuedNotification;
+    relay: notificationRelay,
+  };
 
   const buildAutoResponderJob = (): QueuedAutoResponder => {
     const autoresponderRelay = buildAutoReplyRelayBody(
@@ -169,15 +155,6 @@ export async function handleContactMailFlow(params: {
       type: "autoresponder",
       queuedAt: new Date().toISOString(),
       relay: autoresponderRelay,
-      payload: {
-        toEmail: email,
-        subject: ar.subject,
-        text: ar.text,
-        html: ar.html,
-        firstName,
-        lastName,
-        lang: lang as "en" | "de",
-      },
     };
   };
 
@@ -194,12 +171,11 @@ export async function handleContactMailFlow(params: {
         text: notifText,
       },
       sendEnv,
-      submission,
     );
     t2 = Date.now();
   } catch (err) {
-    // Preserve the submission before queuing a receipt for the visitor.
-    if (!(await tryQueue(notificationJob, sendEnv))) {
+    // Preserve the submission and its acceptance before queuing a receipt.
+    if (!(await tryQueue(notificationJob, state, acceptance))) {
       await alertSlack(
         sendEnv,
         `[MAIL-LOST][${mode}] notification failed and could not be queued — nothing was captured\nReason: ${reasonOf(
@@ -212,7 +188,11 @@ export async function handleContactMailFlow(params: {
     let autoReplyQueued = false;
     let autoReplyError: unknown;
     try {
-      autoReplyQueued = await tryQueue(buildAutoResponderJob(), sendEnv);
+      autoReplyQueued = await tryQueue(
+        buildAutoResponderJob(),
+        state,
+        acceptance,
+      );
     } catch (e) {
       autoReplyError = e;
     }
@@ -248,7 +228,7 @@ export async function handleContactMailFlow(params: {
     );
   } catch (e) {
     const queued = autoresponderJob
-      ? await tryQueue(autoresponderJob, sendEnv)
+      ? await tryQueue(autoresponderJob, state, acceptance)
       : false;
     await alertSlack(
       sendEnv,

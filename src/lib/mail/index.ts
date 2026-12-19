@@ -3,7 +3,6 @@
 import type {
   NotificationMailOptions,
   AutoReplyMailOptions,
-  SubmissionMeta,
 } from "./types";
 
 export {
@@ -109,14 +108,13 @@ async function postToRelay(
 export function buildNotificationRelayBody(
   opts: NotificationMailOptions,
   cfEnv: Record<string, string>,
-  submission?: SubmissionMeta,
 ): Record<string, unknown> {
   const to = env("MAIL_TO", cfEnv);
   if (!to) {
     throw new Error("notification: MAIL_TO is not defined");
   }
 
-  const body: Record<string, unknown> = {
+  return {
     smtpAccount: "form",
     to,
     from: `${opts.firstName} ${opts.lastName}`,
@@ -125,11 +123,6 @@ export function buildNotificationRelayBody(
     text: opts.text,
     html: opts.html,
   };
-  if (submission) {
-    body.submissionId = submission.submissionId;
-    body.digest = submission.digest;
-  }
-  return body;
 }
 
 /** Build the exact relay body for an auto-reply so the queue can replay it. */
@@ -158,11 +151,10 @@ export function buildAutoReplyRelayBody(
 export async function sendFormNotificationMail(
   opts: NotificationMailOptions,
   cfEnv: Record<string, string>,
-  submission?: SubmissionMeta,
 ): Promise<void> {
   await postToRelay(
     cfEnv,
-    buildNotificationRelayBody(opts, cfEnv, submission),
+    buildNotificationRelayBody(opts, cfEnv),
     "notification",
   );
 }

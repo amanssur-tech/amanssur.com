@@ -31,7 +31,7 @@ export interface MailContent {
   html: string;
 }
 
-// Queue item types for the remote queue and local retry harness.
+// Queue item types for the Durable Object retry jobs.
 export interface SubmissionDigest {
   ts: string;
   firstName: string;
@@ -51,42 +51,16 @@ export interface SubmissionMeta {
 export interface QueuedNotification {
   type: "notification";
   queuedAt: string; // ISO timestamp when queued
-  submissionId: string;
-  digest: SubmissionDigest;
-  relay?: Record<string, unknown>;
-  payload: {
-    firstName: string;
-    lastName: string;
-    email: string; // sender’s email
-    message: string;
-    lang?: ("en" | "de") | undefined;
-    ip?: string | undefined;
-    // Optional prebuilt bodies so the retrier doesn’t need templates
-    text?: string | undefined;
-    html?: string | undefined;
-    subject?: string | undefined;
-  };
+  relay: Record<string, unknown>;
 }
 
 export interface QueuedAutoResponder {
   type: "autoresponder";
   queuedAt: string; // ISO timestamp when queued
-  relay?: Record<string, unknown>;
-  payload: {
-    toEmail: string;
-    subject: string;
-    text: string;
-    html: string;
-    firstName?: string | undefined;
-    lastName?: string | undefined;
-    lang?: ("en" | "de") | undefined;
-  };
+  relay: Record<string, unknown>;
 }
 
-export type QueueItem =
-  | QueuedNotification
-  | QueuedAutoResponder
-  | Record<string, unknown>;
+export type QueueItem = QueuedNotification | QueuedAutoResponder;
 
 // Lightweight helper type for mail sending fns
 

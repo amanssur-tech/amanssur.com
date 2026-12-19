@@ -1,70 +1,49 @@
-// Remote queue client. Cloudflare isolates have no writable disk; queued mail
-// lives on the Stellar host, so this module only signs and posts jobs.
-
-import { hmacSHA256 } from "@/lib/mail";
+// Queue client backed by the contact Durable Object. A queued job and its
+// submission record are written by the same object transaction.
 import type { QueueItem } from "@/lib/mail/types";
+import type {
+  ContactStateAcceptance,
+  ContactStateRpc,
+} from "@/lib/contact/state-types";
 
-const QUEUE_TIMEOUT_MS = 10_000;
+function isRelayRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
 /**
- * Enqueue a mail job on the remote queue.
- *
- * Throws when there is nowhere to put the job or when the queue rejects it.
- * Returning quietly on failure made the queue look like a durable fallback when
- * it was doing nothing, which is how a lost submission could still be reported
- * to the visitor as accepted.
+ * Enqueue one mail job. When a notification falls back to the queue, the
+ * submission acceptance is committed in the same Durable Object transaction.
  */
 export async function enqueuePending(
   item: QueueItem,
-  env: Record<string, string>,
+  state: ContactStateRpc,
+  acceptance?: ContactStateAcceptance,
 ): Promise<void> {
-  const remote = env.MAIL_QUEUE_URL;
-  if (!remote) {
-    throw new Error("enqueuePending: MAIL_QUEUE_URL is not configured");
+  const record = item as unknown as Record<string, unknown>;
+  const kind =
+    record.type === "notification"
+      ? "notification"
+      : record.type === "autoresponder"
+        ? "autoreply"
+        : null;
+  if (!kind) {
+    throw new Error("enqueuePending: invalid job type");
+  }
+  if (!isRelayRecord(record.relay)) {
+    throw new Error("enqueuePending: missing relay payload");
   }
 
-  const relayToken = env.STELLAR_RELAY_TOKEN;
-  const hmacSecret = env.STELLAR_HMAC_SECRET;
-  if (!relayToken || !hmacSecret) {
-    throw new Error(
-      "enqueuePending: STELLAR_RELAY_TOKEN and STELLAR_HMAC_SECRET are required",
-    );
-  }
-
-  const record = item as Record<string, unknown>;
-  const submissionMeta =
+  const submissionId =
     typeof record.submissionId === "string"
-      ? { submissionId: record.submissionId, digest: record.digest }
-      : {};
-  const body = JSON.stringify({
-    type: record.type,
-    queuedAt: record.queuedAt,
-    ...submissionMeta,
-    payload: record.payload,
+      ? record.submissionId
+      : undefined;
+  const result = await state.enqueueJob({
+    kind,
     relay: record.relay,
+    ...(submissionId ? { submissionId } : {}),
+    ...(acceptance ? { acceptance } : {}),
   });
-  const signature = await hmacSHA256(hmacSecret, body);
-
-  let response: Response;
-  try {
-    response = await fetch(remote, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Relay-Token": relayToken,
-        "X-Signature": signature,
-      },
-      body,
-      signal: AbortSignal.timeout(QUEUE_TIMEOUT_MS),
-    });
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    throw new Error(`enqueuePending: queue unreachable — ${msg}`, { cause: e });
+  if (!result.queued) {
+    throw new Error("enqueuePending: queue rejected the job");
   }
-
-  if (!response.ok) {
-    throw new Error(`enqueuePending: queue rejected the job — HTTP ${response.status}`);
-  }
-
-  console.log("[store] queued job (HTTP", response.status, ")");
 }

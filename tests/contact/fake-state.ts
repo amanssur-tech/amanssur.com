@@ -1,0 +1,93 @@
+import { ContactState } from "../../src/lib/contact/state";
+import type {
+  ContactStateRpc,
+  ContactStateAcceptance,
+  ContactStateJobInput,
+} from "../../src/lib/contact/state-types";
+
+export type FakeContactState = {
+  state: ContactState;
+  alarmAt: () => number | null;
+  kv: Map<string, unknown>;
+  env: Record<string, string>;
+  binding: {
+    idFromName(name: string): string;
+    get(id: unknown): ContactStateRpc;
+  };
+};
+
+function clone<T>(value: T): T {
+  return value === undefined ? value : structuredClone(value);
+}
+
+export function createFakeContactState(
+  env: Record<string, string>,
+): FakeContactState {
+  const kvMap = new Map<string, unknown>();
+  const kv = {
+    get<T = unknown>(key: string): T | undefined {
+      return clone(kvMap.get(key)) as T | undefined;
+    },
+    list<T = unknown>(options?: { prefix?: string }): Iterable<[string, T]> {
+      const prefix = options?.prefix ?? "";
+      const entries: Array<[string, T]> = [];
+      for (const [key, value] of kvMap) {
+        if (!prefix || key.startsWith(prefix)) entries.push([key, clone(value) as T]);
+      }
+      return entries;
+    },
+    put<T>(key: string, value: T): void {
+      kvMap.set(key, clone(value));
+    },
+    delete(key: string): boolean {
+      return kvMap.delete(key);
+    },
+  };
+
+  let alarm: number | null = null;
+  const storage = {
+    kv,
+    transactionSync<T>(callback: () => T): T {
+      return callback();
+    },
+    setAlarm(at: number): Promise<void> {
+      alarm = at;
+      return Promise.resolve();
+    },
+    deleteAlarm(): Promise<void> {
+      alarm = null;
+      return Promise.resolve();
+    },
+    getAlarm(): Promise<number | null> {
+      return Promise.resolve(alarm);
+    },
+  };
+
+  const state = new ContactState(
+    { storage } as never,
+    { ...env } as never,
+  );
+  const rpc: ContactStateRpc = {
+    admitAttempt: (key: string) => state.admitAttempt(key),
+    reserveSubmission: (key: string, fingerprint: string, submissionId?: string) =>
+      state.reserveSubmission(key, fingerprint, submissionId),
+    acceptSubmission: (input: ContactStateAcceptance) =>
+      state.acceptSubmission(input),
+    enqueueJob: (input: ContactStateJobInput) => state.enqueueJob(input),
+  };
+  const binding = {
+    idFromName(name: string): string {
+      return name;
+    },
+    get(): ContactStateRpc {
+      return rpc;
+    },
+  };
+  return {
+    state,
+    alarmAt: () => alarm,
+    kv: kvMap,
+    env: { ...env },
+    binding,
+  };
+}

@@ -7,7 +7,24 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "amanssur-com",
+  "main": "./src/worker.ts",
   "compatibility_date": "2025-10-01",
+
+  // The contact Durable Object holds shared rate-limit, retry and digest state.
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "CONTACT_STATE",
+        "class_name": "ContactState"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["ContactState"]
+    }
+  ],
 
   // Enables logging, metrics, and better debugging in Cloudflare dashboard
   "observability": {

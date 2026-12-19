@@ -65,7 +65,6 @@ The application is deployed as an Astro server build on Cloudflare Workers. Page
 │   ├── pages/              # Page routes and API endpoints
 │   ├── styles/             # Global and page-specific styles
 │   └── wrappers/           # Page-level Svelte views
-├── workers/                # Separate local harnesses and integration scripts
 ├── astro.config.mjs        # Framework and adapter configuration
 └── wrangler.jsonc          # Cloudflare Worker configuration
 ```
@@ -73,8 +72,6 @@ The application is deployed as an Astro server build on Cloudflare Workers. Page
 ## Deployment
 
 Production is deployed through **Cloudflare Workers Builds** from the Git repository. The Astro Cloudflare adapter generates the Worker entry point and static asset configuration during the build.
-
-The scripts in `workers/` serve local development and integration workflows; they are not part of the production site build.
 
 ## License
 

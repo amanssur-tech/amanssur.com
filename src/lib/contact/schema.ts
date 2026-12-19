@@ -1,4 +1,4 @@
-// Contact validation, email-domain policy and per-isolate rate limits.
+// Contact validation, email-domain policy and submission fingerprinting.
 
 import { z } from "zod";
 import { isDisposableDomain } from "@/lib/antispam/disposable";
@@ -41,97 +41,6 @@ export function isAllowedEmail(email: string): boolean {
   return true;
 }
 
-// Counters are in memory and per isolate: they shape single-source abuse, not a
-// distributed flood (the edge handles that). No durable store.
-// Attempts reject raw floods before validation; accepted submissions have their
-// own cooldown, rolling windows and a duplicate window keyed by the payload.
-
-const ATTEMPT_WINDOW_MS = 60_000;
-const ATTEMPT_MAX = 5;
-const ATTEMPT_MAX_ENTRIES = 5_000;
-
-const attempts = new Map<string, { count: number; windowStart: number }>();
-
-function pruneAttempts(now: number): void {
-  if (attempts.size < ATTEMPT_MAX_ENTRIES) return;
-  for (const [key, entry] of attempts) {
-    if (now - entry.windowStart > ATTEMPT_WINDOW_MS) attempts.delete(key);
-  }
-  while (attempts.size >= ATTEMPT_MAX_ENTRIES) {
-    const oldest = attempts.keys().next().value;
-    if (oldest === undefined) break;
-    attempts.delete(oldest);
-  }
-}
-
-export function checkRateLimit(ip: string): boolean {
-  const now = Date.now();
-  pruneAttempts(now);
-  const entry = attempts.get(ip);
-  if (!entry) {
-    attempts.set(ip, { count: 1, windowStart: now });
-    return true;
-  }
-  if (now - entry.windowStart > ATTEMPT_WINDOW_MS) {
-    attempts.set(ip, { count: 1, windowStart: now });
-    return true;
-  }
-  if (entry.count >= ATTEMPT_MAX) return false;
-  entry.count += 1;
-  return true;
-}
-
-// Accepted-submission limits. Only a submission that passed validation reaches
-// this check, so a typo can be corrected without burning the daily budget.
-const COOLDOWN_MS = 5_000;
-const FIVE_MIN_MS = 5 * 60_000;
-const HOUR_MS = 60 * 60_000;
-const DAY_MS = 24 * 60 * 60_000;
-const MAX_FIVE_MIN = 3;
-const MAX_HOUR = 5;
-const MAX_DAY = 10;
-const SUBMISSION_MAX_ENTRIES = 5_000;
-
-const submissions = new Map<string, number[]>();
-
-function pruneSubmissions(now: number): void {
-  if (submissions.size < SUBMISSION_MAX_ENTRIES) return;
-  for (const [key, times] of submissions) {
-    const last = times[times.length - 1];
-    if (last === undefined || now - last > DAY_MS) submissions.delete(key);
-  }
-  while (submissions.size >= SUBMISSION_MAX_ENTRIES) {
-    const oldest = submissions.keys().next().value;
-    if (oldest === undefined) break;
-    submissions.delete(oldest);
-  }
-}
-
-/** Checks the accepted-submission allowance without consuming it. */
-export function checkSubmissionLimits(ip: string): boolean {
-  const now = Date.now();
-  pruneSubmissions(now);
-
-  const times = (submissions.get(ip) ?? []).filter((t) => now - t < DAY_MS);
-  const last = times[times.length - 1];
-  if (last !== undefined && now - last < COOLDOWN_MS) return false;
-
-  const within = (ms: number) => times.filter((t) => now - t < ms).length;
-  if (within(FIVE_MIN_MS) >= MAX_FIVE_MIN) return false;
-  if (within(HOUR_MS) >= MAX_HOUR) return false;
-  if (times.length >= MAX_DAY) return false;
-  return true;
-}
-
-/** Records a submission only after delivery or durable queue acceptance. */
-export function recordSubmission(ip: string): void {
-  const now = Date.now();
-  pruneSubmissions(now);
-  const times = (submissions.get(ip) ?? []).filter((t) => now - t < DAY_MS);
-  times.push(now);
-  submissions.set(ip, times);
-}
-
 function collapseWhitespace(value: string | undefined): string {
   return (value ?? "").replace(/\s+/g, " ").trim();
 }
@@ -158,36 +67,6 @@ export async function submissionFingerprint(
   return Array.from(new Uint8Array(buffer))
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
-}
-
-const DUPLICATE_WINDOW_MS = 10 * 60_000;
-const DUPLICATE_MAX_ENTRIES = 5_000;
-
-const duplicates = new Map<string, number>();
-
-function pruneDuplicates(now: number): void {
-  if (duplicates.size < DUPLICATE_MAX_ENTRIES) return;
-  for (const [key, seen] of duplicates) {
-    if (now - seen > DUPLICATE_WINDOW_MS) duplicates.delete(key);
-  }
-  while (duplicates.size >= DUPLICATE_MAX_ENTRIES) {
-    const oldest = duplicates.keys().next().value;
-    if (oldest === undefined) break;
-    duplicates.delete(oldest);
-  }
-}
-
-/** True when the same payload was accepted within the duplicate window. */
-export function isDuplicate(key: string): boolean {
-  const now = Date.now();
-  pruneDuplicates(now);
-  const seen = duplicates.get(key);
-  return seen !== undefined && now - seen < DUPLICATE_WINDOW_MS;
-}
-
-/** Records a payload after it has been delivered or queued. */
-export function rememberDuplicate(key: string): void {
-  duplicates.set(key, Date.now());
 }
 
 // ---------------- Zod schema ----------------

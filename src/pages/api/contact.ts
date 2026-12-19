@@ -14,22 +14,19 @@ import {
   mapReasonToLabel,
   sanitize,
 } from "@/lib/contact/transform";
-import { buildAutoReply, buildContactNotif } from "@/lib/mail";
+import { buildAutoReply, buildContactNotif, hmacSHA256 } from "@/lib/mail";
 import type { ContactFormSubmission } from "@/lib/mail/types";
 import {
   parseAndValidate,
-  checkRateLimit,
-  checkSubmissionLimits,
-  recordSubmission,
   submissionFingerprint,
-  isDuplicate,
-  rememberDuplicate,
   parseDomain,
   isDisposableDomainWithEnv,
 } from "@/lib/contact/schema";
 import { handleContactMailFlow } from "@/lib/mail/mailer";
 import { verifyTurnstile } from "@/lib/contact/turnstile";
-import { checkSharedRateLimit } from "@/lib/contact/rate-limit";
+import { readStringEnv } from "@/lib/contact/runtime-env";
+import { getContactState } from "@/lib/contact/state-types";
+import { parseBlocklist, isBlockedSubmission } from "@/lib/contact/blocklist";
 import {
   logContactDecision,
   senderDomainFrom,
@@ -56,18 +53,13 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   };
 
   try {
-    const readEnv = (source: unknown): Record<string, string> => {
-      if (typeof source !== "object" || source === null) return {};
-      const record = source as Record<string, unknown>;
-      const out: Record<string, string> = {};
-      for (const [key, val] of Object.entries(record)) {
-        if (typeof val === "string") out[key] = val;
-      }
-      return out;
-    };
-    // Worker bindings arrive on the cloudflare:workers env, not on Astro.locals;
-    // non-string bindings are dropped so callers only ever see config strings.
-    const env: Record<string, string> = readEnv(workerEnv);
+    // Worker bindings arrive on the cloudflare:workers env; string config is
+    // read separately from the CONTACT_STATE Durable Object binding.
+    const env = readStringEnv(workerEnv);
+    const contactState = getContactState(workerEnv);
+    if (!contactState) {
+      throw new Error("CONTACT_STATE binding is not configured");
+    }
     const isProd = import.meta.env.PROD;
     const ip = clientAddress || "unknown";
     const t0 = Date.now();
@@ -174,11 +166,20 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       return reply(status, message, json);
     };
 
-    if (!checkRateLimit(ip)) {
-      telemetry.rateLimit = "local_attempt_limited";
+    // Stable per-caller keys are derived before they reach the Durable Object;
+    // raw IP addresses never enter shared state.
+    const keySecret = env.STELLAR_HMAC_SECRET ?? "contact-key-fallback";
+    const attemptKey = await hmacSHA256(
+      keySecret,
+      `contact-attempt:${ip}`,
+    );
+    const rateKey = await hmacSHA256(keySecret, `contact-rate-limit:${ip}`);
+    const attempt = await contactState.admitAttempt(attemptKey);
+    if (!attempt.allowed) {
+      telemetry.rateLimit = "shared_attempt_limited";
       return finish(429, "rate_limited", formI18n.rateLimit);
     }
-    telemetry.rateLimit = "local_attempt_allowed";
+    telemetry.rateLimit = "shared_attempt_allowed";
 
     let parsedData: ContactFormSubmission;
     try {
@@ -220,6 +221,12 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       }
     }
 
+    // Private blocklist rules are checked after validation and before
+    // Turnstile or any delivery call, so blocked senders consume no quota.
+    if (isBlockedSubmission(parsedData, ip, parseBlocklist(env.CONTACT_BLOCKLIST))) {
+      return finish(400, "blocked", formI18n.invalid);
+    }
+
     // Turnstile is checked before any submission budget or delivery path is
     // touched, so an invalid token cannot consume a genuine caller's quota.
     // Local hostnames are admitted only in a dev build; deployed production
@@ -236,34 +243,27 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     }
     telemetry.turnstile = "passed";
 
-    // Submission limits apply only after validation and the email checks, so a
-    // typo does not consume the budget. Acceptance is recorded only after the
-    // mail flow accepts or queues the submission.
+    // Shared submission limits, duplicate fingerprints and rate windows live in
+    // the Durable Object and are checked atomically after validation.
     const fingerprint = await submissionFingerprint(parsedData);
-
-    if (!checkSubmissionLimits(ip)) {
-      telemetry.rateLimit = "local_submission_limited";
-      return finish(429, "rate_limited", formI18n.rateLimit);
+    const reservation = await contactState.reserveSubmission(
+      rateKey,
+      fingerprint,
+      submissionId,
+    );
+    if (reservation.status === "accepted") {
+      telemetry.rateLimit = "already_accepted";
+      return finish(200, "accepted_duplicate", formI18n.success, { ok: true });
     }
-    if (isDuplicate(fingerprint)) {
+    if (reservation.status === "duplicate") {
       telemetry.rateLimit = "duplicate";
       return finish(429, "rate_limited", formI18n.rateLimit);
     }
-    telemetry.rateLimit = "local_allowed";
-
-    const shared = await checkSharedRateLimit({ ip, env });
-    if (shared.status === "limited") {
-      telemetry.rateLimit = "local_allowed_shared_limited";
+    if (reservation.status === "limited") {
+      telemetry.rateLimit = "shared_limited";
       return finish(429, "rate_limited", formI18n.rateLimit);
     }
-    if (shared.status === "unavailable") {
-      telemetry.rateLimit = "local_allowed_shared_unavailable";
-      console.warn(
-        "[contact-rate-limit] shared limiter unavailable; continuing with Turnstile and local limits",
-      );
-    } else {
-      telemetry.rateLimit = "local_allowed_shared_allowed";
-    }
+    telemetry.rateLimit = "shared_allowed";
 
     const {
       firstName,
@@ -331,6 +331,12 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
         lang,
       },
     };
+    const acceptance = {
+      submissionId,
+      key: rateKey,
+      fingerprint,
+      digest: submission.digest,
+    };
 
     const result = await handleContactMailFlow({
       firstName,
@@ -344,9 +350,10 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       notifSubject,
       ar,
       slackCtx,
-      submission,
       env,
       isProd,
+      state: contactState,
+      acceptance,
     });
 
     t2 = result.t2;
@@ -357,8 +364,13 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       return finish(502, "mail_failed", formI18n.errorUnavailable);
     }
 
-    recordSubmission(ip);
-    rememberDuplicate(fingerprint);
+    // Idempotent when the notification fallback already committed acceptance in
+    // the enqueue transaction; otherwise this records the accepted submission.
+    const accepted = await contactState.acceptSubmission(acceptance);
+    if (!accepted.accepted) {
+      console.error("[contact] acceptance was not recorded after delivery");
+      return finish(502, "accept_failed", formI18n.errorUnavailable);
+    }
 
     if (result.queued) {
       return finish(200, "accepted_queued", formI18n.success, {
