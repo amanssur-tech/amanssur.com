@@ -91,6 +91,8 @@ export default {
         "Bitte schließe die Sicherheitsprüfung ab, bevor du deine Nachricht sendest.",
       verificationFailed:
         "Überprüfung fehlgeschlagen. Bitte schließe die Sicherheitsprüfung ab und versuche es erneut.",
+      enableJavaScript:
+        "Bitte aktiviere JavaScript in deinem Browser, um dieses Formular abzusenden.",
       sending: "Wird gesendet...",
       invalid: "Ungültige Daten eingegeben. Bitte überprüfe deine Eingabe.",
       company: "Unternehmen (opt.)",

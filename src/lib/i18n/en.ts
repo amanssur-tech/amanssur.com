@@ -88,6 +88,8 @@ export default {
         "Please complete the security check before sending your message.",
       verificationFailed:
         "Verification failed. Please complete the security check and try again.",
+      enableJavaScript:
+        "Please enable JavaScript in your browser to submit this form.",
       sending: "Sending...",
       invalid: "Invalid data provided. Please check your input.",
       company: "Company (opt.)",

@@ -76,6 +76,7 @@ export type TranslationSchema = {
       rateLimit: string;
       verificationRequired: string;
       verificationFailed: string;
+      enableJavaScript: string;
       sending: string;
       invalid: string;
       company: string;

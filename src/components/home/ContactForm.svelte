@@ -446,6 +446,10 @@
           </p>
         {/if}
 
+        <noscript>
+          <p class="text-sm text-red-500" role="note">{form.enableJavaScript}</p>
+        </noscript>
+
         <button type="submit" disabled={isLoading || !turnstileToken} aria-disabled={isLoading || !turnstileToken} class="px-6 py-3 rounded-xl font-medium transition-colors cursor-pointer
          shadow-md hover:shadow-lg shadow-gray-700/20 bg-black text-white hover:bg-black/80 active:bg-black/70 dark:bg-gray-700/80 dark:hover:bg-gray-600/80 dark:active:bg-gray-700/80">
         {isLoading ? form.sending : form.submit}

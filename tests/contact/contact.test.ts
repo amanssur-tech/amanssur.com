@@ -12,6 +12,8 @@ import {
 } from "../../src/lib/contact/schema";
 import { env as workerEnv } from "./worker-env";
 import { handleContactMailFlow } from "../../src/lib/mail/mailer";
+import en from "../../src/lib/i18n/en";
+import de from "../../src/lib/i18n/de";
 import { enqueuePending } from "../../src/lib/data/store";
 import { sendSlackMessage } from "../../src/lib/slack";
 import { sendStoredRelayBody } from "../../src/lib/mail";
@@ -753,6 +755,18 @@ test("local form source carries no-JS subject fallback and no stale logger", () 
   );
   assert.match(formSource, /<noscript>[\s\S]*?name="subject"[\s\S]*?<\/noscript>/);
   assert.match(formSource, /name="submissionId"/);
+  assert.match(
+    formSource,
+    /<noscript>\s*<p[^>]*>\{form\.enableJavaScript\}<\/p>\s*<\/noscript>\s*<button type="submit"/,
+  );
+  assert.equal(
+    en.contact.form.enableJavaScript,
+    "Please enable JavaScript in your browser to submit this form.",
+  );
+  assert.equal(
+    de.contact.form.enableJavaScript,
+    "Bitte aktiviere JavaScript in deinem Browser, um dieses Formular abzusenden.",
+  );
 
   const contactSource = readFileSync(
     path.resolve("src/pages/api/contact.ts"),

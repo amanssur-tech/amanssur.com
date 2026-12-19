@@ -25,61 +25,54 @@
     if (!target.closest?.('[data-langtoggle-root]')) open = false;
   }
 
-  function handleKeyDown(e: KeyboardEvent) {
-  if (!open) return;
-
-  // Only this toggle's own options: the page can carry a second instance (mobile
-  // menu), and a document-wide query would mix both lists together.
-  const items = rootEl
-    ? Array.from(rootEl.querySelectorAll<HTMLButtonElement>('ul button'))
-    : [];
-  if (items.length === 0) return;
-  const first = items[0]!;
-  const last = items[items.length - 1]!;
-  const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement);
-
-  if (e.key === 'Escape') {
-    e.preventDefault();
+  function handleFocusOut(e: FocusEvent) {
+    if (!open) return;
+    const next = e.relatedTarget as Node | null;
+    if (next && rootEl?.contains(next)) return;
     open = false;
-    buttonEl?.focus();
-  } 
-  else if (e.key === 'Tab') {
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first.focus();
-    }
-  } 
-  else if (e.key === 'ArrowDown') {
-    e.preventDefault();
-    const next = currentIndex === -1 || currentIndex === items.length - 1
-      ? first
-      : items[currentIndex + 1]!;
-    next.focus();
-  } 
-  else if (e.key === 'ArrowUp') {
-    e.preventDefault();
-    const prev = currentIndex === -1 || currentIndex === 0
-      ? last
-      : items[currentIndex - 1]!;
-    prev.focus();
   }
-}
+
+  function handleKeyDown(e: KeyboardEvent) {
+    if (!open) return;
+
+    // Only this toggle's own options: the page can carry a second instance (mobile
+    // menu), and a document-wide query would mix both lists together.
+    const items = rootEl
+      ? Array.from(rootEl.querySelectorAll<HTMLButtonElement>('ul button'))
+      : [];
+    if (items.length === 0) return;
+    const first = items[0]!;
+    const last = items[items.length - 1]!;
+    const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement);
+
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      open = false;
+      buttonEl?.focus();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      const next = currentIndex === -1 || currentIndex === items.length - 1
+        ? first
+        : items[currentIndex + 1]!;
+      next.focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      const prev = currentIndex === -1 || currentIndex === 0
+        ? last
+        : items[currentIndex - 1]!;
+      prev.focus();
+    }
+  }
 
   function selectLanguage(code: Lang) {
-    if (code === current) {
-      open = false;
-      return;
-    }
-    lang.set(code);
+    if (code !== current) lang.set(code);
     setLangCookie(code);
     open = false;
+    buttonEl?.focus();
   }
 </script>
 
-<div class="relative inline-block text-sm " data-langtoggle-root bind:this={rootEl}>
+<div class="relative inline-block text-sm " data-langtoggle-root bind:this={rootEl} on:focusout={handleFocusOut}>
   <button
     type="button"
     class="inline-flex items-center gap-1.5 rounded-md border border-neutral-300 px-2.5 py-1.5
