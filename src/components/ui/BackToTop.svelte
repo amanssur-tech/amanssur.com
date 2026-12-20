@@ -41,7 +41,7 @@
        blocker filter lists hide generic "Back to top" buttons by matching those
        attributes. -->
   <button type="button" on:click={toTop} transition:fly={{ y: 10, duration: 200, opacity: 0 }}
-  class="fixed bottom-7 right-7 z-50 h-9 w-9 dark:h-8 dark:w-8 flex items-center justify-center rounded-full
+  class="fixed bottom-7 [inset-inline-end:1.75rem] z-50 h-9 w-9 dark:h-8 dark:w-8 flex items-center justify-center rounded-full
          bg-black text-white hover:bg-black/80 active:bg-black/70 dark:bg-gray-700 dark:hover:bg-gray-600 dark:active:bg-gray-700/80
          transition-transform duration-200 hover:scale-110 active:scale-95 "
   >

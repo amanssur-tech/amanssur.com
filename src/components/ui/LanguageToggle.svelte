@@ -34,15 +34,14 @@
 
   function handleKeyDown(e: KeyboardEvent) {
     if (!open) return;
+    if (!rootEl?.contains(document.activeElement)) return;
 
     // Only this toggle's own options: the page can carry a second instance (mobile
     // menu), and a document-wide query would mix both lists together.
     const items = rootEl
-      ? Array.from(rootEl.querySelectorAll<HTMLButtonElement>('ul button'))
+      ? Array.from(rootEl.querySelectorAll<HTMLButtonElement>(':scope > ul [role="option"]'))
       : [];
     if (items.length === 0) return;
-    const first = items[0]!;
-    const last = items[items.length - 1]!;
     const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement);
 
     if (e.key === 'Escape') {
@@ -51,17 +50,18 @@
       buttonEl?.focus();
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
-      const next = currentIndex === -1 || currentIndex === items.length - 1
-        ? first
-        : items[currentIndex + 1]!;
-      next.focus();
+      const targetIndex = currentIndex < 0 ? 0 : Math.min(currentIndex + 1, items.length - 1);
+      if (targetIndex !== currentIndex) items[targetIndex]?.focus();
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      const prev = currentIndex === -1 || currentIndex === 0
-        ? last
-        : items[currentIndex - 1]!;
-      prev.focus();
+      const targetIndex = currentIndex < 0 ? items.length - 1 : Math.max(currentIndex - 1, 0);
+      if (targetIndex !== currentIndex) items[targetIndex]?.focus();
     }
+  }
+
+  function handleButtonClick() {
+    open = !open;
+    if (open) buttonEl?.focus();
   }
 
   function selectLanguage(code: Lang) {
@@ -79,7 +79,7 @@
            hover:bg-neutral-50 transition-colors dark:border-neutral-700 dark:hover:bg-neutral-900 nav-hover {extraClasses}"
     aria-haspopup="listbox"
     aria-expanded={open}
-    on:click={() => (open = !open)}
+    on:click={handleButtonClick}
     title="Change language"
     bind:this={buttonEl}
   >

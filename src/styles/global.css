@@ -149,6 +149,9 @@
   }
 
   .privacy-content {
+    h3 {
+      @apply scroll-mt-20;
+    }
     ul {
       @apply list-disc list-inside mb-4;
     }
@@ -165,7 +168,7 @@
   }
 
   .privacy-wrapper {
-    @apply scroll-mt-12;
+    @apply scroll-mt-20;
   }
   .impressum-wrapper {
     @apply scroll-mt-20;

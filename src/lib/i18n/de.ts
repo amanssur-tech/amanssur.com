@@ -158,6 +158,9 @@ export default {
     note: "(Hinweis: Diese E-Mail-Adresse ist in erster Linie für rechtliche und Datenschutz-Anfragen vorgesehen. Für allgemeine Anliegen nutzen Sie bitte vorzugsweise das ",
     form: { name: "Kontaktformular", href: "/#contact" },
   },
+  sectionNav: {
+    label: "Abschnitte",
+  },
   notFound: {
     heading: "Hoppla — die Seite, die du suchst, existiert nicht.",
     home: "Zurück zur Startseite",

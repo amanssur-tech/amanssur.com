@@ -14,7 +14,7 @@
     "astro": "astro",
     "deploy": "astro build && wrangler deploy -c dist/server/wrangler.json",
     "cf-typegen": "wrangler types",
-    "test": "node scripts/test-contact.mjs",
+    "test": "node scripts/test-contact.mjs && node scripts/test-markdown.mjs",
     "contents": "scripts/project_contents.sh",
     "lint": "eslint . --max-warnings=0",
     "tsc": "tsc --noEmit",

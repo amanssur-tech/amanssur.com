@@ -1,4 +1,4 @@
-import { renderAnchored, renderPlain } from './markdown';
+import { renderAnchored } from './markdown';
 import type { Lang } from './i18n';
 import LEGAL_EN from '../content/legal.md?raw';
 import LEGAL_DE from '../content/legal-de.md?raw';
@@ -15,6 +15,6 @@ export const disclaimerHtml: LocalizedHtml = {
 };
 
 export const privacyHtml: LocalizedHtml = {
-  en: renderPlain(PRIVACY_EN as string),
-  de: renderPlain(PRIVACY_DE as string),
+  en: renderAnchored(PRIVACY_EN as string),
+  de: renderAnchored(PRIVACY_DE as string),
 };

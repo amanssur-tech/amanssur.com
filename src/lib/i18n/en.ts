@@ -154,6 +154,9 @@ export default {
     form: { name: "contact form", href: "/#contact" },
     menu: "Menu",
   },
+  sectionNav: {
+    label: "Sections",
+  },
   notFound: {
     heading: "Oops — the page you’re looking for doesn’t exist.",
     home: "Back to Home",

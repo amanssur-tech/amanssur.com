@@ -2,7 +2,7 @@
   import Impressum from '../components/legal/Impressum.svelte';
   import Disclaimer from '../components/legal/Disclaimer.svelte';
   import Privacy from '../components/legal/Privacy.svelte';
-  import LegalMenu from '../components/legal/LegalMenu.svelte';
+  import SectionNavigator from '../components/ui/SectionNavigator.svelte';
 
   import { getContext } from 'svelte';
   import { getProps } from '../lib/i18n';
@@ -20,8 +20,8 @@
 </script>
 
 <div class="relative mx-auto">
+  <SectionNavigator contentSelector=".legal-container" />
   <div class="legal-container relative max-w-4xl mx-auto px-6 text-base leading-7 text-gray-700 dark:text-gray-300">
-    <LegalMenu />
     <h1>{title}</h1>
     <Impressum />
     <Disclaimer contentHtml={disclaimerHtml} />

@@ -5,6 +5,7 @@
   import type { Writable } from 'svelte/store';
   import { getProjectMeta } from '../content/projects';
   import { SIZES, dimensionsFor, srcsetFor } from '../lib/responsive';
+  import SectionNavigator from '../components/ui/SectionNavigator.svelte';
 
   type EntryWithDe = CollectionEntry<'projects'> & { bodyDe?: string };
   export let projectEntry: EntryWithDe | null = null;
@@ -45,6 +46,7 @@
 </script>
 
 <section class="detail-surface pb-24 pt-16">
+  <SectionNavigator contentSelector="article.prose" />
   <div class="mx-auto flex max-w-5xl flex-col gap-8 px-6">
     <a href="/projects" class="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-gray-600 transition hover:text-gray-900 dark:text-gray-300 dark:hover:text-white">
       {workCopy.detail.back}

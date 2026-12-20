@@ -1,6 +1,7 @@
 import MarkdownIt from 'markdown-it';
 import anchor from 'markdown-it-anchor';
 import { SIZES, dimensionsFor, ogImageFor, sizesForClass, srcsetFor } from './responsive';
+import { headingSlug } from './heading-id';
 
 /**
  * Markdown rendering for every surface on the site.
@@ -15,10 +16,14 @@ import { SIZES, dimensionsFor, ogImageFor, sizesForClass, srcsetFor } from './re
  * The instances are created once per module and reused — markdown-it's render
  * call is stateless, so sharing them across components and requests is safe.
  */
-const prose = new MarkdownIt({ html: true, linkify: true, breaks: true });
+const prose = new MarkdownIt({ html: true, linkify: true, breaks: true }).use(anchor, {
+  slugify: headingSlug,
+  uniqueSlugStartIndex: 1,
+});
 const plain = new MarkdownIt({ html: true, linkify: false, breaks: false });
 const anchored = new MarkdownIt({ html: true, linkify: false, breaks: false }).use(anchor, {
-  slugify: (title: string) => title.toLowerCase().replace(/\s+/g, '-'),
+  slugify: headingSlug,
+  uniqueSlugStartIndex: 1,
 });
 
 export type ProseOptions = {

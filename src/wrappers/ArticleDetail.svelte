@@ -2,6 +2,7 @@
   import { getContext } from 'svelte';
   import type { Writable } from 'svelte/store';
   import { getProps, type Lang } from '../lib/i18n';
+  import SectionNavigator from '../components/ui/SectionNavigator.svelte';
   import {
     formatArticleDate,
     type ArticleEntry,
@@ -25,6 +26,7 @@
 </script>
 
 <section class="detail-surface pb-24 pt-9 sm:pt-11">
+  <SectionNavigator contentSelector="article.prose" />
   <div class="mx-auto max-w-5xl px-6">
     <div class="mx-auto max-w-2xl">
       <a href="/articles" class="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-gray-600 transition hover:text-gray-900 dark:text-gray-300 dark:hover:text-white">

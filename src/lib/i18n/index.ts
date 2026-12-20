@@ -139,6 +139,9 @@ export type TranslationSchema = {
     note: string;
     form: { name: string; href: string };
   };
+  sectionNav: {
+    label: string;
+  };
   notFound: { heading: string; home: string };
 };
 
