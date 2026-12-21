@@ -16,7 +16,7 @@ const Copy = z.object({
 const Project = z.object({
   tech: z.array(z.string()),
   liveUrl: z.url().optional(),
-  liveLabel: z.object({ en: z.string(), de: z.string() }).optional(),
+  liveLabel: z.object({ en: z.string(), de: z.string(), "fa-AF": z.string() }).optional(),
   repoUrl: z.url().optional(),
   heroImage: z.string(),
   hideLiveUrl: z.boolean().optional(),
@@ -25,6 +25,7 @@ const Project = z.object({
   copy: z.object({
     en: Copy,
     de: Copy,
+    "fa-AF": Copy,
   }),
 });
 
@@ -60,12 +61,27 @@ export const projectMeta = z.record(z.string(), Project).parse({
           "Zwischen zwei Erinnerungen liegen 24 Stunden, nach der dritten wird eskaliert.",
         ],
       },
+      "fa-AF": {
+        title: "ثبت، ارجاع و پیگیری خودکار درخواست‌ها",
+        description:
+          "درخواست‌ها از طریق یک فورم خصوصی ثبت می‌شوند. سیستم اولویت و مسئول رسیدگی را تعیین می‌کند و هر روز درخواست‌های معطل‌مانده را پیگیری می‌کند.",
+        features: [
+          "در حدود سه ثانیه پس از ارسال فورم، شمارهٔ درخواست، اولویت و مسئول رسیدگی مشخص می‌شود.",
+          "درخواست‌های ناقص با وضعیت «در انتظار معلومات» ثبت می‌شوند و اولویت خود را حفظ می‌کنند.",
+          "سیستم در یک جمله توضیح می‌دهد که چرا درخواست را به بخش مربوط سپرده است.",
+          "بین دو یادآوری ۲۴ ساعت فاصله است. بار سوم، سیستم موضوع را به سطح بالاتر ارجاع می‌دهد.",
+        ],
+      },
     },
   },
   "tree-markdown": {
     tech: ["TypeScript", "Node.js", "remark/rehype", "markdown-it", "Pandoc", "WeasyPrint"],
     liveUrl: "https://marketplace.visualstudio.com/items?itemName=amanssur.vscode-tree-markdown",
-    liveLabel: { en: "Open in VS Code Marketplace", de: "Im VS Code Marketplace öffnen" },
+    liveLabel: {
+      en: "Open in VS Code Marketplace",
+      de: "Im VS Code Marketplace öffnen",
+      "fa-AF": "مشاهدهٔ افزونه در VS Code Marketplace",
+    },
     repoUrl: "https://github.com/amanssur-tech/tree-markdown-parser",
     heroImage: "/images/projects/before-after.webp",
     published: true,
@@ -88,6 +104,17 @@ export const projectMeta = z.record(z.string(), Project).parse({
           "Ordner klappen über native details-Elemente auf, ohne JavaScript und ohne Build-Schritt.",
           "CLI, remark- und markdown-it-Plugin sowie eine VS-Code-Erweiterung.",
           "tmd --to pdf bereitet die Datei auf und übergibt sie mit zwei Stylesheets an Pandoc.",
+        ],
+      },
+      "fa-AF": {
+        title: "نمایش ساختار درختی در مارک‌داون",
+        description:
+          "این ابزار ساختار فایل‌ها و فولدرها را از متن مارک‌داون تشخیص می‌دهد و آن را در پیش‌نمایش، نسخهٔ HTML و فایل PDF یکسان نگه می‌دارد.",
+        features: [
+          "پارسر از هر بلاک کد با برچسب «tree» یک ساختار درختی (AST) می‌سازد که مبنای همهٔ خروجی‌هاست.",
+          "در نسخهٔ HTML، فولدرها به کمک عنصر details باز و بسته می‌شوند. برای این کار به جاوااسکریپت یا مرحلهٔ جداگانهٔ ساخت نیاز نیست.",
+          "می‌توانید از این ابزار در ترمینل، در VS Code یا از طریق افزونه‌های remark و markdown-it استفاده کنید.",
+          "فرمان tmd --to pdf فایل را پیش‌پردازش می‌کند و همراه با دو فایل CSS به Pandoc می‌سپارد.",
         ],
       },
     },
@@ -119,6 +146,18 @@ export const projectMeta = z.record(z.string(), Project).parse({
           "Neun D3-Renderer, jeder für einen Diagrammtyp, von Balken und Linien bis zu parallelen Koordinaten.",
           "Zweisprachige Texte über i18next, die gewählte Sprache bleibt im Cookie.",
           "Heller und dunkler Modus, responsiv ab 390 Pixeln.",
+        ],
+      },
+      "fa-AF": {
+        title: "داشبورد نمایش داده‌ها با D3",
+        description:
+          "در هر صفحه، نمودارها به یک پرسش مشخص پاسخ می‌دهند. مثلاً در کدام ساعت‌های روز فروش بیشتر است؟",
+        features: [
+          "هر نمونه در React Router مسیر جداگانه‌ای دارد. می‌توان نمونهٔ تازه‌ای افزود، بی‌آن‌که صفحه‌های قبلی تغییر کنند.",
+          "هوک useD3 زمان رسم و به‌روزرسانی نمودارهای SVG را با تغییرات صفحه در React هماهنگ می‌کند.",
+          "برای هر یک از نُه نوع نمودار، از نمودار میله‌ای تا نمودار با محورهای موازی، یک تابع جداگانه در D3 نوشته‌ام.",
+          "با استفاده از i18next، متن‌ها به انگلیسی و آلمانی در دسترس‌اند. زبان انتخابی شما در یک کوکی ذخیره می‌شود.",
+          "هر دو حالت روشن و تاریک برای نمایشگرهایی با عرض ۳۹۰ پیکسل یا بیشتر طراحی شده‌اند.",
         ],
       },
     },

@@ -6,7 +6,7 @@ const SUBMISSION_ID_PATTERN = /^[A-Za-z0-9_-]{8,80}$/;
 
 import type { APIRoute } from "astro";
 import { env as workerEnv } from "cloudflare:workers";
-import { getProps, type Lang } from "../../lib/i18n";
+import { getProps, isLang, localeDir, type Lang } from "../../lib/i18n";
 import {
   normalizeWebsite,
   normalizePhone,
@@ -126,8 +126,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const turnstileToken = typeof turnstileValue === "string" ? turnstileValue : "";
 
     const data = Object.fromEntries(formData) as Record<string, string>;
-    const parsedLang: Lang = data.lang === "de" ? "de" : "en";
+    const parsedLang: Lang = isLang(data.lang) ? data.lang : "en";
     const formI18n = getProps(parsedLang, "contact").form;
+    const contactCopy = getProps(parsedLang, "contact");
 
     // The Svelte form always asks for JSON. A browser without JS posts the form
     // itself and expects a page back, so answer with a small HTML document there.
@@ -135,15 +136,12 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const wantsHtml =
       accept.includes("text/html") && !accept.includes("application/json");
     const htmlPage = (status: number, message: string): Response => {
-      const title = parsedLang === "de" ? "Kontakt" : "Contact";
-      const back =
-        parsedLang === "de" ? "Zurück zur Startseite" : "Back to the homepage";
       return new Response(
-        `<!doctype html><html lang="${parsedLang}"><head><meta charset="utf-8">` +
+        `<!doctype html><html lang="${parsedLang}" dir="${localeDir(parsedLang)}"><head><meta charset="utf-8">` +
           `<meta name="viewport" content="width=device-width,initial-scale=1">` +
-          `<title>${title}</title></head><body style="font-family:system-ui,sans-serif;` +
+          `<title>${contactCopy.fallbackTitle}</title></head><body style="font-family:system-ui,sans-serif;` +
           `max-width:36rem;margin:4rem auto;padding:0 1rem;line-height:1.6">` +
-          `<p>${message}</p><p><a href="/">${back}</a></p></body></html>`,
+          `<p>${message}</p><p><a href="/">${contactCopy.backHome}</a></p></body></html>`,
         { status, headers: { "Content-Type": "text/html; charset=utf-8" } },
       );
     };
@@ -277,7 +275,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       reason,
       subjectOther,
     } = parsedData;
-    const lang: Lang = submittedLang === "de" ? "de" : "en";
+    const lang: Lang = submittedLang;
 
     const langFull = langFullName(lang);
 
@@ -309,6 +307,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     });
     // Build the auto-reply before sending so the queue has the exact body.
     const ar = buildAutoReply({
+      lang,
       t: getProps(lang, "contact").autoreply,
       firstName,
       message,

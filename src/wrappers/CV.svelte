@@ -10,7 +10,9 @@
   const lang = getContext('lang') as Writable<Lang>;
   const defaultCv = getProps('en', 'cv');
   let cvContent = defaultCv;
+  let ui = getProps('en', 'ui');
   $: cvContent = getProps($lang, 'cv');
+  $: ui = getProps($lang, 'ui');
 
   let introHtml = '';
   let leftHtml = '';
@@ -42,7 +44,7 @@
     aria-pressed={showPhoto}
     class="inline-flex items-center px-4 py-2 gap-2 rounded-lg text-sm font-medium 
     shadow-sm dark:hover:shadow-white/40 transition-colors bg-white text-black hover:bg-gray-100 active:bg-white/70 dark:bg-gray-200 dark:hover:bg-gray-50 dark:active:bg-white"
-    title="Show/Hide photo in CV"
+    title={ui.showPhotoTitle}
   >
   <span class="grid place-items-center h-4 w-4 rounded-full border border-current">
     <span

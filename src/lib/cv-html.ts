@@ -2,10 +2,17 @@ import { renderPlain } from './markdown';
 import type { Lang } from './i18n';
 import CV_EN from '../content/cv.md?raw';
 import CV_DE from '../content/cv-de.md?raw';
+import CV_FA from '../content/cv-fa-AF.md?raw';
 
-// Server-side only. The Astro page renders both language variants once and
+// Server-side only. The Astro page renders every language variant once and
 // passes them to the CV island, so the markdown renderer never enters the
 // client bundle.
+
+const CV_SOURCES: Record<Lang, string> = {
+  en: CV_EN as string,
+  de: CV_DE as string,
+  "fa-AF": CV_FA as string,
+};
 
 export type CvHtml = {
   introHtml: string;
@@ -16,15 +23,22 @@ export type CvHtml = {
 // Icon map for replacing bolded labels with icons
 const iconMap: Record<string, string> = {
   '**Location:**': '/icons/location.svg',
+  '**Standort:**': '/icons/location.svg',
   '**Email:**': '/icons/email.svg',
+  '**E-Mail:**': '/icons/email.svg',
   '**Phone:**': '/icons/phone.svg',
+  '**Telefon:**': '/icons/phone.svg',
   '**Website:**': '/icons/website.svg',
   '**LinkedIn:**': '/icons/linkedin.svg',
   '**GitHub:**': '/icons/github.svg',
+  '**موقعیت:**': '/icons/location.svg',
+  '**ایمیل:**': '/icons/email.svg',
+  '**تلیفون:**': '/icons/phone.svg',
+  '**ویب‌سایت:**': '/icons/website.svg',
 };
 
 export function buildCvHtml(language: Lang): CvHtml {
-  let mdRaw: string = language === 'de' ? (CV_DE as string) : (CV_EN as string);
+  let mdRaw: string = CV_SOURCES[language];
 
   for (const [label, iconPath] of Object.entries(iconMap)) {
     const labelRegex = new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');

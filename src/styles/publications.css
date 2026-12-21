@@ -151,7 +151,7 @@
   }
 
   .prose thead th {
-    @apply text-left font-semibold whitespace-nowrap px-3.5 py-2.5 border-b border-black/20 dark:border-white/20;
+    @apply text-start font-semibold whitespace-nowrap px-3.5 py-2.5 border-b border-black/20 dark:border-white/20;
   }
 
   .prose tbody td {
@@ -223,7 +223,7 @@
   }
 
   .article-lightbox__close {
-    @apply absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full text-2xl leading-none text-white transition;
+    @apply absolute inset-e-5 top-5 flex h-11 w-11 items-center justify-center rounded-full text-2xl leading-none text-white transition;
     background: rgba(255, 255, 255, 0.12);
   }
 
@@ -348,7 +348,7 @@
 
 /* A real quotation: serif, with the classic left rule. */
 .prose blockquote:not(.ticket) {
-  @apply my-7 border-l-2 border-black/15 py-1 pl-5 text-zinc-700 dark:border-white/20 dark:text-zinc-300;
+  @apply my-7 border-s-2 border-black/15 py-1 ps-5 text-zinc-700 dark:border-white/20 dark:text-zinc-300;
 }
 
 .prose blockquote:not(.ticket) p {

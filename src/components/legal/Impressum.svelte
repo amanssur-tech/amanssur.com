@@ -28,7 +28,7 @@
       <p class="pnote">
       <em>
           {impressum.note}
-          <a class="nav-hover underline" href={impressum.form.href}>{impressum.form.name}</a>.)
+          <a class="nav-hover underline" href={impressum.form.href}>{impressum.form.name}</a>{impressum.noteAfter}.)
       </em></p>
     </section>
   </div>

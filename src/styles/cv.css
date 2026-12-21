@@ -136,7 +136,7 @@
     }
 
     .cv-icon {
-      @apply inline-block align-middle w-[.9em] h-[2.35em] mr-[.4em];
+      @apply inline-block align-middle w-[.9em] h-[2.35em] me-[.4em];
       transform: var(--cv-fix-scale);
     }
   }
@@ -194,7 +194,7 @@
 
   /* main column */
   .cv-right {
-    @apply pl-0 pr-[2em];
+    @apply ps-0 pe-[2em];
 
     p {
       @apply mb-[1em];
@@ -206,7 +206,7 @@
       @apply mb-0;
     }
     p strong:not(:first-of-type) {
-      @apply normal-case mr-[.4em];
+      @apply normal-case me-[.4em];
     }
     h2:not(:first-of-type) {
       @apply mt-[2.6em];
@@ -225,7 +225,7 @@
       gap: 0;
       font-size: inherit;
       line-height: 1.4;
-      padding-left: 0;
+      padding-inline: 0;
       margin: 0 0 1em;
     }
     ul li {
@@ -280,8 +280,8 @@
     }
     .role-head em {
       float: none;
-      text-align: right;
-      padding-left: 1em;
+      text-align: end;
+      padding-inline-start: 1em;
       font-style: normal;
       word-spacing: 0.1em;
       color: #525252; /* secondary: dates and locations */
@@ -290,7 +290,7 @@
        inherit the uppercase from the base strong rule */
     .role-head--edu + p strong {
       text-transform: none;
-      margin-right: 0.4em;
+      margin-inline-end: 0.4em;
     }
 
     /* job titles take the blue, in title case */
@@ -325,8 +325,7 @@
   }
 
   .cv-fonts .cv-left ul li {
-    padding-left: 0.3em;
-    padding-right: 0.3em;
+    padding-inline: 0.3em;
     width: auto;
     line-height: 1.5;
   }
@@ -339,7 +338,7 @@
   .cv-photo {
     position: absolute;
     top: 0;
-    left: 71.14%;
+    inset-inline-start: 71.14%;
     width: 14.3745em;
     aspect-ratio: 1;
     object-fit: cover;
@@ -367,4 +366,10 @@
   .cv-inner:has(.cv-photo) .cv-left p:has(.cv-icon) {
     line-height: 1.87;
   }
+}
+
+/* RTL reads in Vazirmatn, with the Latin display face behind it for glyphs the
+   Persian face does not cover. The sheet layout mirrors through direction. */
+:dir(rtl) .cv-fonts {
+  font-family: "Vazirmatn", "CvTilde", Syne, Tahoma, sans-serif;
 }

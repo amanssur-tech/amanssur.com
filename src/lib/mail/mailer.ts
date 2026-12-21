@@ -10,6 +10,7 @@ import type {
   ContactStateAcceptance,
   ContactStateRpc,
 } from "@/lib/contact/state-types";
+import type { Lang } from "@/lib/i18n";
 import {
   buildAutoReplyRelayBody,
   buildNotificationRelayBody,
@@ -76,7 +77,7 @@ export async function handleContactMailFlow(params: {
   lastName: string;
   email: string;
   message: string;
-  lang: string;
+  lang: Lang;
   ip: string;
   notifText: string;
   notifHtml: string;
@@ -118,7 +119,7 @@ export async function handleContactMailFlow(params: {
         lastName,
         email,
         message,
-        lang: lang as "en" | "de",
+        lang,
         subject: notifSubject,
         html: notifHtml,
         text: notifText,
@@ -165,7 +166,7 @@ export async function handleContactMailFlow(params: {
         lastName,
         email,
         message,
-        lang: lang as "en" | "de",
+        lang,
         subject: notifSubject,
         html: notifHtml,
         text: notifText,

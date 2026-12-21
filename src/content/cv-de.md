@@ -57,8 +57,8 @@ Ich verbinde Enterprise-Pre-Sales mit technischer Umsetzung: von Bedarfsanalysen
 
 ## Kontakt
 
-**Location:** Köln, Deutschland  
-**Email:** [hi@amanssur.com](mailto:hi@amanssur.com)  
+**Standort:** Köln, Deutschland  
+**E-Mail:** [hi@amanssur.com](mailto:hi@amanssur.com)  
 **Website:** [amanssur.com](https://amanssur.com)  
 **LinkedIn:** [linkedin.com/in/amanssur](https://linkedin.com/in/amanssur)  
 **GitHub:** [github.com/amanssur-tech](https://github.com/amanssur-tech)

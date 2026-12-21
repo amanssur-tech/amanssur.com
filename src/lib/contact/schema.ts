@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { isDisposableDomain } from "@/lib/antispam/disposable";
 import type { ContactFormSubmission, Reason } from "@/lib/mail/types";
+import { LANGUAGE_CODES, type Lang } from "@/lib/i18n";
 import { normalizePhone, normalizeWebsite } from "@/lib/contact/transform";
 
 /** Extract domain from an email address; returns null if not parseable */
@@ -88,7 +89,7 @@ export const ContactSchema = z
       "other",
     ] as [Reason, ...Reason[]]),
     subjectOther: z.string().trim().max(100, "subject too long").optional(),
-    lang: z.enum(["en", "de"]),
+    lang: z.enum(LANGUAGE_CODES),
     // Consent is required; the form sends "on" for a checked box, normalized in parseAndValidate.
     consent: z.string().refine((v) => v === "true", "consent required"),
     // Honeypot — must be blank; name kept away from autofill tokens
@@ -123,7 +124,7 @@ export type ContactData = z.infer<typeof ContactSchema>;
 // Wrap parsing from FormData → typed ContactData.
 export function parseAndValidate(form: FormData): {
   data: ContactData;
-  lang: "en" | "de";
+  lang: Lang;
 } {
   // Convert FormData to a plain object
   const obj: Record<string, string> = {};

@@ -1,11 +1,18 @@
 <script lang="ts">
+  import { getContext } from 'svelte';
+  import type { Writable } from 'svelte/store';
   import { SIZES, srcsetFor } from '../../lib/responsive';
+  import { getProps, type Lang } from '../../lib/i18n';
 
   export let slug: string;
   export let title: string;
   export let description: string;
   export let heroImage: string;
   export let tech: string[] = [];
+
+  const lang = getContext('lang') as Writable<Lang>;
+  let ui = getProps('en', 'ui');
+  $: ui = getProps($lang, 'ui');
 
   const fallbackImage = '/images/og-banner.jpg';
   const imageSrc = heroImage?.length ? heroImage : fallbackImage;
@@ -28,8 +35,8 @@
 
 <a
   href={`/projects/${slug}`}
-  class="group block rounded-3xl border border-black/10 bg-white/90 p-4 text-left shadow-lg shadow-black/5 transition hover:-translate-y-1 hover:shadow-xl dark:border-white/10 dark:bg-zinc-900/70 dark:shadow-black/60"
-  aria-label={`View project ${title}`}
+  class="group block rounded-3xl border border-black/10 bg-white/90 p-4 text-start shadow-lg shadow-black/5 transition hover:-translate-y-1 hover:shadow-xl dark:border-white/10 dark:bg-zinc-900/70 dark:shadow-black/60"
+  aria-label={`${ui.viewProject} ${title}`}
 >
   <div class="relative overflow-hidden rounded-2xl bg-linear-to-br from-slate-100 to-white dark:from-zinc-800 dark:to-zinc-900">
     <picture>
@@ -40,7 +47,7 @@
       />
       <img
         src={light.jpg}
-        alt={`${title} preview`}
+        alt={`${title} ${ui.imagePreview}`}
         loading="lazy"
         decoding="async"
         sizes={SIZES.cardOverview}

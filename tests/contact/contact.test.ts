@@ -515,6 +515,52 @@ test("contact route accepts browser id, subject without JS, and stays private in
   assert.ok(!consoleEvents.some((event) => event.text.includes("ada@example.org")));
 });
 
+test("Persian submission receives localized auto-reply, stored digest and RTL no-JS page", async () => {
+  const fake = setWorkerEnv();
+  routeFetch();
+  const response = await postContact("203.0.113.44", {
+    submissionId: "fa-submission-12345678",
+    firstName: "امان",
+    lastName: "منصور",
+    message: "سلام، می‌خواهم درباره یک پروژه صحبت کنیم.",
+    reason: "collaboration",
+    lang: "fa-AF",
+  });
+  assert.equal(response.status, 200);
+
+  const relay = relayCalls();
+  const notification = relay.find((call) => call.json?.smtpAccount === "form");
+  const autoReply = relay.find((call) => call.json?.smtpAccount === "autoreply");
+  assert.ok(notification);
+  assert.ok(autoReply);
+  assert.match(String(notification.json?.subject), /همکاری/);
+  assert.match(String(notification.json?.text), /Language: Persian \(Dari\)/);
+  assert.match(String(notification.json?.html), /dir="auto"/);
+  assert.equal(autoReply.json?.to, "ada@example.org");
+  assert.match(String(autoReply.json?.subject), /همکاری/);
+  assert.match(String(autoReply.json?.html), /lang="fa-AF" dir="rtl"/);
+  assert.match(String(autoReply.json?.text), /سلام امان،/);
+  assert.match(String(autoReply.json?.text), /با احترام،/);
+
+  const stored = fake.kv.get("submission:fa-submission-12345678") as
+    | { digest?: { lang?: string; reason?: string } }
+    | undefined;
+  assert.ok(stored);
+  assert.equal(stored.digest?.lang, "fa-AF");
+  assert.equal(stored.digest?.reason, "همکاری");
+
+  const htmlResponse = await postContact(
+    "203.0.113.45",
+    { submissionId: "fa-html-12345678", lang: "fa-AF" },
+    { accept: "text/html" },
+  );
+  assert.equal(htmlResponse.status, 200);
+  const html = await htmlResponse.text();
+  assert.match(html, /^<!doctype html><html lang="fa-AF" dir="rtl">/);
+  assert.match(html, /<title>تماس<\/title>/);
+  assert.match(html, /بازگشت به صفحه/);
+});
+
 test("contact route validates browser submission ids and generates one when absent", async () => {
   const fake = setWorkerEnv();
   routeFetch();

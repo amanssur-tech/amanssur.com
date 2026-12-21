@@ -2,9 +2,11 @@
   import { onMount } from 'svelte';
   import { fly } from 'svelte/transition';
   import { getContext } from 'svelte';
-  import type { Lang } from '../../lib/i18n';
+  import { getProps, type Lang } from '../../lib/i18n';
   import type { Writable } from 'svelte/store';
   const lang = getContext('lang') as Writable<Lang>;
+  let bttID = getProps('en', 'ui').backToTop;
+  $: bttID = getProps($lang, 'ui').backToTop;
 
   let visible = false;
   let ticking = false;
@@ -32,8 +34,6 @@
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   });
-  let bttID = 'Back to top';
-  $: bttID = $lang === 'de' ? 'Zurück zum Anfang' : 'Back to top';
 </script>
 
 {#if visible}

@@ -1,24 +1,24 @@
 ---
-// Click-to-enlarge for images inside .prose. Shared by case studies and
-// articles. A native <dialog> does the heavy lifting: showModal() gives focus
-// containment, an inert background and Escape without hand-written key handling.
+import { translations } from '../../lib/i18n';
+
+const lightboxLabels = Object.fromEntries(
+  Object.entries(translations).map(([code, copy]) => [
+    code,
+    { close: copy.ui.lightboxClose, dialog: copy.ui.lightboxDialog },
+  ]),
+);
 ---
-<script is:inline>
+<script is:inline define:vars={{ LIGHTBOX_LABELS: lightboxLabels }}>
   // Article images open in a lightbox. Delegated from document so it keeps
   // working when Svelte swaps the article body on a language change.
   (() => {
-    const LABELS = {
-      en: { close: 'Close image', dialog: 'Enlarged image' },
-      de: { close: 'Bild schließen', dialog: 'Vergrößerte Abbildung' },
-    };
-
     let dialog = null;
     let lastFocus = null;
     let previousOverflow = '';
 
     const labels = () => {
-      const lang = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
-      return LABELS[lang] ?? LABELS.en;
+      const lang = document.documentElement.lang || 'en';
+      return LIGHTBOX_LABELS[lang] ?? LIGHTBOX_LABELS.en;
     };
 
     const teardown = () => {

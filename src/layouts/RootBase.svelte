@@ -3,7 +3,7 @@
   import { setContext } from 'svelte';
   import { writable, type Writable } from 'svelte/store';
   import Shell from './Shell.svelte';
-  import type { Lang } from '../lib/i18n';
+  import { localeDir, type Lang } from '../lib/i18n';
 
   export let lang: Lang = 'en';
   export let page: string = 'home';
@@ -16,6 +16,7 @@
   if (typeof document !== 'undefined') {
     const unsubscribe = langStore.subscribe((value) => {
       document.documentElement.lang = value;
+      document.documentElement.dir = localeDir(value);
     });
     onDestroy(unsubscribe);
   }

@@ -98,7 +98,8 @@
   --color-cvbar: #e5ebf6;
   --color-cvbardark: #1d2939;
 
-  /* The CV uses a narrower font; stretch non-text elements to match. */
+  /* The CV uses a narrower Latin font; stretch icons to match. RTL keeps the
+     same sheet geometry but swaps the display face for Vazirmatn. */
   --cv-fix-scale: scaleX(calc(10 / 9));
 }
 
@@ -214,6 +215,14 @@
     100% {
       transform: scale(1);
     }
+  }
+
+  /* Arabic-script words join letter to letter; wide tracking tears them apart. */
+  :lang(fa-AF) [class~="tracking-wide"],
+  :lang(fa-AF) [class~="tracking-[0.25em]"],
+  :lang(fa-AF) [class~="tracking-[0.3em]"],
+  :lang(fa-AF) [class~="tracking-[0.08em]"] {
+    letter-spacing: 0;
   }
 
   .animate-pulse-once {

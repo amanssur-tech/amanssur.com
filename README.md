@@ -14,13 +14,13 @@ Built to showcase practical work, share technical insights and make it easy to c
 | :--- | :--- |
 | [Projects](https://amanssur.com/projects) | Selected engineering projects and case studies covering software, integrations, data workflows and automation. |
 | [Articles](https://amanssur.com/articles) | Technical writing on software, AI, engineering and related topics. |
-| [CV](https://amanssur.com/cv) | Professional experience, skills and downloadable CVs in English and German, with and without a photo. |
+| [CV](https://amanssur.com/cv) | Professional experience, skills and downloadable CVs in English, German and Persian, with and without a photo. |
 | [Contact](https://amanssur.com/#contact) | A purpose-built contact experience for professional opportunities, collaborations and inquiries. |
 
 ## Engineering highlights
 
 - **Server-rendered architecture:** Astro handles routing, metadata and HTML rendering, while Svelte powers page-level UI and client-side interactions.
-- **Internationalization:** English and German navigation, interface and project content. Articles retain their original publication language.
+- **Internationalization:** English, German and Persian navigation, interface, project and legal content, with right-to-left layout support. Articles retain their original publication language.
 - **Responsive, adaptive design:** layouts for desktop and mobile, system-aware light and dark themes, and reduced-motion support.
 - **Content-driven publishing:** Markdown collections and structured metadata power projects and articles. Markdown is rendered server-side before content reaches the browser.
 - **Optimized media:** responsive image variants, modern WebP assets, appropriate loading priorities and self-hosted fonts.

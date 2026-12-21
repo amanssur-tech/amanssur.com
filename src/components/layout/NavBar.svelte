@@ -1,7 +1,6 @@
 <script lang="ts">
   import { getContext, onMount, onDestroy } from 'svelte';
-  import { getProps } from '../../lib/i18n/index';
-  import type { Lang } from '../../lib/i18n';
+  import { getProps, type Lang } from '../../lib/i18n';
   import type { Writable } from 'svelte/store';
   import LanguageToggle from '../ui/LanguageToggle.svelte';
 
@@ -9,11 +8,16 @@
 
   let sitename = '';
   let links: { name: string; href: string }[] = [];
+  let homeLabel = getProps('en', 'ui').home;
+  let menuToggleLabel = getProps('en', 'ui').toggleMenu;
 
   $: {
     const nav = getProps($lang, 'navlinks');
+    const ui = getProps($lang, 'ui');
     sitename = nav.sitename;
     links = [nav.about, nav.projects, nav.articles, nav.cv, nav.contact];
+    homeLabel = ui.home;
+    menuToggleLabel = ui.toggleMenu;
   }
 
   let menuOpen = false;
@@ -95,7 +99,7 @@
       href="/"
       class="flex items-center gap-3 font-medium text-lg md:text-xl nav-hover"
       rel="home"
-      aria-label="{sitename} — Home"
+      aria-label="{sitename} — {homeLabel}"
     >
     <picture class="shrink-0">
       <source srcset="/favicons/AM-Logo-white.svg" media="(prefers-color-scheme: dark)" />
@@ -137,7 +141,7 @@
          focus-visible:outline-2
          focus-visible:outline-offset-2"
       on:click={toggleMenu}
-      aria-label="Toggle menu"
+      aria-label={menuToggleLabel}
       aria-expanded={menuOpen}
       aria-controls={menuOpen ? 'mobile-nav-menu' : undefined}
     >
@@ -160,7 +164,7 @@
            this backdrop-filter actually samples the page behind it. -->
       <ul
         id="mobile-nav-menu"
-        class="absolute left-0 top-[calc(100%+0.5rem)] w-full rounded-xl border border-gray-200/70 bg-white/72 p-2
+        class="absolute inset-s-0 top-[calc(100%+0.5rem)] w-full rounded-xl border border-gray-200/70 bg-white/72 p-2
                backdrop-blur-md backdrop-saturate-150
                shadow-[0_1.5px_5px_-1.5px_rgba(15,23,42,0.055),0_6px_24px_-5px_rgba(15,23,42,0.09)]
                dark:shadow-[0_8px_15px_-7px_rgba(255,255,255,0.08),0_5px_20px_-5px_rgba(0,0,0,0.25)]

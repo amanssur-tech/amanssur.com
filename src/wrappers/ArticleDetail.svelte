@@ -1,7 +1,7 @@
 <script lang="ts">
   import { getContext } from 'svelte';
   import type { Writable } from 'svelte/store';
-  import { getProps, type Lang } from '../lib/i18n';
+  import { getProps, localeDir, type Lang } from '../lib/i18n';
   import SectionNavigator from '../components/ui/SectionNavigator.svelte';
   import {
     formatArticleDate,
@@ -28,7 +28,7 @@
 <section class="detail-surface pb-24 pt-9 sm:pt-11">
   <SectionNavigator contentSelector="article.prose" />
   <div class="mx-auto max-w-5xl px-6">
-    <div class="mx-auto max-w-2xl">
+    <div class="mx-auto max-w-2xl" dir={localeDir($lang)}>
       <a href="/articles" class="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-gray-600 transition hover:text-gray-900 dark:text-gray-300 dark:hover:text-white">
         {copy.detail.back}
       </a>
@@ -41,13 +41,13 @@
               {data.description}
             </p>
           {/if}
-          <p class="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-600 dark:text-gray-400" dir="ltr">
-            <span>{minutes} {copy.readTimeLong}</span>
+          <p class="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-600 dark:text-gray-400">
+            <span dir={localeDir($lang)}>{minutes} {copy.readTimeLong}</span>
             <span aria-hidden="true">·</span>
-            <time datetime={dateISO}>{dateLabel}</time>
+            <time datetime={dateISO} dir={localeDir($lang)}>{dateLabel}</time>
             {#if updatedLabel}
               <span aria-hidden="true">·</span>
-              <span>{copy.updatedOn} {updatedLabel}</span>
+              <span dir={localeDir($lang)}>{copy.updatedOn} {updatedLabel}</span>
             {/if}
           </p>
         </header>

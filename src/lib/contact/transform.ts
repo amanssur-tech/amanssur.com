@@ -55,7 +55,9 @@ export function normalizePhone(phone?: string | null): string | undefined {
 
 /** Map a short lang code to a friendly name (for emails or logs). */
 export function langFullName(lang: Lang): string {
-  return lang === "de" ? "German" : "English";
+  if (lang === "de") return "German";
+  if (lang === "fa-AF") return "Persian (Dari)";
+  return "English";
 }
 
 /**

@@ -43,10 +43,20 @@ export const formatArticleDate = (
     timeZone: 'UTC',
   }).format(date);
 
-/** The language the article is written in, named in the reader's UI language. */
+/** The language the article is written in, named in the reader's UI language.
+ *  Persian/Dari variants share the inclusive `Persian`/`Persisch`/`فارسی` label
+ *  rather than surfacing regional or ISO 639-3 names such as "Dari". */
 export const languageName = (code: string, uiLang: string) => {
+  const normalized = code.trim().toLowerCase();
+  const displayCode =
+    normalized === "prs" || normalized === "fa" || normalized.startsWith("fa-")
+      ? "fa"
+      : code;
   try {
-    return new Intl.DisplayNames([uiLang], { type: 'language' }).of(code) ?? code.toUpperCase();
+    return (
+      new Intl.DisplayNames([uiLang], { type: "language" }).of(displayCode) ??
+      code.toUpperCase()
+    );
   } catch {
     return code.toUpperCase();
   }

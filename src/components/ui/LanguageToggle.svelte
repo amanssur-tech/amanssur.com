@@ -1,19 +1,24 @@
 <script lang="ts">
   import { getContext } from 'svelte';
   import type { Writable } from 'svelte/store';
-  import type { Lang } from '../../lib/i18n';
+  import { getProps, type Lang } from '../../lib/i18n';
   import { setLangCookie } from '../../lib/lang';
   export let extraClasses: string = "";
 
   const lang = getContext('lang') as Writable<Lang>;
   let current: Lang = 'en';
+  let buttonTitle = getProps('en', 'ui').changeLanguage;
 
   $: current = $lang;
+  $: buttonTitle = getProps($lang, 'ui').changeLanguage;
 
-  // Menu order follows this list; add new languages here.
+  // Menu order follows this list; add new languages here. Option names stay in
+  // each language's own words, while the compact label matches the existing
+  // EN/DE convention.
   const LANGS: { code: Lang; label: string; title: string }[] = [
     { code: 'en', label: 'EN', title: 'English' },
     { code: 'de', label: 'DE', title: 'Deutsch' },
+    { code: 'fa-AF', label: 'FA', title: 'فارسی' },
   ];
 
   let open = false;
@@ -28,8 +33,17 @@
   function handleFocusOut(e: FocusEvent) {
     if (!open) return;
     const next = e.relatedTarget as Node | null;
-    if (next && rootEl?.contains(next)) return;
+    // Safari does not focus buttons on pointer click: pressing the toggle again
+    // or an option blurs to null before click fires. Closing here would remove
+    // the option under the pointer. Outside clicks close via handleWindowClick,
+    // and real focus moves carry the destination element as relatedTarget.
+    if (!next) return;
+    if (rootEl?.contains(next)) return;
     open = false;
+  }
+
+  function handleWindowBlur() {
+    if (open) open = false;
   }
 
   function handleKeyDown(e: KeyboardEvent) {
@@ -75,12 +89,12 @@
 <div class="relative inline-block text-sm " data-langtoggle-root bind:this={rootEl} on:focusout={handleFocusOut}>
   <button
     type="button"
-    class="inline-flex items-center gap-1.5 rounded-md border border-neutral-300 px-2.5 py-1.5
+    class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-neutral-300 px-2.5 py-1.5
            hover:bg-neutral-50 transition-colors dark:border-neutral-700 dark:hover:bg-neutral-900 nav-hover {extraClasses}"
     aria-haspopup="listbox"
     aria-expanded={open}
     on:click={handleButtonClick}
-    title="Change language"
+    title={buttonTitle}
     bind:this={buttonEl}
   >
     <svg
@@ -115,7 +129,7 @@
 
   {#if open}
     <ul
-      class="absolute right-0 z-50 mt-1.5 min-w-[6.3rem] rounded-md border border-neutral-200 bg-white
+      class="absolute inset-e-0 z-50 mt-1.5 min-w-[6.3rem] rounded-md border border-neutral-200 bg-white
              shadow-md dark:border-neutral-700 dark:bg-black "
       role="listbox"
     >
@@ -124,12 +138,12 @@
           <button
             type="button"
             class="flex w-full items-center justify-between px-3 py-2 hover:bg-neutral-50
-                   dark:hover:bg-neutral-900 text-left"
+                   dark:hover:bg-neutral-900 text-start"
             role="option"
             aria-selected={l.code === current}
             on:click={() => selectLanguage(l.code)}
           >
-            <span class="font-medium">{l.title}</span>
+            <span class="font-medium" dir="auto">{l.title}</span>
             {#if l.code === current}
               <svg
                 class="h-4 w-4 opacity-80"
@@ -154,4 +168,5 @@
 <svelte:window 
   on:click={handleWindowClick} 
   on:keydown={handleKeyDown} 
+  on:blur={handleWindowBlur}
 />

@@ -50,7 +50,11 @@
     {#if tags.length}
       <div class="mt-auto flex flex-wrap gap-2 pt-5">
         {#each tags.slice(0, 4) as tag}
-          <span class="rounded-full border border-black/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-gray-700 dark:border-white/20 dark:text-gray-200">
+          <span
+            class="rounded-full border border-black/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-gray-700 dark:border-white/20 dark:text-gray-200"
+            dir="auto"
+            lang={langCode || undefined}
+          >
             {tag}
           </span>
         {/each}

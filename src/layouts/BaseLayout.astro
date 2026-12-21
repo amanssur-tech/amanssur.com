@@ -1,11 +1,11 @@
 ---
 import { dimensionsFor, ogImageFor, srcsetFor } from '../lib/responsive';
-import { translations } from '../lib/i18n';
+import { LANGUAGE_CODES, getProps, LOCALE_DIR, OG_LOCALE, type Lang } from '../lib/i18n';
 import { getProjectMeta } from '../content/projects';
 import type { CollectionEntry } from 'astro:content';
 import type { ProjectSummary } from '../lib/summaries';
 
-type LangKey = keyof typeof translations;
+type LayoutLang = Lang;
 
 const {
   lang = 'en',
@@ -19,7 +19,7 @@ const {
   ogImage,
   ogImageAlt,
 } = Astro.props as {
-  lang?: LangKey;
+  lang?: LayoutLang;
   page?: string;
   noindex?: boolean;
   projects?: ProjectSummary[];
@@ -31,7 +31,8 @@ const {
   ogImageAlt?: string;
 };
 
-const defaultMeta = translations[lang].meta ?? { title: '', description: '' };
+const copy = getProps(lang, 'seo');
+const defaultMeta = getProps(lang, 'meta');
 const title = metaTitle ?? defaultMeta.title;
 const usesCvSheet = page === 'cv' || page.startsWith('test');
 const description = metaDescription ?? defaultMeta.description;
@@ -44,7 +45,10 @@ const ogImageUrl = ogImagePath
   : 'https://amanssur.com/images/og-banner.jpg';
 const ogImageIsDefault = !ogImagePath;
 const ogImageSize = ogImageIsDefault ? { width: 1200, height: 628 } : dimensionsFor(ogImage);
-const ogImageAltText = ogImageAlt ?? 'Amanullah Manssur, Solutions Engineer';
+const ogImageAltText = ogImageAlt ?? copy.imageAlt;
+const alternativeLocales = LANGUAGE_CODES
+  .filter((code) => code !== lang)
+  .map((code) => OG_LOCALE[code]);
 
 // Breadcrumbs and the project ItemList are built here as real objects and
 // serialised, because Astro emits the contents of an inline script tag
@@ -52,14 +56,14 @@ const ogImageAltText = ogImageAlt ?? 'Amanullah Manssur, Solutions Engineer';
 type Crumb = { '@type': 'ListItem'; position: number; name: string; item: string };
 
 const pageLabel: Record<string, string> = {
-  projects: 'Projects',
-  articles: 'Articles',
-  cv: 'CV',
-  legal: 'Legal',
+  projects: copy.projects,
+  articles: copy.articles,
+  cv: copy.cv,
+  legal: copy.legal,
 };
 
 const crumbs: Crumb[] = [
-  { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://amanssur.com/' },
+  { '@type': 'ListItem', position: 1, name: copy.home, item: 'https://amanssur.com/' },
 ];
 
 if (pageLabel[page]) {
@@ -76,13 +80,13 @@ if (page === 'projectdetail') {
     {
       '@type': 'ListItem',
       position: 2,
-      name: 'Projects',
+      name: copy.projects,
       item: 'https://amanssur.com/projects',
     },
     {
       '@type': 'ListItem',
       position: 3,
-      name: (projectEntry && getProjectMeta(projectEntry.id)?.copy[lang].title) ?? 'Case Study',
+      name: (projectEntry && getProjectMeta(projectEntry.id)?.copy[lang].title) ?? copy.caseStudy,
       item: `https://amanssur.com${Astro.url.pathname}`,
     },
   );
@@ -93,13 +97,13 @@ if (page === 'articledetail') {
     {
       '@type': 'ListItem',
       position: 2,
-      name: 'Articles',
+      name: copy.articles,
       item: 'https://amanssur.com/articles',
     },
     {
       '@type': 'ListItem',
       position: 3,
-      name: articleEntry?.data.title ?? 'Article',
+      name: articleEntry?.data.title ?? copy.article,
       item: `https://amanssur.com${Astro.url.pathname}`,
     },
   );
@@ -115,8 +119,8 @@ const itemListLd =
     ? {
         '@context': 'https://schema.org',
         '@type': 'ItemList',
-        name: 'Projects',
-        description: 'Projects and case studies by Amanullah Manssur.',
+        name: copy.projects,
+        description: copy.projectsDescription,
         url: 'https://amanssur.com/projects',
         numberOfItems: projects.length,
         itemListElement: projects.map((project, index) => ({
@@ -151,9 +155,69 @@ const blogPostingLd =
           : {}),
       }
     : null;
+
+const personLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': 'https://amanssur.com/#person',
+  name: 'Amanullah Manssur',
+  url: 'https://amanssur.com',
+  image: 'https://amanssur.com/images/hero-photo.webp',
+  jobTitle: 'Solutions Engineer',
+  worksFor: [
+    {
+      '@type': 'Organization',
+      name: 'Manssur Media',
+      url: 'https://manssurmedia.com',
+    },
+    {
+      '@type': 'Organization',
+      name: 'Commanders Act',
+      url: 'https://www.commandersact.com',
+    },
+  ],
+  sameAs: [
+    'https://github.com/amanssur-tech',
+    'https://linkedin.com/in/amanssur',
+    'https://x.com/manssurmedia',
+  ],
+  description: copy.personDescription,
+  knowsAbout: copy.personKnowsAbout,
+  alumniOf: {
+    '@type': 'CollegeOrUniversity',
+    name: 'University of Cologne',
+  },
+  knowsLanguage: ['English', 'German', 'Persian (Dari)'],
+  subjectOf: 'https://amanssur.com/projects',
+  about: copy.personAbout,
+};
+
+const organizationLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Manssur Media',
+  url: 'https://manssurmedia.com',
+  logo: 'https://manssurmedia.com/favicons/MM-Logo.svg',
+  sameAs: ['https://linkedin.com/company/manssurmedia'],
+  description: copy.organizationDescription,
+};
+
+const siteNavigationLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SiteNavigationElement',
+  name: copy.siteNavigation,
+  url: [
+    'https://amanssur.com/#about',
+    'https://amanssur.com/projects',
+    'https://amanssur.com/articles',
+    'https://amanssur.com/cv',
+    'https://amanssur.com/#contact',
+  ],
+};
+const htmlDir = LOCALE_DIR[lang];
 ---
 <!DOCTYPE html>
-<html lang={lang} class="scroll-smooth">
+<html lang={lang} dir={htmlDir} class="scroll-smooth">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -193,7 +257,7 @@ const blogPostingLd =
 
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="language" content={lang === 'de' ? 'de' : 'en'} />
+    <meta name="language" content={lang} />
     <meta name="author" content="Amanullah Manssur" />
 
     <meta property="og:title" content={title} />
@@ -206,8 +270,10 @@ const blogPostingLd =
     <meta property="og:image:alt" content={ogImageAltText} />
     {ogImageSize && <meta property="og:image:width" content={String(ogImageSize.width)} />}
     {ogImageSize && <meta property="og:image:height" content={String(ogImageSize.height)} />}
-    <meta property="og:locale" content={lang === 'de' ? 'de_DE' : 'en_US'} />
-    <meta property="og:locale:alternate" content={lang === 'de' ? 'en_US' : 'de_DE'} />
+    <meta property="og:locale" content={OG_LOCALE[lang]} />
+    {alternativeLocales.map((locale) => (
+      <meta property="og:locale:alternate" content={locale} />
+    ))}
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
@@ -222,52 +288,7 @@ const blogPostingLd =
     {usesCvSheet && (
       <link rel="stylesheet" href="/fonts/Syne.css" />
     )}
-    <script is:inline type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Person",
-        "@id": "https://amanssur.com/#person",
-        "name": "Amanullah Manssur",
-        "url": "https://amanssur.com",
-        "image": "https://amanssur.com/images/hero-photo.webp",
-        "jobTitle": "Solutions Engineer",
-        "worksFor": [
-          {
-            "@type": "Organization",
-            "name": "Manssur Media",
-            "url": "https://manssurmedia.com"
-          },
-          {
-            "@type": "Organization",
-            "name": "Commanders Act",
-            "url": "https://www.commandersact.com"
-          }
-        ],
-        "sameAs": [
-          "https://github.com/amanssur-tech",
-          "https://linkedin.com/in/amanssur",
-          "https://x.com/manssurmedia"
-        ],
-        "description": "Solutions Engineer specializing in enterprise SaaS, technical pre-sales, systems integration and automation. Projects, case studies and CV.",
-        "knowsAbout": [
-          "Technical Pre-Sales",
-          "Enterprise SaaS",
-          "Systems Integration",
-          "Workflow Automation",
-          "Web Development",
-          "APIs",
-          "CRM",
-          "Consent Management"
-        ],
-        "alumniOf": {
-          "@type": "CollegeOrUniversity",
-          "name": "University of Cologne"
-        },
-        "knowsLanguage": ["English", "German", "Persian (Dari)"],
-        "subjectOf": "https://amanssur.com/projects",
-        "about": "Solutions engineering, technical pre-sales, systems integration, workflow automation and case studies"
-      }
-    </script>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(personLd)} />
 
     <script is:inline type="application/ld+json">
       {
@@ -278,19 +299,7 @@ const blogPostingLd =
       }
     </script>
 
-    <script is:inline type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "Manssur Media",
-        "url": "https://manssurmedia.com",
-        "logo": "https://manssurmedia.com/favicons/MM-Logo.svg",
-        "sameAs": [
-          "https://linkedin.com/company/manssurmedia"
-        ],
-        "description": "Manssur Media is a web, SaaS, and automation consulting brand founded by Amanullah Manssur."
-      }
-    </script>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(organizationLd)} />
 
     {showBreadcrumb && (
       <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
@@ -311,20 +320,7 @@ const blogPostingLd =
       }
     </script>
 
-    <script is:inline type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "SiteNavigationElement",
-        "name": ["About", "Projects", "Articles", "CV", "Contact"],
-        "url": [
-          "https://amanssur.com/#about",
-          "https://amanssur.com/projects",
-          "https://amanssur.com/articles",
-          "https://amanssur.com/cv",
-          "https://amanssur.com/#contact"
-        ]
-      }
-    </script>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(siteNavigationLd)} />
 
     <script
       is:inline

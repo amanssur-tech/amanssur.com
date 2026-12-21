@@ -8,10 +8,12 @@ import { resolveLang } from '../../lib/lang';
 import { translations } from '../../lib/i18n';
 import { getCollection } from 'astro:content';
 import { getProjectMeta, projectKey } from '../../content/projects';
+import type { Lang } from '../../lib/i18n';
 import ImageLightbox from '../../components/ui/ImageLightbox.astro';
 
 const projects = await getCollection('projects');
 const projectsDe = await getCollection('projectsDe');
+const projectsFaAf = await getCollection('projectsFaAf');
 const { slug } = Astro.params;
 
 if (!slug) {
@@ -32,10 +34,13 @@ const lang =
   resolveLang({ cookies: Astro.cookies, acceptLanguage: Astro.request.headers.get('accept-language') });
 
 const german = projectsDe.find((entry) => projectKey(entry) === slug);
-const localizedEntry = { ...project, bodyDe: german?.body ?? '' };
-const projectIslandEntry = { ...localizedEntry, body: '', bodyDe: '' };
-const bodyHtmlEn = renderProse(project.body ?? '', { sizes: SIZES.caseStudy });
-const bodyHtmlDe = german?.body ? renderProse(german.body, { sizes: SIZES.caseStudy }) : '';
+const dari = projectsFaAf.find((entry) => projectKey(entry) === slug);
+const projectIslandEntry = { ...project, body: '' };
+const bodyHtmlByLang: Record<Lang, string> = {
+  en: renderProse(project.body ?? '', { sizes: SIZES.caseStudy }),
+  de: german?.body ? renderProse(german.body, { sizes: SIZES.caseStudy }) : '',
+  "fa-AF": dari?.body ? renderProse(dari.body, { sizes: SIZES.caseStudy }) : '',
+};
 
 const localizedTitle = meta.copy[lang].title;
 const localizedDescription = meta.copy[lang].description;
@@ -45,12 +50,12 @@ const metaTitle = `${localizedTitle} | ${workMeta.metaTitle}`;
 <BaseLayout
   lang={lang}
   page="projectdetail"
-  projectEntry={localizedEntry}
+  projectEntry={projectIslandEntry}
   metaTitle={metaTitle}
   metaDescription={localizedDescription}
   ogImage={meta.heroImage}
   ogImageAlt={localizedTitle}
 >
-  <ProjectDetailRoot client:load lang={lang} page="projectdetail" projectEntry={projectIslandEntry} bodyHtmlEn={bodyHtmlEn} bodyHtmlDe={bodyHtmlDe} />
+  <ProjectDetailRoot client:load lang={lang} page="projectdetail" projectEntry={projectIslandEntry} {bodyHtmlByLang} />
   <ImageLightbox />
 </BaseLayout>

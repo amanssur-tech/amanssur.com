@@ -10,6 +10,9 @@ const projects = defineCollection({
 const projectsDe = defineCollection({
   loader: glob({ pattern: "*.md", base: "./src/content/projectsDe" }),
 });
+const projectsFaAf = defineCollection({
+  loader: glob({ pattern: "*.md", base: "./src/content/projectsFaAf" }),
+});
 
 // Articles carry their metadata in frontmatter: a piece is written once, in one
 // language, and never translated, so there is no second copy to keep in sync
@@ -36,5 +39,6 @@ const articles = defineCollection({
 export const collections = {
   projects,
   projectsDe,
+  projectsFaAf,
   articles,
 };

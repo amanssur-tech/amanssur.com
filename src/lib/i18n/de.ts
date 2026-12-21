@@ -22,6 +22,7 @@ export default {
   projects: {
     github:
       "Ich veröffentliche auch Anleitungen, Code-Snippets und Automatisierungs-Demos auf ",
+    githubSuffix: "",
   },
   selectedWork: {
     heading: "Ausgewählte Arbeiten",
@@ -64,6 +65,7 @@ export default {
     allLanguages: "Alle",
     filterLabel: "Nach Sprache filtern",
     medium: "Ich veröffentliche meine Artikel auch auf ",
+    mediumSuffix: "",
     detail: {
       back: "← Alle Artikel",
     },
@@ -72,6 +74,8 @@ export default {
     heading: "Lass uns verbinden",
     paragraph:
       "Du hast ein Projekt im Kopf, eine berufliche Möglichkeit oder möchtest einfach in Kontakt treten? Ich freue mich, von dir zu hören!",
+    fallbackTitle: "Kontakt",
+    backHome: "Zurück zur Startseite",
     form: {
       firstName: "Dein Vorname",
       lastName: "Dein Nachname",
@@ -111,12 +115,15 @@ export default {
     autoreply: {
       subject: "Danke für deine Nachricht!",
       greeting: "Hallo",
+      greetingSeparator: ",",
       lead: "Danke für deine Nachricht! Ich schätze es sehr, dass du dir die Zeit genommen hast, mir zu schreiben. In der Regel melde ich mich innerhalb von 1–2 Werktagen zurück.",
       yourMessage: "Hier ist, was du mir geschickt hast:",
       closing: "Bis bald.",
       regards: "Beste Grüße,",
       separator: "────────────────────────────",
       followMe: "Folge mir auf:",
+      signatureName: "Amanullah Manssur",
+      signatureTitle: "Solutions Engineer",
     },
   },
   footer: {
@@ -156,10 +163,52 @@ export default {
     email: "E-Mail",
     menu: "Menü",
     note: "(Hinweis: Diese E-Mail-Adresse ist in erster Linie für rechtliche und Datenschutz-Anfragen vorgesehen. Für allgemeine Anliegen nutzen Sie bitte vorzugsweise das ",
+    noteAfter: "",
     form: { name: "Kontaktformular", href: "/#contact" },
   },
   sectionNav: {
     label: "Abschnitte",
+  },
+  ui: {
+    home: "Startseite",
+    toggleMenu: "Menü umschalten",
+    changeLanguage: "Sprache ändern",
+    backToTop: "Zurück zum Anfang",
+    showPhotoTitle: "Foto im Lebenslauf anzeigen/ausblenden",
+    lightboxClose: "Bild schließen",
+    lightboxDialog: "Vergrößerte Abbildung",
+    viewProject: "Projekt ansehen",
+    imagePreview: "Vorschau",
+    heroImage: "Titelbild",
+  },
+  seo: {
+    home: "Startseite",
+    projects: "Projekte",
+    articles: "Artikel",
+    cv: "Lebenslauf",
+    legal: "Rechtliches",
+    caseStudy: "Fallstudie",
+    article: "Artikel",
+    project: "Projekt",
+    projectsDescription: "Projekte und Fallstudien von Amanullah Manssur.",
+    personDescription:
+      "Solutions Engineer mit Schwerpunkt auf Enterprise-SaaS, technischem Pre-Sales, Systemintegration und Automatisierung. Projekte, Fallstudien und Lebenslauf.",
+    personKnowsAbout: [
+      "Technischer Pre-Sales",
+      "Enterprise SaaS",
+      "Systemintegration",
+      "Workflow-Automatisierung",
+      "Webentwicklung",
+      "APIs",
+      "CRM",
+      "Consent Management",
+    ],
+    personAbout:
+      "Lösungsentwicklung, technischer Pre-Sales, Systemintegration, Workflow-Automatisierung und Fallstudien",
+    organizationDescription:
+      "Manssur Media ist eine Beratungsmarke für Web, SaaS und Automatisierung, gegründet von Amanullah Manssur.",
+    siteNavigation: ["Über mich", "Projekte", "Artikel", "Lebenslauf", "Kontakt"],
+    imageAlt: "Amanullah Manssur, Solutions Engineer",
   },
   notFound: {
     heading: "Hoppla — die Seite, die du suchst, existiert nicht.",

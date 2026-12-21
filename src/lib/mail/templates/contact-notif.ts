@@ -40,7 +40,7 @@ export function buildContactNotif(p: ContactNotifParams) {
   }
   if (p.websiteNorm) {
     const safeUrl = escapeHtml(p.websiteNorm);
-    optionalRowsHtml += `<p style="margin:0 0 16px 0;"><strong>Website:</strong> <a href="${safeUrl}">${safeUrl}</a></p>\n`;
+    optionalRowsHtml += `<p style="margin:0 0 16px 0;"><strong>Website:</strong> <a href="${safeUrl}" dir="ltr">${safeUrl}</a></p>\n`;
   }
   if (p.reasonLabel) {
     optionalRowsHtml += `<p style="margin:0 0 16px 0;"><strong>Reason:</strong> ${escapeHtml(p.reasonLabel)}</p>\n`;
@@ -53,12 +53,12 @@ export function buildContactNotif(p: ContactNotifParams) {
     <div style="max-width:660px; margin:0 auto; padding:30px 40px; font-family: Arial, Helvetica, sans-serif; font-size:16px; line-height:1.5; color:#333;">
       <h2 style="margin:0 0 16px 0; font-size:20px; line-height:1.3;">New Contact Form Submission</h2>
       <div style="background-color:#f9f9f9; padding:15px; border-radius:4px;">
-        <p style="margin:0 0 16px 0;"><strong>Name:</strong> ${fullNameEscaped}</p>
+        <p style="margin:0 0 16px 0;"><strong>Name:</strong> <span dir="auto">${fullNameEscaped}</span></p>
         <p style="margin:0 0 16px 0;"><strong>Email:</strong> ${escapeHtml(p.email)}</p>
         ${optionalRowsHtml}
         <p style="margin:0 0 8px 0;"><strong>Message:</strong></p>
         <blockquote style="margin:0 0 16px 0; padding:10px 0 10px 10px; border-left:3px solid #ccc;">
-          <em style="color: #555;">“${escapeHtml(p.message).replaceAll("\n", "<br>")}”</em>
+          <em style="color: #555;" dir="auto">“${escapeHtml(p.message).replaceAll("\n", "<br>")}”</em>
         </blockquote>
         <p style="margin:0 0 16px 0;"><strong>Received:</strong> ${receivedAt}</p>
         <p style="margin:0 0 16px 0;"><strong>Language:</strong> ${escapeHtml(p.langFull)}</p>

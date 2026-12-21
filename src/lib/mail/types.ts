@@ -1,4 +1,5 @@
 // Shared types for the mail templates, contact API and queue pipeline.
+import type { Lang } from "../i18n";
 
 // Form reasons used across email templates, API, and CRM mapping
 export type Reason =
@@ -14,7 +15,7 @@ export interface ContactFormSubmission {
   lastName: string;
   email: string;
   message: string;
-  lang: "en" | "de";
+  lang: Lang;
   reason?: Reason | undefined;
   subjectOther?: string | undefined; // free text if reason === 'other'
   company?: string | undefined;
@@ -70,7 +71,7 @@ export interface NotificationMailOptions {
   lastName: string;
   email: string;
   message: string;
-  lang: "en" | "de";
+  lang: Lang;
   html: string;
   text: string;
   reason?: string | undefined;

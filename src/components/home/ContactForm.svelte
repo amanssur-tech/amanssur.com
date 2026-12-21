@@ -1,6 +1,6 @@
 <script lang="ts">
   import { fade } from 'svelte/transition';
-  import { getProps, type Lang } from '../../lib/i18n';
+  import { getProps, LEGAL_ANCHORS, type Lang } from '../../lib/i18n';
   import { getContext, tick, onMount } from 'svelte';
   import type { Writable } from 'svelte/store';
   import { logDev } from '../../lib/contact/dev-log';
@@ -31,8 +31,10 @@
   let paragraph = defaultContact.paragraph;
   let form = defaultContact.form;
   let currentLang: Lang = 'en';
+  let privacyHref = `/legal#${LEGAL_ANCHORS.en.privacy}`;
 
   $: currentLang = $lang;
+  $: privacyHref = `/legal#${LEGAL_ANCHORS[$lang].privacy}`;
 
   $: {
     const content = getProps(currentLang, 'contact');
@@ -245,7 +247,7 @@
         aria-describedby={errorMessage ? 'contact-error' : undefined}
         aria-busy={isLoading}
       >
-        <div class="flex space-x-4">
+        <div class="flex gap-4">
           <label for="firstName" class="sr-only">{form.firstName}</label>
           <input
             id="firstName"
@@ -271,13 +273,14 @@
             required
           />
           </div>
-          <div class="flex space-x-4">
+          <div class="flex gap-4">
           <label for="email" class="sr-only">{form.email}</label>
           <input
             id="email"
             name="email"
             autocomplete="email"
             type="email"
+            dir="ltr"
             maxlength="100"
             placeholder={form.email}
             class="w-full p-3 rounded"
@@ -288,6 +291,7 @@
             id="phone"
             name="phone"
             autocomplete="tel"
+            dir="ltr"
             maxlength="25"
             type="tel"
             inputmode="tel"
@@ -296,7 +300,7 @@
             class="w-full p-3 rounded"
           />
         </div>
-        <div class="flex space-x-4">
+        <div class="flex gap-4">
           <label for="company" class="sr-only">{form.company}</label>
           <input
             id="company"
@@ -312,6 +316,7 @@
             id="website"
             name="website"
             autocomplete="url"
+            dir="ltr"
             maxlength="200"
             type="url"
             inputmode="url"
@@ -325,7 +330,7 @@
             }}
           />
         </div>
-        <div class="flex space-x-4">
+        <div class="flex gap-4">
           <div class="relative w-[calc(3500%/72)]">
             <label for="reason" class="sr-only">{form.reason}</label>
             <select
@@ -343,7 +348,7 @@
               <option value="other">{form.reasonOther}</option>
             </select>
             <svg
-              class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400"
+              class="pointer-events-none absolute inset-e-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400"
               xmlns="http://www.w3.org/2000/svg"
               width="20"
               height="20"
@@ -418,7 +423,7 @@
           aria-hidden="true"
         />
 
-        <div class="flex items-center space-x-2 text-left">
+        <div class="flex items-center gap-2 text-start">
           <input
             id="consent"
             name="consent"
@@ -427,7 +432,7 @@
             required
           />
           <label for="consent" class="text-sm text-gray-600 dark:text-gray-400">            {form.consent1}
-            <a href={currentLang === 'de' ? '/legal#datenschutz' : '/legal#privacy'} target="_blank" class="underline hover:text-gray-900 active:text-black focus-visible:text-gray-800 dark:hover:text-gray-200 dark:focus-visible:text-gray-200 hover:scale-101 focus-visible:scale-101 active:scale-99">
+            <a href={privacyHref} target="_blank" class="underline hover:text-gray-900 active:text-black focus-visible:text-gray-800 dark:hover:text-gray-200 dark:focus-visible:text-gray-200 hover:scale-101 focus-visible:scale-101 active:scale-99">
               {form.privacy}</a>
             {form.consent2}
           </label>

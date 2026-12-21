@@ -7,14 +7,14 @@
   import { SIZES, dimensionsFor, srcsetFor } from '../lib/responsive';
   import SectionNavigator from '../components/ui/SectionNavigator.svelte';
 
-  type EntryWithDe = CollectionEntry<'projects'> & { bodyDe?: string };
-  export let projectEntry: EntryWithDe | null = null;
-  export let bodyHtmlEn: string = '';
-  export let bodyHtmlDe: string = '';
+  export let projectEntry: CollectionEntry<'projects'> | null = null;
+  export let bodyHtmlByLang: Record<Lang, string> = { en: '', de: '', 'fa-AF': '' };
 
   const lang = getContext('lang') as Writable<Lang>;
   let workCopy = getProps('en', 'work');
+  let ui = getProps('en', 'ui');
   $: workCopy = getProps($lang, 'work');
+  $: ui = getProps($lang, 'ui');
 
 
   const entryMeta = projectEntry ? getProjectMeta(projectEntry.id) : undefined;
@@ -23,7 +23,7 @@
   $: description = entryMeta ? entryMeta.copy[$lang].description : '';
   $: features = entryMeta ? entryMeta.copy[$lang].features : [];
   $: tech = entryMeta?.tech ?? [];
-  $: bodyHtml = $lang === 'de' && bodyHtmlDe ? bodyHtmlDe : bodyHtmlEn;
+  $: bodyHtml = bodyHtmlByLang[$lang] || bodyHtmlByLang.en;
   const fallbackImage = '/images/og-banner.jpg';
   const heroImage = entryMeta?.heroImage || fallbackImage;
 
@@ -69,7 +69,7 @@
                 />
                 <img
                   src={lightImage.jpg}
-                  alt={`${title} hero`}
+                  alt={`${title} ${ui.heroImage}`}
                   width={heroDims?.width}
                   height={heroDims?.height}
                   loading="lazy"
@@ -135,7 +135,7 @@
       </div>
 
       {#if bodyHtml}
-        <article class="prose mx-auto mt-0 max-w-4xl space-y-6 text-[1.1rem] text-left text-gray-800 dark:text-gray-200 lg:hyphens-none">
+        <article class="prose mx-auto mt-0 max-w-4xl space-y-6 text-[1.1rem] text-start text-gray-800 dark:text-gray-200 lg:hyphens-none">
           {@html bodyHtml}
         </article>
       {/if}

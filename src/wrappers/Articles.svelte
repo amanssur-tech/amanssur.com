@@ -10,15 +10,23 @@
   const lang = getContext('lang') as Writable<Lang>;
 
   let copy = getProps('en', 'articles');
+  // `prs`, `fa` and every `fa-*` region name the same authored Persian prose, so
+  // badge/filter grouping must not treat them as different languages.
+  const languageKey = (code: string) => {
+    const normalized = code.trim().toLowerCase();
+    return normalized === 'prs' || normalized === 'fa' || normalized.startsWith('fa-')
+      ? 'fa'
+      : normalized;
+  };
   $: copy = getProps($lang, 'articles');
   $: cards = articles.map((entry) => ({
     slug: entry.slug,
     title: entry.title,
     description: entry.description,
     // shown only when the article is not in the current interface language
-    language: entry.lang === $lang ? '' : languageName(entry.lang, $lang),
+    language: languageKey(entry.lang) === languageKey($lang) ? '' : languageName(entry.lang, $lang),
     // raw code, used by the filter; the label above stays the localised name
-    code: entry.lang,
+    code: languageKey(entry.lang),
     dateISO: entry.publishedAt,
     dateLabel: formatArticleDate(new Date(entry.publishedAt), $lang, 'short'),
     minutes: entry.minutes,
@@ -94,7 +102,7 @@
         {/each}
       </div>
 
-      <div class="mt-8 grid gap-6 text-left md:grid-cols-2 lg:grid-cols-3">
+      <div class="mt-8 grid gap-6 text-start md:grid-cols-2 lg:grid-cols-3">
         {#each visible as card (card.slug)}
           <ArticleCard {...card} />
         {/each}
@@ -112,7 +120,7 @@
         class="inline-flex items-center gap-1 underline nav-hover"
       >
         Medium
-      </a>.
+      </a>{copy.mediumSuffix}.
     </p>
   </div>
 </section>
