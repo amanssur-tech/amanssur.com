@@ -21,8 +21,36 @@
   }
 
   let menuOpen = false;
+  let menuButton: HTMLButtonElement | undefined;
+  let mobileMenu: HTMLUListElement | undefined;
+  let desktopQuery: MediaQueryList | null = null;
+
   function toggleMenu() {
     menuOpen = !menuOpen;
+  }
+
+  function handleWindowClick(event: MouseEvent): void {
+    if (!menuOpen) return;
+    const target = event.target as Node | null;
+    if (!target) return;
+    if (mobileMenu?.contains(target) || menuButton?.contains(target)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    menuOpen = false;
+  }
+
+  function handleWindowKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Escape' || !menuOpen || event.defaultPrevented) return;
+    // An open language listbox inside the menu handles Escape first.
+    const picker = mobileMenu?.querySelector('[data-langtoggle-root]');
+    if (picker?.querySelector('[role="listbox"]') && picker.contains(document.activeElement)) return;
+    event.preventDefault();
+    menuOpen = false;
+    menuButton?.focus();
+  }
+
+  function handleDesktopChange(event: MediaQueryListEvent): void {
+    if (event.matches) menuOpen = false;
   }
 
   /* Which nav item is "you are here". Four routes answer from the URL; the home
@@ -66,12 +94,20 @@
     update();
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update, { passive: true });
+    window.addEventListener('click', handleWindowClick, true);
+    window.addEventListener('keydown', handleWindowKeydown);
+    desktopQuery = window.matchMedia('(min-width: 48rem)');
+    desktopQuery.addEventListener('change', handleDesktopChange);
   });
 
   onDestroy(() => {
     if (typeof window === 'undefined') return;
     window.removeEventListener('scroll', update);
     window.removeEventListener('resize', update);
+    window.removeEventListener('click', handleWindowClick, true);
+    window.removeEventListener('keydown', handleWindowKeydown);
+    desktopQuery?.removeEventListener('change', handleDesktopChange);
+    desktopQuery = null;
   });
 </script>
 
@@ -144,6 +180,7 @@
       aria-label={menuToggleLabel}
       aria-expanded={menuOpen}
       aria-controls={menuOpen ? 'mobile-nav-menu' : undefined}
+      bind:this={menuButton}
     >
     {#if menuOpen}
       <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 nav-hover">
@@ -164,6 +201,7 @@
            this backdrop-filter actually samples the page behind it. -->
       <ul
         id="mobile-nav-menu"
+        bind:this={mobileMenu}
         class="absolute inset-s-0 top-[calc(100%+0.5rem)] w-full rounded-xl border border-gray-200/70 bg-white/72 p-2
                backdrop-blur-md backdrop-saturate-150
                shadow-[0_1.5px_5px_-1.5px_rgba(15,23,42,0.055),0_6px_24px_-5px_rgba(15,23,42,0.09)]

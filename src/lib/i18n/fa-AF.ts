@@ -172,6 +172,7 @@ export default {
     home: "خانه",
     toggleMenu: "باز و بسته کردن منو",
     changeLanguage: "تغییر زبان",
+    language: "زبان",
     backToTop: "بازگشت به بالای صفحه",
     showPhotoTitle: "نمایش یا پنهان کردن عکس در سی‌وی",
     lightboxClose: "بستن تصویر",

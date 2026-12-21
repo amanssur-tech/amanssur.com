@@ -155,6 +155,7 @@ export type TranslationSchema = {
     home: string;
     toggleMenu: string;
     changeLanguage: string;
+    language: string;
     backToTop: string;
     showPhotoTitle: string;
     lightboxClose: string;

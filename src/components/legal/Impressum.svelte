@@ -12,7 +12,7 @@
 
  <div class="impressum-wrapper">
   <div class="impressum-container">
-    <h2 id="impressum">{impressum.heading}</h2>
+    <h2 id="impressum" tabindex="-1">{impressum.heading}</h2>
 
     <section>
       <strong>{impressum.responsible}</strong>

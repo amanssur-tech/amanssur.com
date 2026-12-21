@@ -191,20 +191,12 @@
     scheduleUpdate();
   }
 
-  function handleJump(event: MouseEvent, id: string): void {
+  function handleJump(id: string): void {
     activeId = id;
     preferSelectedHash = true;
     mobileOpen = false;
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    event.preventDefault();
-    const target = document.getElementById(id);
-    if (!target) return;
-    history.pushState(null, '', `#${id}`);
-    const root = document.documentElement;
-    const previous = root.style.scrollBehavior;
-    root.style.scrollBehavior = 'auto';
-    target.scrollIntoView({ block: 'start' });
-    root.style.scrollBehavior = previous;
+    // Native anchor navigation owns the fragment, scroll and focus; the html
+    // class chooses smooth scrolling only when motion is allowed.
   }
 
   onMount(() => {
@@ -259,7 +251,7 @@
             class="section-nav-link"
             class:is-active={activeId === heading.id}
             aria-current={activeId === heading.id ? 'location' : undefined}
-            on:click={(event) => handleJump(event, heading.id)}
+            on:click={() => handleJump(heading.id)}
           >
             <span class="section-nav-label">{heading.label}</span>
             <span class="section-nav-marker" aria-hidden="true"></span>
@@ -288,7 +280,7 @@
               <a
                 href={`#${heading.id}`}
                 aria-current={activeId === heading.id ? 'location' : undefined}
-                on:click={(event) => handleJump(event, heading.id)}
+                on:click={() => handleJump(heading.id)}
               >
                 {heading.label}
               </a>

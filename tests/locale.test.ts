@@ -73,6 +73,12 @@ test("Persian labels are inclusive and localized copy is populated", () => {
   assert.equal(LEGAL_ANCHORS["fa-AF"].privacy, "حریم-خصوصی");
 });
 
+test("language picker has a localized accessible name", () => {
+  assert.equal(getProps("en", "ui").language, "Language");
+  assert.equal(getProps("de", "ui").language, "Sprache");
+  assert.equal(getProps("fa-AF", "ui").language, "زبان");
+});
+
 test("Persian dates use the Afghan locale in UTC", () => {
   const date = new Date("2026-12-08T00:00:00Z");
   assert.equal(formatArticleDate(date, "fa-AF"), "۱۷ قوس ۱۴۰۵");

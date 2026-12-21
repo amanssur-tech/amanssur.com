@@ -173,6 +173,7 @@ export default {
     home: "Startseite",
     toggleMenu: "Menü umschalten",
     changeLanguage: "Sprache ändern",
+    language: "Sprache",
     backToTop: "Zurück zum Anfang",
     showPhotoTitle: "Foto im Lebenslauf anzeigen/ausblenden",
     lightboxClose: "Bild schließen",

@@ -41,7 +41,7 @@
               {data.description}
             </p>
           {/if}
-          <p class="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-600 dark:text-gray-400">
+          <p class="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-600 dark:text-gray-400" lang={$lang}>
             <span dir={localeDir($lang)}>{minutes} {copy.readTimeLong}</span>
             <span aria-hidden="true">·</span>
             <time datetime={dateISO} dir={localeDir($lang)}>{dateLabel}</time>

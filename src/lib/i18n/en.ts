@@ -169,6 +169,7 @@ export default {
     home: "Home",
     toggleMenu: "Toggle menu",
     changeLanguage: "Change language",
+    language: "Language",
     backToTop: "Back to top",
     showPhotoTitle: "Show/Hide photo in CV",
     lightboxClose: "Close image",
