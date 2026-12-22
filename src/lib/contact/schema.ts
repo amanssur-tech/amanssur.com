@@ -18,18 +18,21 @@ export function isDisposableDomainWithEnv(
   runtimeEnv?: Record<string, string>,
 ): boolean {
   if (!domain) return false;
-  // Base disposable list
+  // Base disposable snapshot, including subdomains of listed domains.
   if (isDisposableDomain(domain)) return true;
   // Optional extra comma-separated list from env (e.g., "yopmail.com,trashmail.com")
   const extra = runtimeEnv?.DISPOSABLE_EXTRA;
-  if (extra) {
-    const set = new Set(
-      extra
-        .split(",")
-        .map((s) => s.trim().toLowerCase())
-        .filter(Boolean),
-    );
-    if (set.has(domain.toLowerCase())) return true;
+  if (!extra) return false;
+  const set = new Set(
+    extra
+      .split(",")
+      .map((s) => s.trim().toLowerCase().replace(/\.+$/, ""))
+      .filter(Boolean),
+  );
+  let host = domain.trim().toLowerCase().replace(/\.+$/, "");
+  while (host.includes(".")) {
+    if (set.has(host)) return true;
+    host = host.slice(host.indexOf(".") + 1);
   }
   return false;
 }

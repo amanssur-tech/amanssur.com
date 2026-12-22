@@ -35,8 +35,7 @@ export function truncateDigestText(value: string, limit: number): string {
   return `${cutUtf8(normalized, Math.max(0, limit - 3))}…`;
 }
 
-/** Format accepted submissions for the weekly Slack digest. */
-export function formatWeeklyDigest(records: SubmissionDigest[]): string {
+function renderWeeklyDigest(records: SubmissionDigest[]): string {
   const count = records.length;
   const lines = [
     `*Weekly contact digest — ${count} submission${count === 1 ? "" : "s"}*`,
@@ -54,9 +53,7 @@ export function formatWeeklyDigest(records: SubmissionDigest[]): string {
     lines.push(`By reason: ${parts.join(" · ")}`);
   }
 
-  let shown = 0;
   for (const record of records) {
-    if (shown >= MAX_DIGEST_RECORDS) break;
     const when = cutUtf8((record.ts || "").trim(), 10);
     const name = `${(record.firstName || "").trim()} ${(record.lastName || "").trim()}`.trim();
     const email = (record.email || "").trim();
@@ -69,15 +66,28 @@ export function formatWeeklyDigest(records: SubmissionDigest[]): string {
     if (subject) line += ` / ${subject}`;
     if (preview) line += ` — ${preview}`;
     lines.push(line);
-    shown += 1;
   }
-  if (count > shown) lines.push(`… and ${count - shown} more`);
+  return lines.join("\n");
+}
 
-  const text = lines.join("\n");
-  if (byteLength(text) > MAX_DIGEST_TEXT_BYTES) {
-    return `${cutUtf8(text, MAX_DIGEST_TEXT_BYTES - 10)}…`;
+/** The returned count is exactly the number of records represented by rows. */
+export function buildWeeklyDigestBatch(records: SubmissionDigest[]): {
+  text: string;
+  count: number;
+} {
+  const max = Math.min(records.length, MAX_DIGEST_RECORDS);
+  for (let count = max; count > 0; count -= 1) {
+    const text = renderWeeklyDigest(records.slice(0, count));
+    if (byteLength(text) <= MAX_DIGEST_TEXT_BYTES) return { text, count };
   }
-  return text;
+  if (max === 0) return { text: renderWeeklyDigest([]), count: 0 };
+  // Keep the entry visible even if a legacy record contains oversized fields.
+  const text = renderWeeklyDigest([records[0]!]);
+  return { text: `${cutUtf8(text, MAX_DIGEST_TEXT_BYTES - 3)}…`, count: 1 };
+}
+
+export function formatWeeklyDigest(records: SubmissionDigest[]): string {
+  return buildWeeklyDigestBatch(records).text;
 }
 
 type ZonedParts = {

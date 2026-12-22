@@ -5,7 +5,7 @@ import { DurableObject } from "cloudflare:workers";
 import { sendStoredRelayBody } from "@/lib/mail";
 import { sendSlackMessage, postSlackWebhook } from "@/lib/slack";
 import type { SubmissionDigest } from "@/lib/mail/types";
-import { formatWeeklyDigest, nextWeeklyDigestAt } from "./digest";
+import { buildWeeklyDigestBatch, nextWeeklyDigestAt } from "./digest";
 import { readStringEnv } from "./runtime-env";
 import type {
   ContactStateAcceptance,
@@ -33,6 +33,7 @@ const JOB_LEASE_MS = 65 * SECOND;
 const HEALTH_THRESHOLD = 10;
 const HEALTH_INTERVAL_MS = HOUR;
 const DIGEST_RETRY_MS = HOUR;
+const DIGEST_BATCH_INTERVAL_MS = SECOND;
 const CLEANUP_INTERVAL_MS = HOUR;
 
 type LimitWindow = { windowMs: number; max: number };
@@ -464,7 +465,7 @@ export class ContactState extends DurableObject<Env> {
       return;
     }
 
-    const digestText = formatWeeklyDigest(records.map((record) => record.digest!));
+    const batch = buildWeeklyDigestBatch(records.map((record) => record.digest!));
     const webhook = env.SLACK_DIGEST_WEBHOOK_URL;
     if (!webhook) {
       console.error("[contact-state] SLACK_DIGEST_WEBHOOK_URL is not configured");
@@ -475,9 +476,9 @@ export class ContactState extends DurableObject<Env> {
     }
 
     try {
-      await postSlackWebhook(webhook, digestText);
+      await postSlackWebhook(webhook, batch.text);
       this.mutate(() => {
-        for (const record of records) {
+        for (const record of records.slice(0, batch.count)) {
           const key = this.submissionKey(record.id);
           const current = this.kv().get<StoredSubmission>(key);
           if (!current) continue;
@@ -487,7 +488,12 @@ export class ContactState extends DurableObject<Env> {
             digestPostedAt: now,
           } satisfies StoredSubmission);
         }
-        this.kv().put("meta:nextDigestAt", nextWeeklyDigestAt(now));
+        this.kv().put(
+          "meta:nextDigestAt",
+          batch.count < records.length
+            ? Date.now() + DIGEST_BATCH_INTERVAL_MS
+            : nextWeeklyDigestAt(now),
+        );
       });
     } catch {
       console.error("[contact-state] weekly digest Slack post failed");

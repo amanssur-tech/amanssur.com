@@ -79,7 +79,15 @@ src/data/tmp/*.json
 project_contents*.txt
 *.diff
 
+# private blocklist rules and generated runtime JSON
+/.blocklist/
+
+# local contact-state exports contain submission data
+/.contact-exports/
+
 # local test CV copies (kept on disk for future design work, never shipped)
 src/content/test-*.md
 src/pages/test-*.astro
 src/wrappers/Test-*.svelte
+
+/src/lib/antispam/disposable-domains.ts
