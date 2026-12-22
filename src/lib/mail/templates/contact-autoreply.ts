@@ -72,7 +72,8 @@ export function buildAutoReply(p: AutoReplyParams) {
     ? ".dm-body blockquote { border-left: 0 !important; border-right: 3px solid #666 !important; } /* avoid low-contrast #ccc */"
     : ".dm-body blockquote { border-left: 3px solid #666 !important; } /* avoid low-contrast #ccc */";
   const logoCellStyle = isRtl ? "padding-left:10px;" : "padding-right:10px;";
-  const ltr = (value: string) => (isRtl ? `<span dir="ltr">${value}</span>` : value);
+  const ltr = (value: string) =>
+    isRtl ? `<span dir="ltr">${value}</span>` : value;
 
   const html = `
   <style>

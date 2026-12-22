@@ -17,9 +17,13 @@
       #ffffff 2275px,
       #ffffff 2500px
     );
-  background-size: 100% 320px, 100% 2500px;
+  background-size:
+    100% 320px,
+    100% 2500px;
   background-repeat: no-repeat, repeat-y;
-  background-position: 0 100%, 0 0;
+  background-position:
+    0 100%,
+    0 0;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -39,9 +43,13 @@
         oklch(0.21 0.006 285.885) 2275px,
         oklch(0.21 0.006 285.885) 2500px
       );
-    background-size: 100% 320px, 100% 2500px;
+    background-size:
+      100% 320px,
+      100% 2500px;
     background-repeat: no-repeat, repeat-y;
-    background-position: 0 100%, 0 0;
+    background-position:
+      0 100%,
+      0 0;
   }
 }
 
@@ -137,7 +145,6 @@
     @apply block w-full max-w-[440px] mx-auto;
   }
 
-
   /* captions: the italic line directly under an image. Scoped to a paragraph
      that follows an image — a piece that opens with an italic paragraph is
      prose, not a caption. */
@@ -217,7 +224,7 @@
 
   /* A vector has no useful intrinsic pixel size, so scale it up instead of
      opening at its document width; enlarging the diagram is the point. */
-  .article-lightbox img[src$='.svg'] {
+  .article-lightbox img[src$=".svg"] {
     width: min(92vw, 1100px);
     height: auto;
   }

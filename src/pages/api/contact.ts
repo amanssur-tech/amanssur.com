@@ -68,7 +68,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     // requests that did not originate from this site. A direct caller can spoof
     // the Origin header, but browsers cannot be tricked into sending the wrong
     // one, so this stops cross-site posts and casual API use.
-    const contentType = (request.headers.get("content-type") ?? "").toLowerCase();
+    const contentType = (
+      request.headers.get("content-type") ?? ""
+    ).toLowerCase();
     const isFormPost =
       contentType.startsWith("application/x-www-form-urlencoded") ||
       contentType.startsWith("multipart/form-data");
@@ -123,7 +125,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
         : "filled";
 
     const turnstileValue = formData.get("cf-turnstile-response");
-    const turnstileToken = typeof turnstileValue === "string" ? turnstileValue : "";
+    const turnstileToken =
+      typeof turnstileValue === "string" ? turnstileValue : "";
 
     const data = Object.fromEntries(formData) as Record<string, string>;
     const parsedLang: Lang = isLang(data.lang) ? data.lang : "en";
@@ -145,7 +148,11 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
         { status, headers: { "Content-Type": "text/html; charset=utf-8" } },
       );
     };
-    const reply = (status: number, message: string, json?: unknown): Response =>
+    const reply = (
+      status: number,
+      message: string,
+      json?: unknown,
+    ): Response =>
       wantsHtml
         ? htmlPage(status, message)
         : json === undefined
@@ -167,10 +174,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     // Stable per-caller keys are derived before they reach the Durable Object;
     // raw IP addresses never enter shared state.
     const keySecret = env.STELLAR_HMAC_SECRET ?? "contact-key-fallback";
-    const attemptKey = await hmacSHA256(
-      keySecret,
-      `contact-attempt:${ip}`,
-    );
+    const attemptKey = await hmacSHA256(keySecret, `contact-attempt:${ip}`);
     const rateKey = await hmacSHA256(keySecret, `contact-rate-limit:${ip}`);
     const attempt = await contactState.admitAttempt(attemptKey);
     if (!attempt.allowed) {
@@ -221,7 +225,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
     // Private blocklist rules are checked after validation and before
     // Turnstile or any delivery call, so blocked senders consume no quota.
-    if (isBlockedSubmission(parsedData, ip, parseBlocklist(env.CONTACT_BLOCKLIST))) {
+    if (
+      isBlockedSubmission(parsedData, ip, parseBlocklist(env.CONTACT_BLOCKLIST))
+    ) {
       return finish(400, "blocked", formI18n.invalid);
     }
 

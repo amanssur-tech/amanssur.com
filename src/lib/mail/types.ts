@@ -3,11 +3,7 @@ import type { Lang } from "../i18n";
 
 // Form reasons used across email templates, API, and CRM mapping
 export type Reason =
-  | "recruitment"
-  | "collaboration"
-  | "speaking"
-  | "interview"
-  | "other";
+  "recruitment" | "collaboration" | "speaking" | "interview" | "other";
 
 // Minimal payload we accept from the contact form (API layer)
 export interface ContactFormSubmission {

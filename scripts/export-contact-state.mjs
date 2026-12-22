@@ -1,7 +1,14 @@
 #!/usr/bin/env node
 // Export the singleton contact Durable Object directly from Cloudflare into a
 // local SQLite file, then decode it into a JSON report without any public URL.
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { spawnSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
@@ -53,7 +60,8 @@ function parseArgs(argv) {
     const arg = argv[i];
     const next = () => {
       const value = argv[i + 1];
-      if (!value || value.startsWith("--")) throw new Error(`${arg} requires a value`);
+      if (!value || value.startsWith("--"))
+        throw new Error(`${arg} requires a value`);
       i += 1;
       return value;
     };
@@ -161,19 +169,27 @@ function main() {
     });
     const outputPath = path.resolve(options.output);
     mkdirSync(path.dirname(outputPath), { recursive: true, mode: 0o700 });
-    if (!options.input && options.sqliteOutput && outputPath === path.resolve(sqlitePath)) {
+    if (
+      !options.input &&
+      options.sqliteOutput &&
+      outputPath === path.resolve(sqlitePath)
+    ) {
       console.error("--output must differ from --sqlite-output");
       process.exitCode = 1;
       return;
     }
     if (usedDefaultOutput) chmodSync(path.dirname(outputPath), 0o700);
-    writeFileSync(outputPath, `${JSON.stringify(report, null, 2)}\n`, { mode: 0o600 });
+    writeFileSync(outputPath, `${JSON.stringify(report, null, 2)}\n`, {
+      mode: 0o600,
+    });
     chmodSync(outputPath, 0o600);
     console.log(`Wrote ${outputPath}`);
     console.log(
       `Submissions: ${report.totals.submissions} (pending digest: ${report.totals.pendingDigest}); jobs: ${report.totals.jobs} (pending: ${report.totals.pendingJobs}, sending: ${report.totals.sendingJobs})`,
     );
-    console.log("The export contains personal data; keep it local/ignored and delete it when no longer needed.");
+    console.log(
+      "The export contains personal data; keep it local/ignored and delete it when no longer needed.",
+    );
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;
@@ -182,6 +198,9 @@ function main() {
   }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]).endsWith("export-contact-state.mjs")) {
+if (
+  process.argv[1] &&
+  path.resolve(process.argv[1]).endsWith("export-contact-state.mjs")
+) {
   main();
 }

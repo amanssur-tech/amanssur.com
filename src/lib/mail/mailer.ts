@@ -2,10 +2,7 @@
 
 import { sendSlackMessage } from "@/lib/slack";
 import { enqueuePending } from "@/lib/data/store";
-import type {
-  QueuedNotification,
-  QueuedAutoResponder,
-} from "@/lib/mail/types";
+import type { QueuedNotification, QueuedAutoResponder } from "@/lib/mail/types";
 import type {
   ContactStateAcceptance,
   ContactStateRpc,

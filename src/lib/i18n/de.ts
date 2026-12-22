@@ -1,7 +1,6 @@
 export default {
   meta: {
-    title:
-      "Amanullah Manssur | Solutions Engineer",
+    title: "Amanullah Manssur | Solutions Engineer",
     description:
       "Solutions Engineer für Enterprise SaaS, Technical Pre-Sales, Systemintegration und Automatisierung. Projekte, Fallstudien und Lebenslauf im Überblick.",
   },
@@ -208,7 +207,13 @@ export default {
       "Lösungsentwicklung, technischer Pre-Sales, Systemintegration, Workflow-Automatisierung und Fallstudien",
     organizationDescription:
       "Manssur Media ist eine Beratungsmarke für Web, SaaS und Automatisierung, gegründet von Amanullah Manssur.",
-    siteNavigation: ["Über mich", "Projekte", "Artikel", "Lebenslauf", "Kontakt"],
+    siteNavigation: [
+      "Über mich",
+      "Projekte",
+      "Artikel",
+      "Lebenslauf",
+      "Kontakt",
+    ],
     imageAlt: "Amanullah Manssur, Solutions Engineer",
   },
   notFound: {

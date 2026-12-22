@@ -14,10 +14,7 @@ import {
   submissionFingerprint,
 } from "../../src/lib/contact/schema";
 import { env as workerEnv } from "./worker-env";
-import {
-  createFakeContactState,
-  type FakeContactState,
-} from "./fake-state";
+import { createFakeContactState, type FakeContactState } from "./fake-state";
 import { handleContactMailFlow } from "../../src/lib/mail/mailer";
 import en from "../../src/lib/i18n/en";
 import de from "../../src/lib/i18n/de";
@@ -29,7 +26,10 @@ import {
   nextWeeklyDigestAt,
   truncateDigestText,
 } from "../../src/lib/contact/digest";
-import { parseBlocklist, isBlockedSubmission } from "../../src/lib/contact/blocklist";
+import {
+  parseBlocklist,
+  isBlockedSubmission,
+} from "../../src/lib/contact/blocklist";
 import type {
   ContactFormSubmission,
   SubmissionDigest,
@@ -107,7 +107,9 @@ function restoreConsole(): void {
   console.error = originalConsole.error;
 }
 
-function mockFetch(handler: (call: FetchCall) => Response | Promise<Response>): void {
+function mockFetch(
+  handler: (call: FetchCall) => Response | Promise<Response>,
+): void {
   calls = [];
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url =
@@ -120,7 +122,11 @@ function mockFetch(handler: (call: FetchCall) => Response | Promise<Response>): 
     if (typeof init?.body === "string") {
       try {
         const parsed: unknown = JSON.parse(init.body);
-        if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
+        if (
+          parsed !== null &&
+          typeof parsed === "object" &&
+          !Array.isArray(parsed)
+        ) {
           json = parsed as Record<string, unknown>;
         }
       } catch {
@@ -145,7 +151,11 @@ function routeFetch(overrides: RouteFetchOverrides = {}): void {
     if (call.url.includes("challenges.cloudflare.com")) {
       return (
         overrides.siteverify?.(call) ??
-        jsonResponse({ success: true, action: "contact", hostname: "amanssur.com" })
+        jsonResponse({
+          success: true,
+          action: "contact",
+          hostname: "amanssur.com",
+        })
       );
     }
     if (call.url.endsWith("/sendmail.php")) {
@@ -158,7 +168,9 @@ function routeFetch(overrides: RouteFetchOverrides = {}): void {
   });
 }
 
-function setWorkerEnv(overrides: Record<string, string> = {}): FakeContactState {
+function setWorkerEnv(
+  overrides: Record<string, string> = {},
+): FakeContactState {
   for (const key of Object.keys(workerEnv)) delete workerEnv[key];
   Object.assign(workerEnv, BASE_ENV, overrides);
   active = createFakeContactState({ ...BASE_ENV, ...overrides });
@@ -166,7 +178,9 @@ function setWorkerEnv(overrides: Record<string, string> = {}): FakeContactState 
   return active;
 }
 
-function contactValues(overrides: Record<string, string> = {}): Record<string, string> {
+function contactValues(
+  overrides: Record<string, string> = {},
+): Record<string, string> {
   return {
     firstName: "Ada",
     lastName: "Lovelace",
@@ -243,7 +257,9 @@ function slackText(call: FetchCall | undefined): string {
   return String((call?.json as { text?: unknown } | undefined)?.text ?? "");
 }
 
-function digestRecord(overrides: Partial<SubmissionDigest> = {}): SubmissionDigest {
+function digestRecord(
+  overrides: Partial<SubmissionDigest> = {},
+): SubmissionDigest {
   return {
     ts: "2026-12-18T00:00:00.000Z",
     firstName: "Ada",
@@ -281,7 +297,11 @@ function mailFlowParams(
     notifText: "Notification body",
     notifHtml: "<p>Notification body</p>",
     notifSubject: "New inquiry",
-    ar: { subject: "Thanks", text: "Auto-reply body", html: "<p>Auto-reply body</p>" },
+    ar: {
+      subject: "Thanks",
+      text: "Auto-reply body",
+      html: "<p>Auto-reply body</p>",
+    },
     slackCtx: "From: Ada Lovelace <ada@example.org>",
     env: { ...BASE_ENV },
     isProd: true,
@@ -340,7 +360,9 @@ test("optional disposable-domain lookup does not warn", () => {
     }),
     true,
   );
-  assert.ok(!consoleEvents.some((event) => event.text.includes("[schema.env]")));
+  assert.ok(
+    !consoleEvents.some((event) => event.text.includes("[schema.env]")),
+  );
 });
 
 test("submission fingerprint covers corrections and normalizes equivalent input", async () => {
@@ -417,8 +439,14 @@ test("blocklist matcher covers configured fields and ignores clean text", () => 
     input: ContactFormSubmission;
     ip?: string;
   }> = [
-    { config: { emails: ["blocked@example.org"] }, input: { ...clean, email: "blocked@example.org" } },
-    { config: { domains: ["example.org"] }, input: { ...clean, email: "blocked@example.org" } },
+    {
+      config: { emails: ["blocked@example.org"] },
+      input: { ...clean, email: "blocked@example.org" },
+    },
+    {
+      config: { domains: ["example.org"] },
+      input: { ...clean, email: "blocked@example.org" },
+    },
     { config: { ips: ["198.51.100.9"] }, input: clean, ip: "198.51.100.9" },
     { config: { names: ["Spam Sender"] }, input: data },
     { config: { companies: ["Bad Company"] }, input: data },
@@ -434,15 +462,21 @@ test("blocklist matcher covers configured fields and ignores clean text", () => 
     );
   }
   assert.equal(
-    isBlockedSubmission(clean, "198.51.100.10", parseBlocklist(JSON.stringify({
-      emails: ["blocked@example.org"],
-      domains: ["blocked.example"],
-      ips: ["198.51.100.9"],
-      names: ["Spam Name"],
-      companies: ["Bad Company"],
-      websites: ["spam.example"],
-      messagePatterns: ["cheap tokens"],
-    }))),
+    isBlockedSubmission(
+      clean,
+      "198.51.100.10",
+      parseBlocklist(
+        JSON.stringify({
+          emails: ["blocked@example.org"],
+          domains: ["blocked.example"],
+          ips: ["198.51.100.9"],
+          names: ["Spam Name"],
+          companies: ["Bad Company"],
+          websites: ["spam.example"],
+          messagePatterns: ["cheap tokens"],
+        }),
+      ),
+    ),
     false,
   );
   assert.deepEqual(parseBlocklist("{bad json"), {});
@@ -450,15 +484,21 @@ test("blocklist matcher covers configured fields and ignores clean text", () => 
 
 test("weekly digest schedule matches Mondays 09:00 Europe/Berlin across DST", () => {
   assert.equal(
-    new Date(nextWeeklyDigestAt(Date.parse("2026-12-19T12:00:00+01:00"))).toISOString(),
+    new Date(
+      nextWeeklyDigestAt(Date.parse("2026-12-19T12:00:00+01:00")),
+    ).toISOString(),
     "2026-12-21T08:00:00.000Z",
   );
   assert.equal(
-    new Date(nextWeeklyDigestAt(Date.parse("2026-12-21T08:00:00Z"))).toISOString(),
+    new Date(
+      nextWeeklyDigestAt(Date.parse("2026-12-21T08:00:00Z")),
+    ).toISOString(),
     "2026-12-28T08:00:00.000Z",
   );
   assert.equal(
-    new Date(nextWeeklyDigestAt(Date.parse("2027-03-23T10:00:00Z"))).toISOString(),
+    new Date(
+      nextWeeklyDigestAt(Date.parse("2027-03-23T10:00:00Z")),
+    ).toISOString(),
     "2027-03-29T07:00:00.000Z",
   );
 });
@@ -466,7 +506,11 @@ test("weekly digest schedule matches Mondays 09:00 Europe/Berlin across DST", ()
 test("digest formatting and utf-8 truncation stay bounded", () => {
   const text = formatWeeklyDigest([
     digestRecord({ subject: "Project", message: "First inquiry" }),
-    digestRecord({ firstName: "Grace", lastName: "Hopper", reason: "Recruitment" }),
+    digestRecord({
+      firstName: "Grace",
+      lastName: "Hopper",
+      reason: "Recruitment",
+    }),
   ]);
   assert.match(text, /^\*Weekly contact digest — 2 submissions\*/);
   assert.match(text, /By reason: Collaboration: 1 · Recruitment: 1/);
@@ -506,8 +550,7 @@ test("contact route accepts browser id, subject without JS, and stays private in
   assert.ok(relay.every((call) => call.init?.signal instanceof AbortSignal));
 
   const stored = fake.kv.get(`submission:browser-key-12345678`) as
-    | { digest?: { subject?: string }; id?: string }
-    | undefined;
+    { digest?: { subject?: string }; id?: string } | undefined;
   assert.ok(stored);
   assert.equal(stored.id, "browser-key-12345678");
   assert.equal(stored.digest?.subject, "Project inquiry");
@@ -517,7 +560,9 @@ test("contact route accepts browser id, subject without JS, and stays private in
   assert.equal(decision[0]?.outcome, "accepted");
   assert.equal(decision[0]?.senderDomain, "example.org");
   assert.equal(decision[0]?.turnstile, "passed");
-  assert.ok(!consoleEvents.some((event) => event.text.includes("ada@example.org")));
+  assert.ok(
+    !consoleEvents.some((event) => event.text.includes("ada@example.org")),
+  );
 });
 
 test("Persian submission receives localized auto-reply, stored digest and RTL no-JS page", async () => {
@@ -535,7 +580,9 @@ test("Persian submission receives localized auto-reply, stored digest and RTL no
 
   const relay = relayCalls();
   const notification = relay.find((call) => call.json?.smtpAccount === "form");
-  const autoReply = relay.find((call) => call.json?.smtpAccount === "autoreply");
+  const autoReply = relay.find(
+    (call) => call.json?.smtpAccount === "autoreply",
+  );
   assert.ok(notification);
   assert.ok(autoReply);
   assert.match(String(notification.json?.subject), /همکاری/);
@@ -548,8 +595,7 @@ test("Persian submission receives localized auto-reply, stored digest and RTL no
   assert.match(String(autoReply.json?.text), /با احترام،/);
 
   const stored = fake.kv.get("submission:fa-submission-12345678") as
-    | { digest?: { lang?: string; reason?: string } }
-    | undefined;
+    { digest?: { lang?: string; reason?: string } } | undefined;
   assert.ok(stored);
   assert.equal(stored.digest?.lang, "fa-AF");
   assert.equal(stored.digest?.reason, "همکاری");
@@ -626,7 +672,11 @@ test("blocklist rejects before turnstile and before any delivery call", async ()
 test("failed Turnstile verification consumes no submission or rate budget", async () => {
   const fake = setWorkerEnv();
   routeFetch({
-    siteverify: () => jsonResponse({ success: false, "error-codes": ["invalid-input-response"] }),
+    siteverify: () =>
+      jsonResponse({
+        success: false,
+        "error-codes": ["invalid-input-response"],
+      }),
   });
   let response = await postContact("203.0.113.17");
   assert.equal(response.status, 403);
@@ -664,7 +714,10 @@ test("Durable Object enforces accepted quota and duplicate window atomically", a
   assert.ok(reservation.status === "limited" && reservation.retryAfter > 0);
 
   const duplicateState = createFakeContactState({ ...BASE_ENV }).state;
-  assert.equal((await duplicateState.reserveSubmission("dup-key", "same-fp")).status, "allowed");
+  assert.equal(
+    (await duplicateState.reserveSubmission("dup-key", "same-fp")).status,
+    "allowed",
+  );
   assert.equal(
     (
       await duplicateState.acceptSubmission({
@@ -677,9 +730,15 @@ test("Durable Object enforces accepted quota and duplicate window atomically", a
     true,
   );
   advanceTime(6_000);
-  assert.equal((await duplicateState.reserveSubmission("dup-key", "same-fp")).status, "duplicate");
+  assert.equal(
+    (await duplicateState.reserveSubmission("dup-key", "same-fp")).status,
+    "duplicate",
+  );
   advanceTime(6_000);
-  assert.equal((await duplicateState.reserveSubmission("dup-key", "other-fp")).status, "allowed");
+  assert.equal(
+    (await duplicateState.reserveSubmission("dup-key", "other-fp")).status,
+    "allowed",
+  );
 });
 
 test("same submission id is idempotent after the duplicate window", async () => {
@@ -836,11 +895,15 @@ test("missing auto-reply config leaves notification delivery and alerts separate
   const env = { ...BASE_ENV };
   delete env.MAIL_FROM_AUTOREPLY;
   mockFetch((call) => {
-    if (call.url.endsWith("/sendmail.php")) return new Response("OK", { status: 200 });
-    if (call.url.includes("hooks.example.com")) return new Response("ok", { status: 200 });
+    if (call.url.endsWith("/sendmail.php"))
+      return new Response("OK", { status: 200 });
+    if (call.url.includes("hooks.example.com"))
+      return new Response("ok", { status: 200 });
     throw new Error(`Unexpected fetch: ${call.url}`);
   });
-  const result = await handleContactMailFlow(mailFlowParams({ env, state: active.binding.get("global") }));
+  const result = await handleContactMailFlow(
+    mailFlowParams({ env, state: active.binding.get("global") }),
+  );
   assert.equal(result.ok, true);
   assert.equal(result.queued, false);
   assert.equal(relayCalls().length, 1);
@@ -855,8 +918,10 @@ test("missing auto-reply config does not block notification queue fallback", asy
   const env = { ...BASE_ENV };
   delete env.MAIL_FROM_AUTOREPLY;
   mockFetch((call) => {
-    if (call.url.endsWith("/sendmail.php")) return new Response("relay down", { status: 500 });
-    if (call.url.includes("hooks.example.com")) return new Response("ok", { status: 200 });
+    if (call.url.endsWith("/sendmail.php"))
+      return new Response("relay down", { status: 500 });
+    if (call.url.includes("hooks.example.com"))
+      return new Response("ok", { status: 200 });
     throw new Error(`Unexpected fetch: ${call.url}`);
   });
   const result = await handleContactMailFlow(
@@ -880,7 +945,8 @@ test("notification timeout fallback preserves acceptance and relay bodies", asyn
       }
       return new Response("OK", { status: 200 });
     }
-    if (call.url.includes("hooks.example.com")) return new Response("ok", { status: 200 });
+    if (call.url.includes("hooks.example.com"))
+      return new Response("ok", { status: 200 });
     throw new Error(`Unexpected fetch: ${call.url}`);
   });
   const result = await handleContactMailFlow(
@@ -904,8 +970,7 @@ test("notification timeout fallback preserves acceptance and relay bodies", asyn
   assert.equal(relay.submissionId, undefined);
   assert.equal(relay.digest, undefined);
   const stored = fake.kv.get("submission:retry-submission-1234") as
-    | { id?: string }
-    | undefined;
+    { id?: string } | undefined;
   assert.equal(stored?.id, "retry-submission-1234");
 
   routeFetch();
@@ -919,8 +984,10 @@ test("notification timeout fallback preserves acceptance and relay bodies", asyn
 test("relay, queue and Slack fetches carry abort deadlines", async () => {
   const fake = createFakeContactState({ ...BASE_ENV });
   mockFetch((call) => {
-    if (call.url.endsWith("/sendmail.php")) return new Response("OK", { status: 200 });
-    if (call.url.includes("hooks.example.com")) return new Response("ok", { status: 200 });
+    if (call.url.endsWith("/sendmail.php"))
+      return new Response("OK", { status: 200 });
+    if (call.url.includes("hooks.example.com"))
+      return new Response("ok", { status: 200 });
     throw new Error(`Unexpected fetch: ${call.url}`);
   });
   await sendStoredRelayBody(BASE_ENV, {
@@ -954,15 +1021,23 @@ test("relay, queue and Slack fetches carry abort deadlines", async () => {
 test("retry jobs use bounded exponential backoff and permanent failure alerts", async () => {
   const fake = createFakeContactState({ ...BASE_ENV });
   mockFetch((call) => {
-    if (call.url.endsWith("/sendmail.php")) return new Response("relay down", { status: 500 });
-    if (call.url.includes("hooks.example.com")) return new Response("ok", { status: 200 });
+    if (call.url.endsWith("/sendmail.php"))
+      return new Response("relay down", { status: 500 });
+    if (call.url.includes("hooks.example.com"))
+      return new Response("ok", { status: 200 });
     throw new Error(`Unexpected fetch: ${call.url}`);
   });
   assert.equal(
     (
       await fake.state.enqueueJob({
         kind: "autoreply",
-        relay: { smtpAccount: "autoreply", to: "ada@example.org", subject: "s", text: "t", html: "h" },
+        relay: {
+          smtpAccount: "autoreply",
+          to: "ada@example.org",
+          subject: "s",
+          text: "t",
+          html: "h",
+        },
       })
     ).queued,
     true,
@@ -982,14 +1057,20 @@ test("retry jobs use bounded exponential backoff and permanent failure alerts", 
   current = jobs(fake)[0];
   assert.equal(current?.attempts, 2);
   const secondDelay = (current?.nextAttemptAt as number) - Date.now();
-  assert.ok(secondDelay > 239_000 && secondDelay <= 240_000, String(secondDelay));
+  assert.ok(
+    secondDelay > 239_000 && secondDelay <= 240_000,
+    String(secondDelay),
+  );
 
   for (let i = 0; i < 28; i += 1) {
     advanceTime(24 * 60 * 60 * 1000);
     await fake.state.alarm();
   }
   assert.equal(jobs(fake).length, 0);
-  assert.match(slackText(slackCalls().at(-1)), /\[MAIL-FAIL\] auto-reply permanently failed after retries/);
+  assert.match(
+    slackText(slackCalls().at(-1)),
+    /\[MAIL-FAIL\] auto-reply permanently failed after retries/,
+  );
 });
 
 test("ten pending jobs trigger queue-health Slack and email alerts once per interval", async () => {
@@ -1001,20 +1082,32 @@ test("ten pending jobs trigger queue-health Slack and email alerts once per inte
       }
       return new Response("relay down", { status: 500 });
     }
-    if (call.url.includes("hooks.example.com")) return new Response("ok", { status: 200 });
+    if (call.url.includes("hooks.example.com"))
+      return new Response("ok", { status: 200 });
     throw new Error(`Unexpected fetch: ${call.url}`);
   });
   for (let i = 0; i < 10; i += 1) {
     await fake.state.enqueueJob({
       kind: "autoreply",
-      relay: { smtpAccount: "autoreply", to: "ada@example.org", subject: "s", text: "t", html: "h" },
+      relay: {
+        smtpAccount: "autoreply",
+        to: "ada@example.org",
+        subject: "s",
+        text: "t",
+        html: "h",
+      },
     });
   }
   await fake.state.alarm();
   const slack = slackCalls();
   assert.equal(slack.length, 1);
-  assert.match(slackText(slack[0]), /^\[QUEUE-HEALTH\] 10 mail job\(s\) waiting for delivery/);
-  const healthEmail = relayCalls().find((call) => call.json?.subject === "Mail queue needs attention");
+  assert.match(
+    slackText(slack[0]),
+    /^\[QUEUE-HEALTH\] 10 mail job\(s\) waiting for delivery/,
+  );
+  const healthEmail = relayCalls().find(
+    (call) => call.json?.subject === "Mail queue needs attention",
+  );
   assert.ok(healthEmail);
   assert.equal(healthEmail.json?.smtpAccount, "form");
 
@@ -1037,17 +1130,20 @@ test("weekly digest posts pending submissions once and clears their digest", asy
   const due = nextWeeklyDigestAt(Date.now());
   advanceTime(due - Date.now() + 1_000);
   mockFetch((call) => {
-    if (call.url.endsWith("/digest")) return new Response("ok", { status: 200 });
+    if (call.url.endsWith("/digest"))
+      return new Response("ok", { status: 200 });
     throw new Error(`Unexpected fetch: ${call.url}`);
   });
   await fake.state.alarm();
   const posted = digestCalls();
   assert.equal(posted.length, 1);
-  assert.match(slackText(posted[0]), /^\*Weekly contact digest — 1 submission\*/);
+  assert.match(
+    slackText(posted[0]),
+    /^\*Weekly contact digest — 1 submission\*/,
+  );
   assert.match(slackText(posted[0]), /Ada Lovelace/);
   const stored = fake.kv.get("submission:digest-1") as
-    | { digest?: unknown; digestPostedAt?: number | null }
-    | undefined;
+    { digest?: unknown; digestPostedAt?: number | null } | undefined;
   assert.equal(stored?.digest, null);
   assert.ok(typeof stored?.digestPostedAt === "number");
   assert.ok((fake.kv.get("meta:nextDigestAt") as number) > Date.now());
@@ -1069,7 +1165,10 @@ test("main worker entrypoint exports the Durable Object and preserves Astro fetc
 });
 
 test("contact code has no legacy relay queue or per-isolate limiter", () => {
-  const contact = readFileSync(path.resolve("src/pages/api/contact.ts"), "utf8");
+  const contact = readFileSync(
+    path.resolve("src/pages/api/contact.ts"),
+    "utf8",
+  );
   const store = readFileSync(path.resolve("src/lib/data/store.ts"), "utf8");
   const state = readFileSync(path.resolve("src/lib/contact/state.ts"), "utf8");
   assert.ok(!contact.includes("MAIL_QUEUE_URL"));
@@ -1081,7 +1180,10 @@ test("contact code has no legacy relay queue or per-isolate limiter", () => {
     path.resolve("src/components/home/ContactForm.svelte"),
     "utf8",
   );
-  assert.match(formSource, /<noscript>[\s\S]*?name="subject"[\s\S]*?<\/noscript>/);
+  assert.match(
+    formSource,
+    /<noscript>[\s\S]*?name="subject"[\s\S]*?<\/noscript>/,
+  );
   assert.match(formSource, /name="submissionId"/);
   assert.equal(
     en.contact.form.enableJavaScript,
@@ -1091,7 +1193,9 @@ test("contact code has no legacy relay queue or per-isolate limiter", () => {
     de.contact.form.enableJavaScript,
     "Bitte aktiviere JavaScript in deinem Browser, um dieses Formular abzusenden.",
   );
-  const pkg = JSON.parse(readFileSync(path.resolve("package.json"), "utf8")) as {
+  const pkg = JSON.parse(
+    readFileSync(path.resolve("package.json"), "utf8"),
+  ) as {
     scripts?: Record<string, string>;
   };
   assert.equal(pkg.scripts?.["deploy:worker"], undefined);
@@ -1100,17 +1204,23 @@ test("contact code has no legacy relay queue or per-isolate limiter", () => {
 
 test("weekly digest posts every accepted entry across capped messages", async () => {
   const fake = createFakeContactState({ ...BASE_ENV });
-  const labels = Array.from({ length: 41 }, (_, i) => `UniqueSubject-${String(i).padStart(3, "0")}-end`);
+  const labels = Array.from(
+    { length: 41 },
+    (_, i) => `UniqueSubject-${String(i).padStart(3, "0")}-end`,
+  );
   for (const [i, subject] of labels.entries()) {
     const { accepted } = await fake.state.acceptSubmission({
-      submissionId: `bulk-${i}`, key: `key-${i}`, fingerprint: `fp-${i}`,
+      submissionId: `bulk-${i}`,
+      key: `key-${i}`,
+      fingerprint: `fp-${i}`,
       digest: digestRecord({ subject, message: "x".repeat(145) }),
     });
     assert.equal(accepted, true);
   }
   advanceTime(nextWeeklyDigestAt(Date.now()) - Date.now() + 1_000);
   mockFetch((call) => {
-    if (call.url.endsWith("/digest")) return new Response("ok", { status: 200 });
+    if (call.url.endsWith("/digest"))
+      return new Response("ok", { status: 200 });
     throw new Error(`Unexpected fetch: ${call.url}`);
   });
   for (let i = 0; i < 10; i++) {
@@ -1120,26 +1230,38 @@ test("weekly digest posts every accepted entry across capped messages", async ()
     advanceTime(Math.max(0, next - Date.now()) + 10);
   }
   const texts = digestCalls().map(slackText);
-  const missing = labels.filter((label) => !texts.some((t) => t.includes(label)));
-  const cleared = submissionKeys(fake).filter(k => (fake.kv.get(k) as { digest: unknown }).digest === null).length;
+  const missing = labels.filter(
+    (label) => !texts.some((t) => t.includes(label)),
+  );
+  const cleared = submissionKeys(fake).filter(
+    (k) => (fake.kv.get(k) as { digest: unknown }).digest === null,
+  ).length;
   assert.equal(cleared, labels.length);
-  assert.deepEqual(missing, [], `rendered ${labels.length - missing.length}/${labels.length}, cleared ${cleared}/${labels.length}`);
+  assert.deepEqual(
+    missing,
+    [],
+    `rendered ${labels.length - missing.length}/${labels.length}, cleared ${cleared}/${labels.length}`,
+  );
   assert.ok(texts.length > 1);
-  assert.ok(texts.every(t => Buffer.byteLength(t) <= 9500));
-  for (const label of labels) assert.equal(texts.filter(t => t.includes(label)).length, 1);
+  assert.ok(texts.every((t) => Buffer.byteLength(t) <= 9500));
+  for (const label of labels)
+    assert.equal(texts.filter((t) => t.includes(label)).length, 1);
 });
 
 test("failed overflow post keeps unsent records for the next alarm", async () => {
   const fake = createFakeContactState({ ...BASE_ENV });
   for (let i = 0; i < 41; i++) {
     await fake.state.acceptSubmission({
-      submissionId: `retry-${i}`, key: `retry-key-${i}`, fingerprint: `retry-fp-${i}`,
+      submissionId: `retry-${i}`,
+      key: `retry-key-${i}`,
+      fingerprint: `retry-fp-${i}`,
       digest: digestRecord({ subject: `Retry item ${i}.`, message: "" }),
     });
   }
   let post = 0;
   mockFetch((call) => {
-    if (!call.url.endsWith("/digest")) throw new Error(`Unexpected fetch: ${call.url}`);
+    if (!call.url.endsWith("/digest"))
+      throw new Error(`Unexpected fetch: ${call.url}`);
     post += 1;
     return new Response("mock", { status: post === 2 ? 503 : 200 });
   });
@@ -1155,7 +1277,10 @@ test("failed overflow post keeps unsent records for the next alarm", async () =>
   assert.ok((fake.kv.get("submission:retry-40") as { digest: unknown }).digest);
   await runAtAlarm();
   assert.equal(post, 3);
-  assert.equal((fake.kv.get("submission:retry-40") as { digest: unknown }).digest, null);
+  assert.equal(
+    (fake.kv.get("submission:retry-40") as { digest: unknown }).digest,
+    null,
+  );
   const texts = digestCalls().map(slackText);
   assert.equal(texts[1], texts[2]);
   assert.match(texts[2] ?? "", /Retry item 40\./);
@@ -1164,7 +1289,12 @@ test("failed overflow post keeps unsent records for the next alarm", async () =>
 test("blocklist matches host subdomains and explicit URLs in messages", () => {
   const config = parseBlocklist(
     JSON.stringify({
-      domains: ["bad.example", "https://shop.other.example/path", "BÜCHER.example.", "spam.example"],
+      domains: [
+        "bad.example",
+        "https://shop.other.example/path",
+        "BÜCHER.example.",
+        "spam.example",
+      ],
     }),
   );
   const base: ContactFormSubmission = {
@@ -1182,23 +1312,39 @@ test("blocklist matches host subdomains and explicit URLs in messages", () => {
   assert.equal(blocked({ email: "user@notbad.example" }), false);
   assert.equal(blocked({ website: "https://shop.bad.example/path" }), true);
   assert.equal(blocked({ website: "https://notbad.example" }), false);
-  assert.equal(blocked({ message: "Visit https://shop.bad.example/path?q=1, today." }), true);
   assert.equal(
-    blocked({ message: "See www.bad.example:8443/login and https://user:pass@mail.bad.example/x" }),
+    blocked({ message: "Visit https://shop.bad.example/path?q=1, today." }),
+    true,
+  );
+  assert.equal(
+    blocked({
+      message:
+        "See www.bad.example:8443/login and https://user:pass@mail.bad.example/x",
+    }),
     true,
   );
   assert.equal(blocked({ message: "https://spam%2Eexample/path" }), true);
-  assert.equal(blocked({ message: "Try https://bad.example.evil.test/path" }), false);
+  assert.equal(
+    blocked({ message: "Try https://bad.example.evil.test/path" }),
+    false,
+  );
   assert.equal(blocked({ message: "notbad.example only" }), false);
   assert.equal(blocked({ message: "https://sub.shop.other.example/x" }), true);
   assert.equal(blocked({ email: "u@mail.xn--bcher-kva.example" }), true);
-  assert.equal(blocked({ message: "See https://shop.xn--bcher-kva.example/x" }), true);
+  assert.equal(
+    blocked({ message: "See https://shop.xn--bcher-kva.example/x" }),
+    true,
+  );
 });
 
 test("message patterns remain normalized substrings with high-precision synthetic text", () => {
   const config = parseBlocklist(
     JSON.stringify({
-      messagePatterns: ["buy cheap backlinks", "buy fake passport", "guaranteed first page ranking"],
+      messagePatterns: [
+        "buy cheap backlinks",
+        "buy fake passport",
+        "guaranteed first page ranking",
+      ],
     }),
   );
   const base: ContactFormSubmission = {
@@ -1211,7 +1357,9 @@ test("message patterns remain normalized substrings with high-precision syntheti
   const blocked = (message: string) =>
     isBlockedSubmission({ ...base, message }, "198.51.100.22", config);
   assert.equal(
-    blocked("We are preparing a campaign about backlinks and search rankings; can you help?"),
+    blocked(
+      "We are preparing a campaign about backlinks and search rankings; can you help?",
+    ),
     false,
   );
   assert.equal(
@@ -1240,11 +1388,19 @@ test("legacy website rules merge into the single domain bucket", () => {
     lang: "en",
   };
   assert.equal(
-    isBlockedSubmission({ ...base, email: "user@sub.two.example" }, "198.51.100.21", config),
+    isBlockedSubmission(
+      { ...base, email: "user@sub.two.example" },
+      "198.51.100.21",
+      config,
+    ),
     true,
   );
   assert.equal(
-    isBlockedSubmission({ ...base, website: "https://two.example/path" }, "198.51.100.21", config),
+    isBlockedSubmission(
+      { ...base, website: "https://two.example/path" },
+      "198.51.100.21",
+      config,
+    ),
     true,
   );
 });
@@ -1255,20 +1411,26 @@ test("disposable snapshot blocks subdomains while EMAIL_ALLOWLIST overrides it b
   assert.equal(isDisposableDomain("example.com"), false);
   assert.equal(isDisposableDomain("mailinator.com.evil.example"), false);
   assert.equal(
-    isDisposableDomainWithEnv("sub.blocked.example", { DISPOSABLE_EXTRA: "blocked.example" }),
+    isDisposableDomainWithEnv("sub.blocked.example", {
+      DISPOSABLE_EXTRA: "blocked.example",
+    }),
     true,
   );
 
   let fake = setWorkerEnv();
   routeFetch();
-  let response = await postContact("203.0.113.40", { email: "person@sub.mailinator.com" });
+  let response = await postContact("203.0.113.40", {
+    email: "person@sub.mailinator.com",
+  });
   assert.equal(response.status, 400);
   assert.equal(calls.length, 0);
   assert.equal(submissionKeys(fake).length, 0);
 
   fake = setWorkerEnv({ EMAIL_ALLOWLIST: "ada@sub.mailinator.com" });
   routeFetch();
-  response = await postContact("203.0.113.41", { email: "ada@sub.mailinator.com" });
+  response = await postContact("203.0.113.41", {
+    email: "ada@sub.mailinator.com",
+  });
   assert.equal(response.status, 200);
   assert.equal(submissionKeys(fake).length, 1);
 
@@ -1277,7 +1439,9 @@ test("disposable snapshot blocks subdomains while EMAIL_ALLOWLIST overrides it b
     CONTACT_BLOCKLIST: JSON.stringify({ domains: ["mailinator.com"] }),
   });
   routeFetch();
-  response = await postContact("203.0.113.42", { email: "ada@sub.mailinator.com" });
+  response = await postContact("203.0.113.42", {
+    email: "ada@sub.mailinator.com",
+  });
   assert.equal(response.status, 400);
   assert.equal(submissionKeys(fake).length, 0);
 });
@@ -1287,7 +1451,9 @@ test("contact-state export decodes a Durable Object SQLite export locally", () =
   try {
     const sqlitePath = path.join(dir, "state.sqlite");
     const db = new DatabaseSync(sqlitePath);
-    db.exec("CREATE TABLE _cf_KV (key TEXT PRIMARY KEY, value BLOB NOT NULL) WITHOUT ROWID");
+    db.exec(
+      "CREATE TABLE _cf_KV (key TEXT PRIMARY KEY, value BLOB NOT NULL) WITHOUT ROWID",
+    );
     const put = db.prepare("INSERT INTO _cf_KV (key, value) VALUES (?, ?)");
     put.run(
       "submission:one",
@@ -1336,11 +1502,19 @@ test("contact-state export decodes a Durable Object SQLite export locally", () =
 });
 
 test("blocklist tooling uses the tracked private-folder commands", () => {
-  const pkg = JSON.parse(readFileSync(path.resolve("package.json"), "utf8")) as {
+  const pkg = JSON.parse(
+    readFileSync(path.resolve("package.json"), "utf8"),
+  ) as {
     scripts?: Record<string, string>;
   };
   assert.equal(pkg.scripts?.blocklist, "node scripts/blocklist.mjs");
-  assert.equal(pkg.scripts?.["blocklist:push"], "node scripts/blocklist.mjs --push");
-  assert.match(readFileSync(path.resolve(".gitignore"), "utf8"), /^\/\.blocklist\/$/m);
+  assert.equal(
+    pkg.scripts?.["blocklist:push"],
+    "node scripts/blocklist.mjs --push",
+  );
+  assert.match(
+    readFileSync(path.resolve(".gitignore"), "utf8"),
+    /^\/\.blocklist\/$/m,
+  );
   assert.ok(existsSync(path.resolve("scripts/blocklist.mjs")));
 });

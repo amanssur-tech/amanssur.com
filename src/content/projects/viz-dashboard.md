@@ -14,11 +14,11 @@ Every page carries the same shell: English and German, light and dark.
 
 <a href="/images/projects/viz-case-studies.webp"><img src="/images/projects/viz-case-studies.webp" alt="The case study library: a grid of cards, each with a different chart preview, a description and tags" /></a>
 
-*The library. Each card is a self-contained study; the set grows by adding a route, not by editing the others.*
+_The library. Each card is a self-contained study; the set grows by adding a route, not by editing the others._
 
 <a href="/images/projects/viz-line-chart.webp"><img src="/images/projects/viz-line-chart.webp" alt="A line chart of two series over six years, with a legend, a shared y-axis and a marker at every annual value" /></a>
 
-*One of the studies: a line chart over six years, with a legend, a shared y-axis and a marker at each annual value.*
+_One of the studies: a line chart over six years, with a legend, a shared y-axis and a marker at each annual value._
 
 ## How it is built
 

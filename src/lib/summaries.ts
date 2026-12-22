@@ -1,6 +1,6 @@
-import type { CollectionEntry } from 'astro:content';
-import { articleKey, readingMinutes, type ArticleEntry } from './articles';
-import { projectKey } from '../content/projects';
+import type { CollectionEntry } from "astro:content";
+import { articleKey, readingMinutes, type ArticleEntry } from "./articles";
+import { projectKey } from "../content/projects";
 
 /**
  * Summaries are what the list surfaces (home, /articles, /projects) hand to the
@@ -43,7 +43,9 @@ export type ProjectSummary = {
   slug: string;
 };
 
-export const projectSummary = (entry: CollectionEntry<'projects'>): ProjectSummary => ({
+export const projectSummary = (
+  entry: CollectionEntry<"projects">,
+): ProjectSummary => ({
   id: entry.id,
   slug: projectKey(entry),
 });

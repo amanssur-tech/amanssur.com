@@ -16,7 +16,9 @@ const Copy = z.object({
 const Project = z.object({
   tech: z.array(z.string()),
   liveUrl: z.url().optional(),
-  liveLabel: z.object({ en: z.string(), de: z.string(), "fa-AF": z.string() }).optional(),
+  liveLabel: z
+    .object({ en: z.string(), de: z.string(), "fa-AF": z.string() })
+    .optional(),
   repoUrl: z.url().optional(),
   heroImage: z.string(),
   hideLiveUrl: z.boolean().optional(),
@@ -43,7 +45,8 @@ export const projectMeta = z.record(z.string(), Project).parse({
     copy: {
       en: {
         title: "Case Intake and Routing Automation",
-        description: "A private case intake and routing system that turns inconsistent requests into structured cases with an owner, a priority and a written reason, then follows up on anything that stalls.",
+        description:
+          "A private case intake and routing system that turns inconsistent requests into structured cases with an owner, a priority and a written reason, then follows up on anything that stalls.",
         features: [
           "Every request leaves intake with a case ID, an owner and a priority in about three seconds.",
           "Incomplete requests are flagged as Waiting for Info instead of entering the queue looking ready.",
@@ -53,7 +56,8 @@ export const projectMeta = z.record(z.string(), Project).parse({
       },
       de: {
         title: "Case-Intake und Routing-Automation",
-        description: "Ein privates System für den Anfrageeingang, das aus unstrukturierten Anfragen Vorgänge mit Zuständigkeit, Priorität und nachvollziehbarer Begründung macht und bei liegengebliebenen Fällen nachfasst.",
+        description:
+          "Ein privates System für den Anfrageeingang, das aus unstrukturierten Anfragen Vorgänge mit Zuständigkeit, Priorität und nachvollziehbarer Begründung macht und bei liegengebliebenen Fällen nachfasst.",
         features: [
           "Jede Anfrage wird in rund drei Sekunden zu einem Vorgang mit Nummer, Zuständigkeit und Priorität.",
           "Unvollständige Anfragen werden als „Waiting for Info“ markiert, statt als bearbeitbar in der Warteschlange zu landen.",
@@ -75,8 +79,16 @@ export const projectMeta = z.record(z.string(), Project).parse({
     },
   },
   "tree-markdown": {
-    tech: ["TypeScript", "Node.js", "remark/rehype", "markdown-it", "Pandoc", "WeasyPrint"],
-    liveUrl: "https://marketplace.visualstudio.com/items?itemName=amanssur.vscode-tree-markdown",
+    tech: [
+      "TypeScript",
+      "Node.js",
+      "remark/rehype",
+      "markdown-it",
+      "Pandoc",
+      "WeasyPrint",
+    ],
+    liveUrl:
+      "https://marketplace.visualstudio.com/items?itemName=amanssur.vscode-tree-markdown",
     liveLabel: {
       en: "Open in VS Code Marketplace",
       de: "Im VS Code Marketplace öffnen",
@@ -88,7 +100,8 @@ export const projectMeta = z.record(z.string(), Project).parse({
     copy: {
       en: {
         title: "Tree Markdown Parser",
-        description: "A parser that turns fenced tree blocks into a real structure, then renders them as collapsible HTML that survives previews, exports and a PDF pipeline.",
+        description:
+          "A parser that turns fenced tree blocks into a real structure, then renders them as collapsible HTML that survives previews, exports and a PDF pipeline.",
         features: [
           "Parses tree blocks into an AST, so every output renders the same tree.",
           "Folders collapse through native details elements, with no JavaScript and no build step.",
@@ -98,7 +111,8 @@ export const projectMeta = z.record(z.string(), Project).parse({
       },
       de: {
         title: "Tree Markdown Parser",
-        description: "Ein Parser, der Baum-Blöcke in eine echte Struktur übersetzt und daraus einklappbares HTML macht, das Vorschauen, Exporte und eine PDF-Pipeline übersteht.",
+        description:
+          "Ein Parser, der Baum-Blöcke in eine echte Struktur übersetzt und daraus einklappbares HTML macht, das Vorschauen, Exporte und eine PDF-Pipeline übersteht.",
         features: [
           "Liest Baum-Blöcke in einen AST ein, damit jede Ausgabe denselben Baum zeigt.",
           "Ordner klappen über native details-Elemente auf, ohne JavaScript und ohne Build-Schritt.",
@@ -120,7 +134,17 @@ export const projectMeta = z.record(z.string(), Project).parse({
     },
   },
   "viz-dashboard": {
-    tech: ["React", "Vite", "TypeScript", "D3.js", "Tailwind CSS", "Framer Motion", "React Router", "i18next", "Vercel"],
+    tech: [
+      "React",
+      "Vite",
+      "TypeScript",
+      "D3.js",
+      "Tailwind CSS",
+      "Framer Motion",
+      "React Router",
+      "i18next",
+      "Vercel",
+    ],
     liveUrl: "https://viz.amanssur.com",
     repoUrl: "https://github.com/amanssur-tech/d3-visualizations",
     heroImage: "/images/projects/viz-dashboard.webp",
@@ -128,7 +152,8 @@ export const projectMeta = z.record(z.string(), Project).parse({
     copy: {
       en: {
         title: "D3 Visualizations Dashboard",
-        description: "A multi-view React dashboard for data storytelling: D3 charts, bilingual copy, light and dark theming, and a structure that takes on new case studies without touching the rest.",
+        description:
+          "A multi-view React dashboard for data storytelling: D3 charts, bilingual copy, light and dark theming, and a structure that takes on new case studies without touching the rest.",
         features: [
           "Modular React router with a dashboard landing page and a route per case study.",
           "Custom useD3 hook that keeps SVG rendering in sync with React's lifecycle.",
@@ -139,7 +164,8 @@ export const projectMeta = z.record(z.string(), Project).parse({
       },
       de: {
         title: "D3 Datenvisualisierungs-Dashboard",
-        description: "Ein mehrseitiges React-Dashboard für Datengeschichten: D3-Diagramme, zweisprachige Texte, heller und dunkler Modus und ein Aufbau, der neue Fallstudien aufnimmt, ohne den Rest anzufassen.",
+        description:
+          "Ein mehrseitiges React-Dashboard für Datengeschichten: D3-Diagramme, zweisprachige Texte, heller und dunkler Modus und ein Aufbau, der neue Fallstudien aufnimmt, ohne den Rest anzufassen.",
         features: [
           "Modularer React-Router mit Übersichtsseite und einer eigenen Route pro Fallstudie.",
           "Eigener useD3-Hook, der die SVG-Ausgabe im Takt von React hält.",
@@ -171,7 +197,8 @@ export const projectMeta = z.record(z.string(), Project).parse({
  */
 const KEY_RE = /\.mdx?$/;
 
-export const projectKey = (entry: { id: string }) => entry.id.replace(KEY_RE, "");
+export const projectKey = (entry: { id: string }) =>
+  entry.id.replace(KEY_RE, "");
 
 export const getProjectMeta = (id: string): ProjectMeta | undefined =>
   projectMeta[id.replace(KEY_RE, "")];

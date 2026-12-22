@@ -1,7 +1,13 @@
-import MarkdownIt from 'markdown-it';
-import anchor from 'markdown-it-anchor';
-import { SIZES, dimensionsFor, ogImageFor, sizesForClass, srcsetFor } from './responsive';
-import { headingSlug } from './heading-id';
+import MarkdownIt from "markdown-it";
+import anchor from "markdown-it-anchor";
+import {
+  SIZES,
+  dimensionsFor,
+  ogImageFor,
+  sizesForClass,
+  srcsetFor,
+} from "./responsive";
+import { headingSlug } from "./heading-id";
 
 /**
  * Markdown rendering for every surface on the site.
@@ -16,12 +22,19 @@ import { headingSlug } from './heading-id';
  * The instances are created once per module and reused — markdown-it's render
  * call is stateless, so sharing them across components and requests is safe.
  */
-const prose = new MarkdownIt({ html: true, linkify: true, breaks: true }).use(anchor, {
-  slugify: headingSlug,
-  uniqueSlugStartIndex: 1,
-});
+const prose = new MarkdownIt({ html: true, linkify: true, breaks: true }).use(
+  anchor,
+  {
+    slugify: headingSlug,
+    uniqueSlugStartIndex: 1,
+  },
+);
 const plain = new MarkdownIt({ html: true, linkify: false, breaks: false });
-const anchored = new MarkdownIt({ html: true, linkify: false, breaks: false }).use(anchor, {
+const anchored = new MarkdownIt({
+  html: true,
+  linkify: false,
+  breaks: false,
+}).use(anchor, {
   slugify: headingSlug,
   uniqueSlugStartIndex: 1,
 });
@@ -49,11 +62,11 @@ function upgradeImages(html: string, sizes: string): string {
     if (!src || /\.svg(\?|$)/i.test(src)) return match;
 
     const eager = /\s*\bdata-eager\b/.test(attrs);
-    attrs = attrs.replace(/\s*\bdata-eager\b/, '');
+    attrs = attrs.replace(/\s*\bdata-eager\b/, "");
 
     // a trailing slash would end up in the middle of the attribute list
     const selfClosing = /\/\s*$/.test(attrs);
-    if (selfClosing) attrs = attrs.replace(/\/\s*$/, '');
+    if (selfClosing) attrs = attrs.replace(/\/\s*$/, "");
 
     const sizesAttr = sizesForClass(attrs, sizes);
     const srcset = /\bsrcset=/i.test(attrs) ? null : srcsetFor(src);
@@ -67,7 +80,9 @@ function upgradeImages(html: string, sizes: string): string {
     }
 
     if (!/\bloading=/i.test(attrs)) {
-      attrs += eager ? ' loading="eager" fetchpriority="high"' : ' loading="lazy"';
+      attrs += eager
+        ? ' loading="eager" fetchpriority="high"'
+        : ' loading="lazy"';
     }
     if (!/\bdecoding=/i.test(attrs)) attrs += ' decoding="async"';
 
@@ -78,12 +93,12 @@ function upgradeImages(html: string, sizes: string): string {
       attrs = attrs.replace(/\bsrc="[^"]*"/i, `src="${jpeg}"`);
       const source = srcset
         ? `<source srcset="${srcset}" sizes="${sizesAttr}" type="image/webp">`
-        : '';
-      return `<picture>${source}<img${attrs}${selfClosing ? ' /' : ''}></picture>`;
+        : "";
+      return `<picture>${source}<img${attrs}${selfClosing ? " /" : ""}></picture>`;
     }
 
     if (srcset) attrs += ` srcset="${srcset}" sizes="${sizesAttr}"`;
-    return `<img${attrs}${selfClosing ? ' /' : ''}>`;
+    return `<img${attrs}${selfClosing ? " /" : ""}>`;
   });
 }
 

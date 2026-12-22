@@ -7,11 +7,10 @@
  * component rather than breaking the section.
  */
 export type FeaturedItem =
-  | { type: 'project'; slug: string }
-  | { type: 'article'; slug: string };
+  { type: "project"; slug: string } | { type: "article"; slug: string };
 
 export const featured: FeaturedItem[] = [
-  { type: 'project', slug: 'case-intake-automation' },
-  { type: 'article', slug: 'mcp-before-you-trust-ai' },
-  { type: 'project', slug: 'viz-dashboard' },
+  { type: "project", slug: "case-intake-automation" },
+  { type: "article", slug: "mcp-before-you-trust-ai" },
+  { type: "project", slug: "viz-dashboard" },
 ];

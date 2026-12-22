@@ -1,7 +1,6 @@
 export default {
   meta: {
-    title:
-      "Amanullah Manssur | Solutions Engineer",
+    title: "Amanullah Manssur | Solutions Engineer",
     description:
       "Solutions Engineer specializing in enterprise SaaS, technical pre-sales, systems integration and automation. Explore my projects, case studies and CV.",
   },

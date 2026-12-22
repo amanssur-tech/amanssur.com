@@ -77,13 +77,25 @@ export async function submissionFingerprint(
 
 export const ContactSchema = z
   .object({
-    firstName: z.string().trim().min(1, "firstName required").max(50, "firstName too long"),
-    lastName: z.string().trim().min(1, "lastName required").max(50, "lastName too long"),
+    firstName: z
+      .string()
+      .trim()
+      .min(1, "firstName required")
+      .max(50, "firstName too long"),
+    lastName: z
+      .string()
+      .trim()
+      .min(1, "lastName required")
+      .max(50, "lastName too long"),
     email: z.email("invalid email").max(100, "email too long"),
     phone: z.string().max(25, "phone too long").optional(),
     company: z.string().max(100, "company too long").optional(),
     website: z.string().max(200, "website too long").optional(),
-    message: z.string().trim().min(1, "message required").max(1000, "message too long"),
+    message: z
+      .string()
+      .trim()
+      .min(1, "message required")
+      .max(1000, "message too long"),
     reason: z.enum([
       "recruitment",
       "collaboration",

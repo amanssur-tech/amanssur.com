@@ -14,11 +14,11 @@ Jede Seite trägt dieselbe Hülle: Deutsch und Englisch, hell und dunkel.
 
 <a href="/images/projects/viz-case-studies.webp"><img src="/images/projects/viz-case-studies.webp" alt="Die Bibliothek der Fallstudien: ein Raster aus Karten, jede mit einer anderen Diagrammvorschau, Beschreibung und Schlagwörtern" /></a>
 
-*Die Bibliothek. Jede Karte ist eine eigenständige Fallstudie; die Sammlung wächst über eine neue Route, nicht über Änderungen an den anderen.*
+_Die Bibliothek. Jede Karte ist eine eigenständige Fallstudie; die Sammlung wächst über eine neue Route, nicht über Änderungen an den anderen._
 
 <a href="/images/projects/viz-line-chart.webp"><img src="/images/projects/viz-line-chart.webp" alt="Ein Liniendiagramm mit zwei Reihen über sechs Jahre, mit Legende, gemeinsamer y-Achse und einem Punkt pro Jahreswert" /></a>
 
-*Eine der Fallstudien: ein Liniendiagramm über sechs Jahre, mit Legende, gemeinsamer y-Achse und einem Punkt pro Jahreswert.*
+_Eine der Fallstudien: ein Liniendiagramm über sechs Jahre, mit Legende, gemeinsamer y-Achse und einem Punkt pro Jahreswert._
 
 ## Wie es gebaut ist
 

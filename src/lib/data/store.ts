@@ -34,9 +34,7 @@ export async function enqueuePending(
   }
 
   const submissionId =
-    typeof record.submissionId === "string"
-      ? record.submissionId
-      : undefined;
+    typeof record.submissionId === "string" ? record.submissionId : undefined;
   const result = await state.enqueueJob({
     kind,
     relay: record.relay,

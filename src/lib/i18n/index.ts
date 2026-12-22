@@ -232,7 +232,8 @@ export const LEGAL_ANCHORS: Record<
 };
 
 export const isLang = (value: unknown): value is Lang =>
-  typeof value === "string" && (LANGUAGE_CODES as readonly string[]).includes(value);
+  typeof value === "string" &&
+  (LANGUAGE_CODES as readonly string[]).includes(value);
 
 export const localeDir = (lang: Lang): "ltr" | "rtl" => LOCALE_DIR[lang];
 

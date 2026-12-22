@@ -53,7 +53,9 @@ export function normalizeHost(value: string | undefined): string {
   }
   if (nonAscii) {
     try {
-      host = new URL(`http://${host}`).hostname.toLowerCase().replace(/\.+$/, "");
+      host = new URL(`http://${host}`).hostname
+        .toLowerCase()
+        .replace(/\.+$/, "");
     } catch {
       return "";
     }
@@ -81,7 +83,11 @@ export function parseBlocklist(raw: string | undefined): BlocklistConfig {
   if (!raw) return {};
   try {
     const parsed: unknown = JSON.parse(raw);
-    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    if (
+      typeof parsed !== "object" ||
+      parsed === null ||
+      Array.isArray(parsed)
+    ) {
       return {};
     }
     const record = parsed as Record<string, unknown>;
@@ -167,7 +173,9 @@ export function extractMessageHosts(message: string | undefined): string[] {
     if (start < 0) continue;
     const fromStart = token.slice(start);
     const candidate =
-      lower.slice(start, start + 4) === "www." ? `https://${fromStart}` : fromStart;
+      lower.slice(start, start + 4) === "www."
+        ? `https://${fromStart}`
+        : fromStart;
     const trimmed = candidate.replace(/[)\]}>.,;:!?'"]+$/g, "");
     try {
       const host = normalizeHost(new URL(trimmed).hostname);

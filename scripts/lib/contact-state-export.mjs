@@ -25,10 +25,14 @@ export function buildContactStateExport(sqlitePath, source = {}) {
   const db = new DatabaseSync(sqlitePath, { readOnly: true });
   try {
     const table = db
-      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = '_cf_KV'")
+      .prepare(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name = '_cf_KV'",
+      )
       .get();
     if (!table) {
-      throw new Error("Not a Durable Object SQLite export: missing the _cf_KV table");
+      throw new Error(
+        "Not a Durable Object SQLite export: missing the _cf_KV table",
+      );
     }
     const rows = db.prepare("SELECT key, value FROM _cf_KV ORDER BY key").all();
     const submissions = [];

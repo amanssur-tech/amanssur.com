@@ -1,13 +1,13 @@
 // Shared heading-id normalization for markdown anchors and the section navigator.
 export function headingSlug(value: string): string {
   const slug = value
-    .normalize('NFC')
+    .normalize("NFC")
     .trim()
     .toLowerCase()
-    .replace(/['’`]/g, '')
-    .replace(/[^\p{L}\p{N}\p{M}]+/gu, '-')
-    .replace(/^-+|-+$/g, '');
-  return slug || 'section';
+    .replace(/['’`]/g, "")
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, "-")
+    .replace(/^-+|-+$/g, "");
+  return slug || "section";
 }
 
 export function uniqueHeadingId(base: string, used: Set<string>): string {

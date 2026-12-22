@@ -10,12 +10,12 @@ Built to showcase practical work, share technical insights and make it easy to c
 
 ## What you'll find
 
-| Section | Description |
-| :--- | :--- |
+| Section                                   | Description                                                                                                    |
+| :---------------------------------------- | :------------------------------------------------------------------------------------------------------------- |
 | [Projects](https://amanssur.com/projects) | Selected engineering projects and case studies covering software, integrations, data workflows and automation. |
-| [Articles](https://amanssur.com/articles) | Technical writing on software, AI, engineering and related topics. |
-| [CV](https://amanssur.com/cv) | Professional experience, skills and downloadable CVs in English, German and Persian, with and without a photo. |
-| [Contact](https://amanssur.com/#contact) | A purpose-built contact experience for professional opportunities, collaborations and inquiries. |
+| [Articles](https://amanssur.com/articles) | Technical writing on software, AI, engineering and related topics.                                             |
+| [CV](https://amanssur.com/cv)             | Professional experience, skills and downloadable CVs in English, German and Persian, with and without a photo. |
+| [Contact](https://amanssur.com/#contact)  | A purpose-built contact experience for professional opportunities, collaborations and inquiries.               |
 
 ## Engineering highlights
 
@@ -28,14 +28,14 @@ Built to showcase practical work, share technical insights and make it easy to c
 
 ## Technology stack
 
-| Technology | Role |
-| :--- | :--- |
-| [Astro 7](https://astro.build/) | Application framework, routing and server-side rendering |
-| [Svelte 5](https://svelte.dev/) | UI components, page roots and interactive behavior |
-| [TypeScript](https://www.typescriptlang.org/) | Type-safe application and integration code |
-| [Tailwind CSS 4](https://tailwindcss.com/) | Responsive styling and design system |
-| [Markdown-it](https://github.com/markdown-it/markdown-it) · [Zod](https://zod.dev/) | Markdown rendering and schema validation |
-| [Cloudflare Workers](https://workers.cloudflare.com/) · [Wrangler](https://developers.cloudflare.com/workers/wrangler/) | Runtime, deployment and local Worker tooling |
+| Technology                                                                                                              | Role                                                     |
+| :---------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------- |
+| [Astro 7](https://astro.build/)                                                                                         | Application framework, routing and server-side rendering |
+| [Svelte 5](https://svelte.dev/)                                                                                         | UI components, page roots and interactive behavior       |
+| [TypeScript](https://www.typescriptlang.org/)                                                                           | Type-safe application and integration code               |
+| [Tailwind CSS 4](https://tailwindcss.com/)                                                                              | Responsive styling and design system                     |
+| [Markdown-it](https://github.com/markdown-it/markdown-it) · [Zod](https://zod.dev/)                                     | Markdown rendering and schema validation                 |
+| [Cloudflare Workers](https://workers.cloudflare.com/) · [Wrangler](https://developers.cloudflare.com/workers/wrangler/) | Runtime, deployment and local Worker tooling             |
 
 ### Architecture
 

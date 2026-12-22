@@ -1,8 +1,8 @@
 /* Syne draws a tilde as a speck, so this one-glyph font supplies that codepoint
    from Syne's own U+02DC. The text stays plain ASCII "~" and renders consistently. */
 @font-face {
-  font-family: 'CvTilde';
-  src: url('/fonts/cv-tilde.woff2') format('woff2');
+  font-family: "CvTilde";
+  src: url("/fonts/cv-tilde.woff2") format("woff2");
   unicode-range: U+007E;
   font-weight: 100 900;
   font-display: swap;
@@ -55,7 +55,11 @@
 
   .cv-scale-wrapper {
     @apply flex justify-center;
-    width: clamp(50vw, 1055.61px, 97vw); /* A4 sheet width at the scan density */
+    width: clamp(
+      50vw,
+      1055.61px,
+      97vw
+    ); /* A4 sheet width at the scan density */
     margin-inline: auto;
     container-type: inline-size;
   }
@@ -93,7 +97,7 @@
 
   .cv-fonts {
     @apply hyphens-none text-cvgrey dark:text-cvgreylight;
-    font-family: 'CvTilde', Syne, sans-serif;
+    font-family: "CvTilde", Syne, sans-serif;
     transform: scaleX(0.9);
 
     h1 {
@@ -144,7 +148,7 @@
   /* Palette overrides stay local to the sheet: blue for name and job titles, grey
      for body and company lines. */
   .cv-fonts {
-    --color-cvblue: #0B50B0;
+    --color-cvblue: #0b50b0;
     --color-cvgrey: #171717;
   }
 

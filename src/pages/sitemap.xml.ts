@@ -54,7 +54,8 @@ const renderEntry = (entry: SitemapEntry) => {
     `    <loc>${escapeXml(`${SITE_URL}${entry.path}`)}</loc>`,
   ];
   if (entry.lastmod) lines.push(`    <lastmod>${entry.lastmod}</lastmod>`);
-  if (entry.changefreq) lines.push(`    <changefreq>${entry.changefreq}</changefreq>`);
+  if (entry.changefreq)
+    lines.push(`    <changefreq>${entry.changefreq}</changefreq>`);
   if (entry.priority) lines.push(`    <priority>${entry.priority}</priority>`);
   lines.push("  </url>");
   return lines.join("\n");

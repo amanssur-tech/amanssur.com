@@ -91,7 +91,9 @@ function finiteTimes(value: unknown, now: number, windowMs: number): number[] {
   return value
     .filter(
       (item): item is number =>
-        typeof item === "number" && Number.isFinite(item) && now - item < windowMs,
+        typeof item === "number" &&
+        Number.isFinite(item) &&
+        now - item < windowMs,
     )
     .sort((a, b) => a - b)
     .slice(-500);
@@ -396,7 +398,10 @@ export class ContactState extends DurableObject<Env> {
     }
   }
 
-  private async sendQueueHealth(now: number, env: Record<string, string>): Promise<void> {
+  private async sendQueueHealth(
+    now: number,
+    env: Record<string, string>,
+  ): Promise<void> {
     const count = this.pendingJobCount();
     if (count < HEALTH_THRESHOLD) return;
     const nextAt = this.kv().get<number>("meta:nextHealthCheckAt");
@@ -447,7 +452,10 @@ export class ContactState extends DurableObject<Env> {
     return records.sort((a, b) => a.acceptedAt - b.acceptedAt);
   }
 
-  private async sendWeeklyDigest(now: number, env: Record<string, string>): Promise<void> {
+  private async sendWeeklyDigest(
+    now: number,
+    env: Record<string, string>,
+  ): Promise<void> {
     let nextDigestAt = this.kv().get<number>("meta:nextDigestAt");
     if (typeof nextDigestAt !== "number") {
       nextDigestAt = nextWeeklyDigestAt(now);
@@ -465,10 +473,14 @@ export class ContactState extends DurableObject<Env> {
       return;
     }
 
-    const batch = buildWeeklyDigestBatch(records.map((record) => record.digest!));
+    const batch = buildWeeklyDigestBatch(
+      records.map((record) => record.digest!),
+    );
     const webhook = env.SLACK_DIGEST_WEBHOOK_URL;
     if (!webhook) {
-      console.error("[contact-state] SLACK_DIGEST_WEBHOOK_URL is not configured");
+      console.error(
+        "[contact-state] SLACK_DIGEST_WEBHOOK_URL is not configured",
+      );
       this.mutate(() => {
         this.kv().put("meta:nextDigestAt", now + DIGEST_RETRY_MS);
       });

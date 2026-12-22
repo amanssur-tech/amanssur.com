@@ -14,25 +14,25 @@ A second workflow runs once a day, reads every open case, and sends a reminder w
 
 <a href="/images/projects/case-intake-form.webp"><img src="/images/projects/case-intake-form.webp" alt="The private intake form: requester name, email, source, summary, details, requested-by date, category hint and attachment URL" class="form-shot" /></a>
 
-*Eight fields, four required. That was the minimum I needed to classify and route a request. Anything missing gets flagged instead of guessed.*
+_Eight fields, four required. That was the minimum I needed to classify and route a request. Anything missing gets flagged instead of guessed._
 
 ## The rules
 
 No model. Rules, so anyone working the queue can read a decision, argue with it, and change it.
 
-| Category | Matched when | Owner |
-| --- | --- | --- |
-| Access | hint is Access, or the text contains login, access, permission, account | Ops Access |
-| Billing | hint is Billing, or the text contains invoice, payment, refund, charge | Finance Ops |
-| Data | hint is Data, or the text contains report, export, import, dashboard, sync | Data Ops |
-| Logistics | hint is Logistics, or the text contains delivery, shipment, schedule, address | Operations Coordinator |
-| General Ops | nothing matched, so it falls back here | Ops Triage |
+| Category    | Matched when                                                                  | Owner                  |
+| ----------- | ----------------------------------------------------------------------------- | ---------------------- |
+| Access      | hint is Access, or the text contains login, access, permission, account       | Ops Access             |
+| Billing     | hint is Billing, or the text contains invoice, payment, refund, charge        | Finance Ops            |
+| Data        | hint is Data, or the text contains report, export, import, dashboard, sync    | Data Ops               |
+| Logistics   | hint is Logistics, or the text contains delivery, shipment, schedule, address | Operations Coordinator |
+| General Ops | nothing matched, so it falls back here                                        | Ops Triage             |
 
-| Priority | Set when |
-| --- | --- |
-| High | the requested date is today or tomorrow, or the text contains urgent, blocked, escalation, asap |
-| Medium | the requested date is within three days, or the category is Access or Data |
-| Low | no deadline pressure and no urgency language |
+| Priority | Set when                                                                                        |
+| -------- | ----------------------------------------------------------------------------------------------- |
+| High     | the requested date is today or tomorrow, or the text contains urgent, blocked, escalation, asap |
+| Medium   | the requested date is within three days, or the category is Access or Data                      |
+| Low      | no deadline pressure and no urgency language                                                    |
 
 Priority and completeness are separate fields. An urgent request with no detail stays High and its status becomes Waiting for Info, so the queue says both things at once. My first version collapsed them into one "Needs Info" priority and threw the urgency away.
 
@@ -40,20 +40,20 @@ An explicit hint also beats a keyword, even across categories. Picking Data wins
 
 [![The intake workflow](/images/projects/case-intake-canvas.webp)](/images/projects/case-intake-canvas.webp)
 
-*Form, normalisation, classification, case store, Slack card. The notes on the canvas are the reasoning, kept next to the logic.*
+_Form, normalisation, classification, case store, Slack card. The notes on the canvas are the reasoning, kept next to the logic._
 
 ## Proof it behaves
 
 Six submissions through the live form. Five normal shapes, one that deliberately mixes signals.
 
-| Test request | Category | Priority | Status | Owner |
-| --- | --- | --- | --- | --- |
-| Payroll login blocked before Friday | Access | High | New | Ops Access |
-| Duplicate charge on October invoice | Billing | Low | Waiting for Info | Finance Ops |
-| Confirm the revised warehouse address | Logistics | Low | New | Operations Coordinator |
-| Weekly report needs a dashboard export | Data | Medium | New | Data Ops |
-| "Not sure who handles this one" | General Ops | Low | New | Ops Triage |
-| ASAP: invoice export is wrong, finance is blocked | Data | High | Waiting for Info | Data Ops |
+| Test request                                      | Category    | Priority | Status           | Owner                  |
+| ------------------------------------------------- | ----------- | -------- | ---------------- | ---------------------- |
+| Payroll login blocked before Friday               | Access      | High     | New              | Ops Access             |
+| Duplicate charge on October invoice               | Billing     | Low      | Waiting for Info | Finance Ops            |
+| Confirm the revised warehouse address             | Logistics   | Low      | New              | Operations Coordinator |
+| Weekly report needs a dashboard export            | Data        | Medium   | New              | Data Ops               |
+| "Not sure who handles this one"                   | General Ops | Low      | New              | Ops Triage             |
+| ASAP: invoice export is wrong, finance is blocked | Data        | High     | Waiting for Info | Data Ops               |
 
 The second row is the one I care about. A billing complaint with no detail has no deadline and no urgency words, so it's Low and Waiting for Info — it lands with the owner who has to ask, instead of sitting in the queue looking ready.
 
@@ -65,11 +65,11 @@ Timing: submit to Slack took 1.5 to 3.8 seconds across thirteen recorded runs, m
 
 [![Case rows in Google Sheets](/images/projects/case-intake-sheet.webp)](/images/projects/case-intake-sheet.webp)
 
-*The six cases as stored. The same row the reminder sweep reads the next day, and the same ID that shows up in Slack.*
+_The six cases as stored. The same row the reminder sweep reads the next day, and the same ID that shows up in Slack._
 
 <a href="/images/projects/case-intake-slack.webp"><img src="/images/projects/case-intake-slack.webp" alt="The Slack notification" class="slack-shot" /></a>
 
-*Owner, priority, status, requester and the routing reason, as posted.*
+_Owner, priority, status, requester and the routing reason, as posted._
 
 ## The follow-up
 
@@ -77,7 +77,7 @@ A notification isn't follow-through. The second workflow runs at 09:00, reads th
 
 [![The follow-up workflow](/images/projects/case-intake-followup.webp)](/images/projects/case-intake-followup.webp)
 
-*The reminder goes out first, and the record is written only once Slack has accepted it. The third attempt is an escalation, not another nudge.*
+_The reminder goes out first, and the record is written only once Slack has accepted it. The third attempt is an escalation, not another nudge._
 
 The record is written after the send, not with it. If Slack fails, nothing is written to `last_follow_up_at` or `follow_up_count`, and the next sweep tries again. Writing both at once would count a reminder that never arrived.
 

@@ -1,9 +1,6 @@
 // Relay transport and mail-body builders shared by direct sends and queue replay.
 
-import type {
-  NotificationMailOptions,
-  AutoReplyMailOptions,
-} from "./types";
+import type { NotificationMailOptions, AutoReplyMailOptions } from "./types";
 
 export {
   buildAutoReply,
@@ -22,7 +19,10 @@ function env(key: string, cfEnv: Record<string, string>): string | undefined {
   return cfEnv[key];
 }
 
-export async function hmacSHA256(key: string, message: string): Promise<string> {
+export async function hmacSHA256(
+  key: string,
+  message: string,
+): Promise<string> {
   const enc = new TextEncoder();
   const keyData = await crypto.subtle.importKey(
     "raw",
@@ -133,7 +133,9 @@ export function buildAutoReplyRelayBody(
   const from = env("MAIL_FROM_AUTOREPLY", cfEnv);
   const replyTo = env("MAIL_TO", cfEnv);
   if (!from || !replyTo) {
-    throw new Error("auto-reply: MAIL_FROM_AUTOREPLY and MAIL_TO must be defined");
+    throw new Error(
+      "auto-reply: MAIL_FROM_AUTOREPLY and MAIL_TO must be defined",
+    );
   }
 
   return {

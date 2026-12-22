@@ -17,11 +17,7 @@
       "@/*": ["./src/*"],
       "@/lib/*": ["./src/lib/*"]
     },
-    "types": [
-      "astro/client",
-      "./worker-configuration.d.ts",
-      "node"
-    ],
+    "types": ["astro/client", "./worker-configuration.d.ts", "node"],
     "skipLibCheck": true,
     "strict": true,
     "noUncheckedIndexedAccess": true,

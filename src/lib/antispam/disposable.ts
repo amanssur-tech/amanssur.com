@@ -16,7 +16,9 @@ function normalizeDomain(domain: string): string {
   }
   if (nonAscii) {
     try {
-      host = new URL(`http://${host}`).hostname.toLowerCase().replace(/\.+$/, "");
+      host = new URL(`http://${host}`).hostname
+        .toLowerCase()
+        .replace(/\.+$/, "");
     } catch {
       return "";
     }

@@ -15,20 +15,20 @@
     "bindings": [
       {
         "name": "CONTACT_STATE",
-        "class_name": "ContactState"
-      }
-    ]
+        "class_name": "ContactState",
+      },
+    ],
   },
   "migrations": [
     {
       "tag": "v1",
-      "new_sqlite_classes": ["ContactState"]
-    }
+      "new_sqlite_classes": ["ContactState"],
+    },
   ],
 
   // Enables logging, metrics, and better debugging in Cloudflare dashboard
   "observability": {
-    "enabled": true
+    "enabled": true,
   },
-  "placement": { "mode": "smart" }
+  "placement": { "mode": "smart" },
 }

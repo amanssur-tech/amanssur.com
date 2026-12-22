@@ -18,7 +18,10 @@ export function senderDomainFrom(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const at = value.lastIndexOf("@");
   if (at < 0) return null;
-  const domain = value.slice(at + 1).trim().toLowerCase();
+  const domain = value
+    .slice(at + 1)
+    .trim()
+    .toLowerCase();
   if (!domain || domain.length > 253) return null;
   return /^[a-z0-9.-]+$/.test(domain) ? domain : null;
 }

@@ -32,7 +32,8 @@ export function createFakeContactState(
       const prefix = options?.prefix ?? "";
       const entries: Array<[string, T]> = [];
       for (const [key, value] of kvMap) {
-        if (!prefix || key.startsWith(prefix)) entries.push([key, clone(value) as T]);
+        if (!prefix || key.startsWith(prefix))
+          entries.push([key, clone(value) as T]);
       }
       return entries;
     },
@@ -63,14 +64,14 @@ export function createFakeContactState(
     },
   };
 
-  const state = new ContactState(
-    { storage } as never,
-    { ...env } as never,
-  );
+  const state = new ContactState({ storage } as never, { ...env } as never);
   const rpc: ContactStateRpc = {
     admitAttempt: (key: string) => state.admitAttempt(key),
-    reserveSubmission: (key: string, fingerprint: string, submissionId?: string) =>
-      state.reserveSubmission(key, fingerprint, submissionId),
+    reserveSubmission: (
+      key: string,
+      fingerprint: string,
+      submissionId?: string,
+    ) => state.reserveSubmission(key, fingerprint, submissionId),
     acceptSubmission: (input: ContactStateAcceptance) =>
       state.acceptSubmission(input),
     enqueueJob: (input: ContactStateJobInput) => state.enqueueJob(input),

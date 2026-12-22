@@ -68,7 +68,10 @@ test("Persian labels are inclusive and localized copy is populated", () => {
   assert.equal(languageName("fa", "en"), "Persian");
   assert.match(getProps("fa-AF", "navlinks").about.name, /^درباره/);
   assert.equal(getProps("de", "seo").caseStudy, "Fallstudie");
-  assert.match(getProps("fa-AF", "meta").description, /انجنیر راه‌حل‌های تخنیکی/);
+  assert.match(
+    getProps("fa-AF", "meta").description,
+    /انجنیر راه‌حل‌های تخنیکی/,
+  );
   assert.match(getProps("fa-AF", "contact").autoreply.regards, /احترام/);
   assert.equal(LEGAL_ANCHORS["fa-AF"].privacy, "حریم-خصوصی");
 });
@@ -89,7 +92,16 @@ test("language tags normalize Persian aliases and weights", () => {
   for (const tag of ["fa", "fa-AF", "fa-ir", "prs", "prs-AF", "pes"]) {
     assert.equal(normalizeLang(tag), "fa-AF", tag);
   }
-  for (const tag of ["fa-Cyrl", "fa-Cyrl-TJ", "fa-Latn", "prs-Cyrl", "tg", "tg-TJ", "tg-Cyrl", "tg-Latn"]) {
+  for (const tag of [
+    "fa-Cyrl",
+    "fa-Cyrl-TJ",
+    "fa-Latn",
+    "prs-Cyrl",
+    "tg",
+    "tg-TJ",
+    "tg-Cyrl",
+    "tg-Latn",
+  ]) {
     assert.equal(normalizeLang(tag), null, tag);
   }
   assert.equal(normalizeLang("fa-Arab"), "fa-AF");

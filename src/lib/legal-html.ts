@@ -1,11 +1,11 @@
-import { renderAnchored } from './markdown';
-import type { Lang } from './i18n';
-import LEGAL_EN from '../content/legal.md?raw';
-import LEGAL_DE from '../content/legal-de.md?raw';
-import LEGAL_FA from '../content/legal-fa-AF.md?raw';
-import PRIVACY_EN from '../content/privacy.md?raw';
-import PRIVACY_DE from '../content/privacy-de.md?raw';
-import PRIVACY_FA from '../content/privacy-fa-AF.md?raw';
+import { renderAnchored } from "./markdown";
+import type { Lang } from "./i18n";
+import LEGAL_EN from "../content/legal.md?raw";
+import LEGAL_DE from "../content/legal-de.md?raw";
+import LEGAL_FA from "../content/legal-fa-AF.md?raw";
+import PRIVACY_EN from "../content/privacy.md?raw";
+import PRIVACY_DE from "../content/privacy-de.md?raw";
+import PRIVACY_FA from "../content/privacy-fa-AF.md?raw";
 
 // Server-side only. The legal page renders every language variant once and
 // passes the HTML into the island, so markdown-it never enters the client.

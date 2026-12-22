@@ -55,7 +55,8 @@ function renderWeeklyDigest(records: SubmissionDigest[]): string {
 
   for (const record of records) {
     const when = cutUtf8((record.ts || "").trim(), 10);
-    const name = `${(record.firstName || "").trim()} ${(record.lastName || "").trim()}`.trim();
+    const name =
+      `${(record.firstName || "").trim()} ${(record.lastName || "").trim()}`.trim();
     const email = (record.email || "").trim();
     const reason = (record.reason || "").trim();
     const subject = (record.subject || "").trim();

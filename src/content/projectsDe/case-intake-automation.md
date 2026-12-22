@@ -14,25 +14,25 @@ Ein zweiter Workflow läuft einmal am Tag, liest alle offenen Vorgänge und erin
 
 <a href="/images/projects/case-intake-form.webp"><img src="/images/projects/case-intake-form.webp" alt="Das private Formular: Name, E-Mail, Quelle, Zusammenfassung, Details, Wunschtermin, Kategorie-Hinweis und Anhangs-URL" class="form-shot" /></a>
 
-*Acht Felder, vier Pflicht. Mehr brauchte ich nicht, um eine Anfrage einzuordnen. Fehlt etwas, wird es markiert statt geraten.*
+_Acht Felder, vier Pflicht. Mehr brauchte ich nicht, um eine Anfrage einzuordnen. Fehlt etwas, wird es markiert statt geraten._
 
 ## Die Regeln
 
 Kein Modell, sondern Regeln. Wer die Warteschlange bearbeitet, kann eine Entscheidung nachlesen, hinterfragen und ändern.
 
-| Kategorie | Erkannt, wenn | Zuständig |
-| --- | --- | --- |
-| Access | der Hinweis lautet Access oder der Text enthält login, access, permission, account | Ops Access |
-| Billing | der Hinweis lautet Billing oder der Text enthält invoice, payment, refund, charge | Finance Ops |
-| Data | der Hinweis lautet Data oder der Text enthält report, export, import, dashboard, sync | Data Ops |
-| Logistics | der Hinweis lautet Logistics oder der Text enthält delivery, shipment, schedule, address | Operations Coordinator |
-| General Ops | nichts davon trifft zu, dann greift die Auffangregel | Ops Triage |
+| Kategorie   | Erkannt, wenn                                                                            | Zuständig              |
+| ----------- | ---------------------------------------------------------------------------------------- | ---------------------- |
+| Access      | der Hinweis lautet Access oder der Text enthält login, access, permission, account       | Ops Access             |
+| Billing     | der Hinweis lautet Billing oder der Text enthält invoice, payment, refund, charge        | Finance Ops            |
+| Data        | der Hinweis lautet Data oder der Text enthält report, export, import, dashboard, sync    | Data Ops               |
+| Logistics   | der Hinweis lautet Logistics oder der Text enthält delivery, shipment, schedule, address | Operations Coordinator |
+| General Ops | nichts davon trifft zu, dann greift die Auffangregel                                     | Ops Triage             |
 
-| Priorität | Wird gesetzt, wenn |
-| --- | --- |
-| High | der Wunschtermin heute oder morgen liegt oder der Text urgent, blocked, escalation oder asap enthält |
-| Medium | der Wunschtermin innerhalb von drei Tagen liegt oder die Kategorie Access beziehungsweise Data ist |
-| Low | weder Termindruck noch eine dringliche Formulierung vorliegt |
+| Priorität | Wird gesetzt, wenn                                                                                   |
+| --------- | ---------------------------------------------------------------------------------------------------- |
+| High      | der Wunschtermin heute oder morgen liegt oder der Text urgent, blocked, escalation oder asap enthält |
+| Medium    | der Wunschtermin innerhalb von drei Tagen liegt oder die Kategorie Access beziehungsweise Data ist   |
+| Low       | weder Termindruck noch eine dringliche Formulierung vorliegt                                         |
 
 Priorität und Vollständigkeit sind getrennte Felder. Eine dringende Anfrage ohne Details bleibt High, ihr Status springt auf Waiting for Info — beides steht nebeneinander. Meine erste Version hatte beides in einer Priorität „Needs Info“ zusammengefasst und damit die Dringlichkeit verloren.
 
@@ -40,20 +40,20 @@ Ein ausdrücklicher Hinweis geht außerdem vor einem Stichwort, auch über Kateg
 
 [![Der Workflow für den Eingang](/images/projects/case-intake-canvas.webp)](/images/projects/case-intake-canvas.webp)
 
-*Formular, Aufbereitung, Einordnung, Speicherung, Slack-Karte. Die Notizen auf dem Canvas sind die Begründung, direkt neben der Logik.*
+_Formular, Aufbereitung, Einordnung, Speicherung, Slack-Karte. Die Notizen auf dem Canvas sind die Begründung, direkt neben der Logik._
 
 ## Was der Test zeigt
 
 Sechs Anfragen durch das laufende Formular, alle auf Englisch. Fünf normale Fälle, eine mit absichtlich widersprüchlichen Signalen.
 
-| Testanfrage | Kategorie | Priorität | Status | Zuständig |
-| --- | --- | --- | --- | --- |
-| Payroll login blocked before Friday | Access | High | New | Ops Access |
-| Duplicate charge on October invoice | Billing | Low | Waiting for Info | Finance Ops |
-| Confirm the revised warehouse address | Logistics | Low | New | Operations Coordinator |
-| Weekly report needs a dashboard export | Data | Medium | New | Data Ops |
-| "Not sure who handles this one" | General Ops | Low | New | Ops Triage |
-| ASAP: invoice export is wrong, finance is blocked | Data | High | Waiting for Info | Data Ops |
+| Testanfrage                                       | Kategorie   | Priorität | Status           | Zuständig              |
+| ------------------------------------------------- | ----------- | --------- | ---------------- | ---------------------- |
+| Payroll login blocked before Friday               | Access      | High      | New              | Ops Access             |
+| Duplicate charge on October invoice               | Billing     | Low       | Waiting for Info | Finance Ops            |
+| Confirm the revised warehouse address             | Logistics   | Low       | New              | Operations Coordinator |
+| Weekly report needs a dashboard export            | Data        | Medium    | New              | Data Ops               |
+| "Not sure who handles this one"                   | General Ops | Low       | New              | Ops Triage             |
+| ASAP: invoice export is wrong, finance is blocked | Data        | High      | Waiting for Info | Data Ops               |
 
 Auf die zweite Zeile kommt es mir an. Eine Rechnungsbeschwerde ohne Details hat weder Frist noch dringliche Formulierung, also Low und Waiting for Info — sie landet bei der Person, die nachfragen muss, statt fertig auszusehen.
 
@@ -65,11 +65,11 @@ Laufzeit: vom Absenden bis zum Slack-Post 1,5 bis 3,8 Sekunden über dreizehn Du
 
 [![Die Vorgänge in Google Sheets](/images/projects/case-intake-sheet.webp)](/images/projects/case-intake-sheet.webp)
 
-*Die sechs Vorgänge, wie sie in der Tabelle stehen. Dieselbe Zeile, die der Nachfass-Lauf am nächsten Tag liest, und dieselbe Nummer, die in Slack auftaucht.*
+_Die sechs Vorgänge, wie sie in der Tabelle stehen. Dieselbe Zeile, die der Nachfass-Lauf am nächsten Tag liest, und dieselbe Nummer, die in Slack auftaucht._
 
 <a href="/images/projects/case-intake-slack.webp"><img src="/images/projects/case-intake-slack.webp" alt="Die Slack-Benachrichtigung" class="slack-shot" /></a>
 
-*Zuständigkeit, Priorität, Status, anfragende Person und der Grund für die Zuweisung, wie gepostet.*
+_Zuständigkeit, Priorität, Status, anfragende Person und der Grund für die Zuweisung, wie gepostet._
 
 ## Das Nachfassen
 
@@ -77,7 +77,7 @@ Eine Benachrichtigung ist noch kein Nachfassen. Der zweite Workflow läuft jeden
 
 [![Der Nachfass-Workflow](/images/projects/case-intake-followup.webp)](/images/projects/case-intake-followup.webp)
 
-*Die Erinnerung geht zuerst raus, der Eintrag entsteht erst, wenn Slack sie angenommen hat. Beim dritten Mal wird nicht mehr erinnert, sondern eskaliert.*
+_Die Erinnerung geht zuerst raus, der Eintrag entsteht erst, wenn Slack sie angenommen hat. Beim dritten Mal wird nicht mehr erinnert, sondern eskaliert._
 
 Der Eintrag entsteht nach dem Versand, nicht gleichzeitig. Scheitert Slack, bleibt `last_follow_up_at` unverändert, `follow_up_count` wird nicht erhöht, und der nächste Lauf versucht es erneut. Sonst zählt die Tabelle eine Erinnerung, die nie ankam.
 

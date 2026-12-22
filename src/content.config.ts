@@ -27,7 +27,10 @@ const articles = defineCollection({
     // Only the UI around an article is localized, never the article itself.
     lang: z
       .string()
-      .regex(/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/, 'Use a language code such as "en", "de" or "fa"'),
+      .regex(
+        /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/,
+        'Use a language code such as "en", "de" or "fa"',
+      ),
     publishedAt: z.coerce.date(),
     updatedAt: z.coerce.date().optional(),
     tags: z.array(z.string()).default([]),

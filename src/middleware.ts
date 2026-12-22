@@ -6,7 +6,10 @@ import { resolveLang } from "./lib/lang";
 // redirect has to live in the middleware.
 const PORTFOLIO_PREFIX = "/portfolio";
 
-const legacyPortfolioTarget = (pathname: string, search: string): string | null => {
+const legacyPortfolioTarget = (
+  pathname: string,
+  search: string,
+): string | null => {
   const path = pathname.replace(/\/+$/, "") || "/";
 
   if (path === PORTFOLIO_PREFIX) return `/projects${search}`;
@@ -18,7 +21,10 @@ const legacyPortfolioTarget = (pathname: string, search: string): string | null 
 
 export const onRequest: MiddlewareHandler = async (context, next) => {
   if (context.request.method === "GET" || context.request.method === "HEAD") {
-    const target = legacyPortfolioTarget(context.url.pathname, context.url.search);
+    const target = legacyPortfolioTarget(
+      context.url.pathname,
+      context.url.search,
+    );
     if (target) return context.redirect(target, 301);
   }
 

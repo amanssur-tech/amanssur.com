@@ -34,7 +34,9 @@ One rule per line; blank lines and lines starting with # are ignored.`);
 }
 
 if (!existsSync(dir)) {
-  console.error(`Private blocklist folder not found: ${path.relative(root, dir)}`);
+  console.error(
+    `Private blocklist folder not found: ${path.relative(root, dir)}`,
+  );
   process.exit(1);
 }
 
@@ -70,8 +72,10 @@ function validateRule(key, raw) {
   if (["emails", "domains", "ips"].includes(key) && /\s/.test(raw)) {
     return "value must not contain whitespace";
   }
-  if (key === "emails" && !raw.includes("@")) return "email rule must contain @";
-  if (key === "domains" && raw.includes("@")) return "domain rule must not contain @";
+  if (key === "emails" && !raw.includes("@"))
+    return "email rule must contain @";
+  if (key === "domains" && raw.includes("@"))
+    return "domain rule must not contain @";
   return null;
 }
 
@@ -94,20 +98,26 @@ for (const { key, file } of files) {
     if (!trimmed || trimmed.startsWith("#")) continue;
     const problem = validateRule(key, trimmed);
     if (problem) {
-      errors.push(`${file}:${index + 1}: ${problem}: ${JSON.stringify(trimmed)}`);
+      errors.push(
+        `${file}:${index + 1}: ${problem}: ${JSON.stringify(trimmed)}`,
+      );
       continue;
     }
     const normalized =
       key === "domains" ? normalizeHost(trimmed) : normalizeText(trimmed);
     if (seen.has(normalized)) {
-      errors.push(`${file}:${index + 1}: duplicate rule: ${JSON.stringify(trimmed)}`);
+      errors.push(
+        `${file}:${index + 1}: duplicate rule: ${JSON.stringify(trimmed)}`,
+      );
       continue;
     }
     seen.add(normalized);
     values.push(key === "domains" ? normalized : trimmed);
   }
   if (values.length > MAX_RULES) {
-    errors.push(`${file}: ${values.length} rules exceeds ${MAX_RULES} per field`);
+    errors.push(
+      `${file}: ${values.length} rules exceeds ${MAX_RULES} per field`,
+    );
   }
   config[key] = values;
   summary[key] = values.length;

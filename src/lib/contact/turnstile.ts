@@ -4,7 +4,8 @@
 
 export const TURNSTILE_ACTION = "contact";
 
-const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+const SITEVERIFY_URL =
+  "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const SITEVERIFY_TIMEOUT_MS = 8_000;
 const MAX_TOKEN_LENGTH = 2048;
 
@@ -22,8 +23,7 @@ export type TurnstileFailure =
   | "hostname_mismatch";
 
 export type TurnstileVerification =
-  | { ok: true }
-  | { ok: false; reason: TurnstileFailure };
+  { ok: true } | { ok: false; reason: TurnstileFailure };
 
 /** Hostnames the backend accepts from Siteverify for this surface. */
 export function expectedTurnstileHostnames(
@@ -59,12 +59,16 @@ export async function verifyTurnstile(params: {
 }): Promise<TurnstileVerification> {
   const token = params.token.trim();
   if (!token) return { ok: false, reason: "missing_token" };
-  if (token.length > MAX_TOKEN_LENGTH) return { ok: false, reason: "invalid_token" };
+  if (token.length > MAX_TOKEN_LENGTH)
+    return { ok: false, reason: "invalid_token" };
 
   const secret = (params.env.TURNSTILE_SECRET ?? "").trim();
   if (!secret) return { ok: false, reason: "not_configured" };
 
-  const expectedHostnames = expectedTurnstileHostnames(params.env, params.isProd);
+  const expectedHostnames = expectedTurnstileHostnames(
+    params.env,
+    params.isProd,
+  );
   if (expectedHostnames.size === 0) {
     return { ok: false, reason: "not_configured" };
   }

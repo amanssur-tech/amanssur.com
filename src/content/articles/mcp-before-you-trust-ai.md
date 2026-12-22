@@ -10,11 +10,11 @@ cover: /articles/mcp-before-you-trust-ai/cover.webp
 
 <figure class="article-cover"><img data-eager src="/articles/mcp-before-you-trust-ai/cover.webp" alt="An amber signal passes through glass frames from an AI component to three enterprise system modules." /></figure>
 
-*The renewal briefing looked good.*
+_The renewal briefing looked good._
 
-*Product usage was healthy, the deal looked ready to move forward, and there seemed to be no open support incidents.*
+_Product usage was healthy, the deal looked ready to move forward, and there seemed to be no open support incidents._
 
-*Except nobody actually knew whether there were any open incidents. The support system had timed out, and the AI assistant had simply left that part of the briefing blank.*
+_Except nobody actually knew whether there were any open incidents. The support system had timed out, and the AI assistant had simply left that part of the briefing blank._
 
 Now imagine making a business decision based on that briefing.
 
@@ -26,7 +26,7 @@ You can ask an AI assistant how a customer relationship management (CRM) system 
 
 An application programming interface (API) lets one piece of software work with another. If you're building an internal app, you can call the CRM's API directly. But an AI assistant also needs to know what it can do, what information it needs to pass to the system and what it'll get back.
 
-This is where the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/specification/2026-07-28) can help. Let’s say you want to connect Claude to HubSpot. Instead of having your team develop an integration with the HubSpot API, you can use the existing [HubSpot MCP connector](https://knowledge.hubspot.com/integrations/set-up-and-use-the-hubspot-connector-for-claude), sign in to your account and grant the necessary permissions. Much of the integration work has already been done for you. 
+This is where the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/specification/2026-07-28) can help. Let’s say you want to connect Claude to HubSpot. Instead of having your team develop an integration with the HubSpot API, you can use the existing [HubSpot MCP connector](https://knowledge.hubspot.com/integrations/set-up-and-use-the-hubspot-connector-for-claude), sign in to your account and grant the necessary permissions. Much of the integration work has already been done for you.
 
 <img src="/articles/mcp-before-you-trust-ai/api-comparison.svg" alt="An AI assistant connects to a CRM directly through its API or uses named tools provided by an MCP server." class="adapts" />
 

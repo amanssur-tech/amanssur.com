@@ -1,4 +1,4 @@
-import type { CollectionEntry } from 'astro:content';
+import type { CollectionEntry } from "astro:content";
 
 /**
  * Helpers for the articles collection. Articles are written once, in one
@@ -6,23 +6,26 @@ import type { CollectionEntry } from 'astro:content';
  * are the author's own words. Only the UI around them is localized.
  */
 
-export type ArticleEntry = CollectionEntry<'articles'>;
+export type ArticleEntry = CollectionEntry<"articles">;
 
 const KEY_RE = /\.mdx?$/;
 
 /** Content ids are slugs for the glob loader; normalise one that still carries
  *  the markdown extension so it matches the slug the routes compare against. */
-export const articleKey = (entry: { id: string }) => entry.id.replace(KEY_RE, '');
+export const articleKey = (entry: { id: string }) =>
+  entry.id.replace(KEY_RE, "");
 
 /** Newest first; drafts never reach the list. */
 export const publishedArticles = (entries: ArticleEntry[]) =>
   entries
     .filter((entry) => entry.data.published)
-    .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
+    .sort(
+      (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime(),
+    );
 
 /** Rounded up so even a short piece shows a minute; never zero. */
 export const readingMinutes = (body?: string) => {
-  const words = (body ?? '').trim().split(/\s+/).filter(Boolean).length;
+  const words = (body ?? "").trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.ceil(words / 220));
 };
 
@@ -34,13 +37,13 @@ export const readingMinutes = (body?: string) => {
 export const formatArticleDate = (
   date: Date,
   uiLang: string,
-  style: 'long' | 'short' = 'long'
+  style: "long" | "short" = "long",
 ) =>
   new Intl.DateTimeFormat(uiLang, {
-    day: 'numeric',
+    day: "numeric",
     month: style,
-    year: 'numeric',
-    timeZone: 'UTC',
+    year: "numeric",
+    timeZone: "UTC",
   }).format(date);
 
 /** The language the article is written in, named in the reader's UI language.
