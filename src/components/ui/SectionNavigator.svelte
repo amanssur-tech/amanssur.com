@@ -154,6 +154,12 @@
     mobileOpen = false;
   }
 
+  function handleWindowPointerDown(event: PointerEvent): void {
+    if (!mobileOpen) return;
+    const target = event.target instanceof Node ? event.target : null;
+    if (!target || !mobileRoot?.contains(target)) mobileOpen = false;
+  }
+
   function handleWindowKeydown(event: KeyboardEvent): void {
     if (event.key !== 'Escape' || !mobileOpen) return;
     event.preventDefault();
@@ -292,7 +298,7 @@
   </div>
 {/if}
 
-<svelte:window on:click={handleWindowClick} on:keydown={handleWindowKeydown} />
+<svelte:window on:pointerdown={handleWindowPointerDown} on:click={handleWindowClick} on:keydown={handleWindowKeydown} />
 
 <style>
   .section-nav-desktop {

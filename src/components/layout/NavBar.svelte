@@ -25,21 +25,59 @@
   let mobileMenu: HTMLUListElement | undefined;
   let desktopQuery: MediaQueryList | null = null;
 
+  // A tap outside must dismiss without activating the page underneath. Keep
+  // the click guard only long enough for the browser's synthesized click.
+  const OUTSIDE_TAP_GUARD_MS = 700;
+  let suppressOutsideClick = false;
+  let suppressClickTimer: number | undefined;
+
+  function isInsideMenu(target: EventTarget | null): boolean {
+    return (
+      target instanceof Node &&
+      Boolean(mobileMenu?.contains(target) || menuButton?.contains(target))
+    );
+  }
+
+  function clearOutsideClickGuard(): void {
+    suppressOutsideClick = false;
+    if (suppressClickTimer !== undefined) {
+      window.clearTimeout(suppressClickTimer);
+      suppressClickTimer = undefined;
+    }
+  }
+
   function toggleMenu() {
     menuOpen = !menuOpen;
   }
 
+  function handleWindowPointerDown(event: PointerEvent): void {
+    if (event.isPrimary === false) return;
+    // A new gesture invalidates any left-over click guard from a previous tap.
+    clearOutsideClickGuard();
+    if (!menuOpen || isInsideMenu(event.target)) return;
+    // Mobile browsers may not synthesize click for taps on non-interactive
+    // page content; pointerdown is the reliable outside-tap signal.
+    menuOpen = false;
+    suppressOutsideClick = true;
+    suppressClickTimer = window.setTimeout(clearOutsideClickGuard, OUTSIDE_TAP_GUARD_MS);
+  }
+
   function handleWindowClick(event: MouseEvent): void {
+    if (suppressOutsideClick) {
+      clearOutsideClickGuard();
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
     if (!menuOpen) return;
-    const target = event.target as Node | null;
-    if (!target) return;
-    if (mobileMenu?.contains(target) || menuButton?.contains(target)) return;
+    if (isInsideMenu(event.target)) return;
     event.preventDefault();
     event.stopPropagation();
     menuOpen = false;
   }
 
   function handleWindowKeydown(event: KeyboardEvent): void {
+    clearOutsideClickGuard();
     if (event.key !== 'Escape' || !menuOpen || event.defaultPrevented) return;
     // An open language listbox inside the menu handles Escape first.
     const picker = mobileMenu?.querySelector('[data-langtoggle-root]');
@@ -94,6 +132,7 @@
     update();
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update, { passive: true });
+    window.addEventListener('pointerdown', handleWindowPointerDown, true);
     window.addEventListener('click', handleWindowClick, true);
     window.addEventListener('keydown', handleWindowKeydown);
     desktopQuery = window.matchMedia('(min-width: 48rem)');
@@ -102,8 +141,10 @@
 
   onDestroy(() => {
     if (typeof window === 'undefined') return;
+    clearOutsideClickGuard();
     window.removeEventListener('scroll', update);
     window.removeEventListener('resize', update);
+    window.removeEventListener('pointerdown', handleWindowPointerDown, true);
     window.removeEventListener('click', handleWindowClick, true);
     window.removeEventListener('keydown', handleWindowKeydown);
     desktopQuery?.removeEventListener('change', handleDesktopChange);

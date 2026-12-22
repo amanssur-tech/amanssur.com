@@ -32,6 +32,12 @@
     if (!target.closest?.('[data-langtoggle-root]')) open = false;
   }
 
+  function handleWindowPointerDown(e: PointerEvent) {
+    if (!open) return;
+    const target = e.target instanceof Node ? e.target : null;
+    if (!target || !rootEl?.contains(target)) open = false;
+  }
+
   function handleFocusOut(e: FocusEvent) {
     if (!open) return;
     const next = e.relatedTarget as Node | null;
@@ -174,6 +180,7 @@
 </div>
 
 <svelte:window 
+  on:pointerdown={handleWindowPointerDown}
   on:click={handleWindowClick} 
   on:keydown={handleKeyDown} 
   on:blur={handleWindowBlur}

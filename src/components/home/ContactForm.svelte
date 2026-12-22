@@ -141,6 +141,27 @@
   let formWrapper: HTMLDivElement | null = null;
   let hasPulsed = false;
 
+  function isFormField(el: Element | null): el is HTMLElement {
+    if (!(el instanceof HTMLElement)) return false;
+    if (el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) return true;
+    if (el instanceof HTMLInputElement) {
+      return !['hidden', 'button', 'submit', 'reset', 'image'].includes(el.type);
+    }
+    return el.isContentEditable;
+  }
+
+  function dismissContactFieldFocus(event: Event): void {
+    const active = document.activeElement;
+    if (!(active instanceof HTMLElement)) return;
+    if (!formWrapper?.contains(active) || !isFormField(active)) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (target === active || (target && active.contains(target))) return;
+    // Tapping another field lets the browser move focus directly, keeping the
+    // keyboard open for the next input. Any other tap resigns the field.
+    if (isFormField(target)) return;
+    active.blur();
+  }
+
   async function handleSubmit(e: SubmitEvent) {
     e.preventDefault();
     if (!turnstileToken) {
@@ -207,21 +228,27 @@
   onMount(() => {
     if (!submissionId) submissionId = createSubmissionId();
     void mountTurnstile();
-    if (!formWrapper) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!hasPulsed && entry.isIntersecting && entry.intersectionRatio >= 0.8) {
-            formWrapper?.classList.add('animate-pulse-once');
-            hasPulsed = true;
+    window.addEventListener('pointerdown', dismissContactFieldFocus, true);
+    window.addEventListener('click', dismissContactFieldFocus, true);
+    let observer: IntersectionObserver | undefined;
+    if (formWrapper) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!hasPulsed && entry.isIntersecting && entry.intersectionRatio >= 0.8) {
+              formWrapper?.classList.add('animate-pulse-once');
+              hasPulsed = true;
+            }
           }
-        }
-      },
-      { threshold: .88 }
-    );
-    observer.observe(formWrapper);
+        },
+        { threshold: .88 }
+      );
+      observer.observe(formWrapper);
+    }
     return () => {
-      observer.disconnect();
+      observer?.disconnect();
+      window.removeEventListener('pointerdown', dismissContactFieldFocus, true);
+      window.removeEventListener('click', dismissContactFieldFocus, true);
       if (turnstileWidgetId) turnstileWindow().turnstile?.remove?.(turnstileWidgetId);
     };
   });
