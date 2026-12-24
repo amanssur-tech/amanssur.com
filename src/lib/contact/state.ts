@@ -9,6 +9,7 @@ import { buildWeeklyDigestBatch, nextWeeklyDigestAt } from "./digest";
 import { readStringEnv } from "./runtime-env";
 import type {
   ContactStateAcceptance,
+  ContactStateAttemptResult,
   ContactStateJobInput,
   ContactStateReserveResult,
 } from "./state-types";
@@ -150,12 +151,13 @@ export class ContactState extends DurableObject<Env> {
     return `job:${id}`;
   }
 
-  private isDuplicateLocked(fingerprint: string, now: number): boolean {
+  private duplicateRetryAfter(fingerprint: string, now: number): number | null {
     const seen = this.kv().get<number>(`dup:${fingerprint}`);
-    if (typeof seen !== "number") return false;
-    if (now - seen < DUP_WINDOW_MS) return true;
+    if (typeof seen !== "number") return null;
+    const remaining = seen + DUP_WINDOW_MS - now;
+    if (remaining > 0) return Math.max(1, Math.ceil(remaining / SECOND));
     this.kv().delete(`dup:${fingerprint}`);
-    return false;
+    return null;
   }
 
   private acceptLocked(input: ContactStateAcceptance, now: number): boolean {
@@ -172,7 +174,7 @@ export class ContactState extends DurableObject<Env> {
     );
     const quota = checkLimits(accepted, now, ACCEPTED_LIMITS);
     if (!quota.allowed) return false;
-    if (this.isDuplicateLocked(input.fingerprint, now)) return false;
+    if (this.duplicateRetryAfter(input.fingerprint, now) !== null) return false;
 
     accepted.push(now);
     this.kv().put(acceptedKey, accepted);
@@ -190,7 +192,7 @@ export class ContactState extends DurableObject<Env> {
     return true;
   }
 
-  async admitAttempt(key: string): Promise<{ allowed: boolean }> {
+  async admitAttempt(key: string): Promise<ContactStateAttemptResult> {
     const now = Date.now();
     return this.mutate(() => {
       const storageKey = `attempt:${key}`;
@@ -199,7 +201,14 @@ export class ContactState extends DurableObject<Env> {
         now,
         ATTEMPT_WINDOW_MS,
       );
-      if (attempts.length >= ATTEMPT_LIMIT) return { allowed: false };
+      if (attempts.length >= ATTEMPT_LIMIT) {
+        const oldestBlocking = attempts[attempts.length - ATTEMPT_LIMIT] ?? now;
+        const retryAfter = Math.max(
+          1,
+          Math.ceil((oldestBlocking + ATTEMPT_WINDOW_MS - now) / SECOND),
+        );
+        return { allowed: false, retryAfter };
+      }
       attempts.push(now);
       this.kv().put(storageKey, attempts);
       return { allowed: true };
@@ -230,8 +239,9 @@ export class ContactState extends DurableObject<Env> {
       if (!quota.allowed) {
         return { status: "limited", retryAfter: quota.retryAfter };
       }
-      if (this.isDuplicateLocked(fingerprint, now)) {
-        return { status: "duplicate" };
+      const duplicateRetryAfter = this.duplicateRetryAfter(fingerprint, now);
+      if (duplicateRetryAfter !== null) {
+        return { status: "duplicate", retryAfter: duplicateRetryAfter };
       }
 
       const keyKey = `rate:${key}`;

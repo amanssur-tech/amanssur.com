@@ -5,6 +5,24 @@ import { isDisposableDomain } from "@/lib/antispam/disposable";
 import type { ContactFormSubmission, Reason } from "@/lib/mail/types";
 import { LANGUAGE_CODES, type Lang } from "@/lib/i18n";
 import { normalizePhone, normalizeWebsite } from "@/lib/contact/transform";
+import {
+  CONTACT_LIMITS,
+  isContactFieldName,
+  type ContactFieldErrorCode,
+  type ContactFieldErrors,
+} from "./form-contract";
+
+export class ContactValidationError extends Error {
+  readonly fields: ContactFieldErrors;
+  readonly generic: boolean;
+
+  constructor(fields: ContactFieldErrors, generic = false) {
+    super("Invalid contact form fields");
+    this.name = "ContactValidationError";
+    this.fields = fields;
+    this.generic = generic;
+  }
+}
 
 /** Extract domain from an email address; returns null if not parseable */
 export function parseDomain(addr: string): string | null {
@@ -81,21 +99,27 @@ export const ContactSchema = z
       .string()
       .trim()
       .min(1, "firstName required")
-      .max(50, "firstName too long"),
+      .max(CONTACT_LIMITS.firstName, "firstName too long"),
     lastName: z
       .string()
       .trim()
       .min(1, "lastName required")
-      .max(50, "lastName too long"),
-    email: z.email("invalid email").max(100, "email too long"),
-    phone: z.string().max(25, "phone too long").optional(),
-    company: z.string().max(100, "company too long").optional(),
-    website: z.string().max(200, "website too long").optional(),
+      .max(CONTACT_LIMITS.lastName, "lastName too long"),
+    email: z.email("invalid email").max(CONTACT_LIMITS.email, "email too long"),
+    phone: z.string().max(CONTACT_LIMITS.phone, "phone too long").optional(),
+    company: z
+      .string()
+      .max(CONTACT_LIMITS.company, "company too long")
+      .optional(),
+    website: z
+      .string()
+      .max(CONTACT_LIMITS.website, "website too long")
+      .optional(),
     message: z
       .string()
       .trim()
       .min(1, "message required")
-      .max(1000, "message too long"),
+      .max(CONTACT_LIMITS.message, "message too long"),
     reason: z.enum([
       "recruitment",
       "collaboration",
@@ -103,7 +127,11 @@ export const ContactSchema = z
       "interview",
       "other",
     ] as [Reason, ...Reason[]]),
-    subjectOther: z.string().trim().max(100, "subject too long").optional(),
+    subjectOther: z
+      .string()
+      .trim()
+      .max(CONTACT_LIMITS.subject, "subject too long")
+      .optional(),
     lang: z.enum(LANGUAGE_CODES),
     // Consent is required; the form sends "on" for a checked box, normalized in parseAndValidate.
     consent: z.string().refine((v) => v === "true", "consent required"),
@@ -115,6 +143,7 @@ export const ContactSchema = z
     if (data.contactGuard && data.contactGuard.trim() !== "") {
       ctx.addIssue({
         code: "custom",
+        path: ["contactGuard"],
         message: "Bot detected (honeypot).",
       });
     }
@@ -128,6 +157,7 @@ export const ContactSchema = z
       if (!s) {
         ctx.addIssue({
           code: "custom",
+          path: ["subjectOther"],
           message: 'Subject required for "Other".',
         });
       }
@@ -135,6 +165,45 @@ export const ContactSchema = z
   });
 
 export type ContactData = z.infer<typeof ContactSchema>;
+
+function collectFieldErrors(error: z.ZodError): {
+  fields: ContactFieldErrors;
+  generic: boolean;
+} {
+  const fields: ContactFieldErrors = {};
+  let generic = false;
+  for (const issue of error.issues) {
+    const rawField = issue.path[0];
+    if (typeof rawField !== "string" || rawField === "contactGuard") {
+      generic = true;
+      continue;
+    }
+    const field = rawField === "subjectOther" ? "subject" : rawField;
+    if (!isContactFieldName(field)) {
+      generic = true;
+      continue;
+    }
+    if (fields[field]) continue;
+    const message = issue.message.toLowerCase();
+    let code: ContactFieldErrorCode = "invalid";
+    if (
+      field === "email" &&
+      (message.includes("invalid email") || issue.code === "invalid_format")
+    ) {
+      code = "invalidEmail";
+    } else if (message.includes("too long")) {
+      code = "tooLong";
+    } else if (message.includes("required")) {
+      code = field === "consent" ? "consentRequired" : "required";
+    } else if (field === "reason") {
+      code = "invalidReason";
+    } else if (field === "consent") {
+      code = "consentRequired";
+    }
+    fields[field] = code;
+  }
+  return { fields, generic };
+}
 
 // Wrap parsing from FormData → typed ContactData.
 export function parseAndValidate(form: FormData): {
@@ -166,7 +235,8 @@ export function parseAndValidate(form: FormData): {
 
   const parsed = ContactSchema.safeParse(obj);
   if (!parsed.success) {
-    throw parsed.error;
+    const { fields, generic } = collectFieldErrors(parsed.error);
+    throw new ContactValidationError(fields, generic);
   }
   const data = parsed.data;
   return { data, lang: data.lang };

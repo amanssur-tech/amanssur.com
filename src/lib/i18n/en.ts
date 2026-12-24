@@ -87,10 +87,15 @@ export default {
         "Sorry — the server cannot take your message right now. Please try again at a later time.",
       rateLimit:
         "You’re sending messages too quickly. Please wait a moment before trying again.",
+      rateLimitRetry: "Please try again in {duration}.",
+      rateLimitSeconds: "{count} seconds",
+      rateLimitOneSecond: "1 second",
+      rateLimitMinutes: "{count} minutes",
+      rateLimitOneMinute: "1 minute",
       verificationRequired:
         "Please complete the security check before sending your message.",
-      verificationFailed:
-        "Verification failed. Please complete the security check and try again.",
+      verificationFailed: "Verification failed. Please try again.",
+      retryVerification: "Retry verification",
       enableJavaScript:
         "Please enable JavaScript in your browser to submit this form.",
       sending: "Sending...",
@@ -108,6 +113,14 @@ export default {
         "I consent to the storage & processing of my personal data in accordance with the ",
       consent2: ".",
       privacy: "Privacy Policy",
+      fieldErrors: {
+        required: "This field is required.",
+        tooLong: "This value is too long.",
+        invalidEmail: "Please enter a valid email address.",
+        invalidReason: "Please select a subject.",
+        consentRequired: "Please accept the privacy policy to continue.",
+        invalid: "Please check this value.",
+      },
     },
     autoreply: {
       subject: "Thanks for reaching out!",

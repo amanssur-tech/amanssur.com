@@ -21,7 +21,9 @@ import {
   submissionFingerprint,
   parseDomain,
   isDisposableDomainWithEnv,
+  ContactValidationError,
 } from "@/lib/contact/schema";
+import { formatRateLimitDuration } from "@/lib/contact/form-contract";
 import { handleContactMailFlow } from "@/lib/mail/mailer";
 import { verifyTurnstile } from "@/lib/contact/turnstile";
 import { readStringEnv } from "@/lib/contact/runtime-env";
@@ -138,37 +140,60 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const accept = request.headers.get("accept") ?? "";
     const wantsHtml =
       accept.includes("text/html") && !accept.includes("application/json");
-    const htmlPage = (status: number, message: string): Response => {
+    const htmlPage = (
+      status: number,
+      message: string,
+      extraHeaders: Record<string, string> = {},
+    ): Response => {
       return new Response(
         `<!doctype html><html lang="${parsedLang}" dir="${localeDir(parsedLang)}"><head><meta charset="utf-8">` +
           `<meta name="viewport" content="width=device-width,initial-scale=1">` +
           `<title>${contactCopy.fallbackTitle}</title></head><body style="font-family:system-ui,sans-serif;` +
           `max-width:36rem;margin:4rem auto;padding:0 1rem;line-height:1.6">` +
           `<p>${message}</p><p><a href="/">${contactCopy.backHome}</a></p></body></html>`,
-        { status, headers: { "Content-Type": "text/html; charset=utf-8" } },
+        {
+          status,
+          headers: {
+            "Content-Type": "text/html; charset=utf-8",
+            ...extraHeaders,
+          },
+        },
       );
     };
     const reply = (
       status: number,
       message: string,
       json?: unknown,
+      extraHeaders: Record<string, string> = {},
     ): Response =>
       wantsHtml
-        ? htmlPage(status, message)
+        ? htmlPage(status, message, extraHeaders)
         : json === undefined
-          ? new Response(message, { status })
+          ? new Response(message, { status, headers: extraHeaders })
           : new Response(JSON.stringify(json), {
               status,
-              headers: { "Content-Type": "application/json" },
+              headers: { "Content-Type": "application/json", ...extraHeaders },
             });
     const finish = (
       status: number,
       outcome: string,
       message: string,
       json?: unknown,
+      extraHeaders: Record<string, string> = {},
     ): Response => {
       recordDecision(status, outcome);
-      return reply(status, message, json);
+      return reply(status, message, json, extraHeaders);
+    };
+    const rateLimited = (outcome: string, retryAfter: number): Response => {
+      const seconds = Math.max(1, Math.ceil(retryAfter));
+      const message = formatRateLimitDuration(seconds, formI18n);
+      return finish(
+        429,
+        outcome,
+        message,
+        { ok: false, error: "rate_limit", message, retryAfter: seconds },
+        { "Retry-After": String(seconds) },
+      );
     };
 
     // Stable per-caller keys are derived before they reach the Durable Object;
@@ -179,14 +204,25 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const attempt = await contactState.admitAttempt(attemptKey);
     if (!attempt.allowed) {
       telemetry.rateLimit = "shared_attempt_limited";
-      return finish(429, "rate_limited", formI18n.rateLimit);
+      return rateLimited("rate_limited", attempt.retryAfter);
     }
     telemetry.rateLimit = "shared_attempt_allowed";
 
     let parsedData: ContactFormSubmission;
     try {
       ({ data: parsedData } = parseAndValidate(formData));
-    } catch {
+    } catch (error) {
+      if (error instanceof ContactValidationError) {
+        if (error.generic) {
+          return finish(400, "invalid", formI18n.invalid);
+        }
+        return finish(400, "invalid", formI18n.invalid, {
+          ok: false,
+          error: "validation",
+          message: formI18n.invalid,
+          errors: error.fields,
+        });
+      }
       return finish(400, "invalid", formI18n.invalid);
     }
     const rawSubmissionId = formData.get("submissionId");
@@ -261,11 +297,11 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     }
     if (reservation.status === "duplicate") {
       telemetry.rateLimit = "duplicate";
-      return finish(429, "rate_limited", formI18n.rateLimit);
+      return rateLimited("rate_limited", reservation.retryAfter);
     }
     if (reservation.status === "limited") {
       telemetry.rateLimit = "shared_limited";
-      return finish(429, "rate_limited", formI18n.rateLimit);
+      return rateLimited("rate_limited", reservation.retryAfter);
     }
     telemetry.rateLimit = "shared_allowed";
 

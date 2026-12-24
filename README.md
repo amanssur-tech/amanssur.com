@@ -24,7 +24,7 @@ Built to showcase practical work, share technical insights and make it easy to c
 - **Responsive, adaptive design:** layouts for desktop and mobile, system-aware light and dark themes, and reduced-motion support.
 - **Content-driven publishing:** Markdown collections and structured metadata power projects and articles. Markdown is rendered server-side before content reaches the browser.
 - **Optimized media:** responsive image variants, modern WebP assets, appropriate loading priorities and self-hosted fonts.
-- **Contact workflow:** server-side input validation, consent handling, abuse prevention, notification delivery and a visitor auto-reply, with support for form submissions without JavaScript.
+- **Contact workflow:** server-side input validation, consent handling, abuse prevention, Turnstile verification, notification delivery and a visitor auto-reply. JavaScript is required for the security challenge and form submission.
 
 ## Technology stack
 

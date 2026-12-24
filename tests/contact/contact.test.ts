@@ -15,6 +15,7 @@ import {
 } from "../../src/lib/contact/schema";
 import { env as workerEnv } from "./worker-env";
 import { createFakeContactState, type FakeContactState } from "./fake-state";
+import { normalizePhone } from "../../src/lib/contact/transform";
 import { handleContactMailFlow } from "../../src/lib/mail/mailer";
 import en from "../../src/lib/i18n/en";
 import de from "../../src/lib/i18n/de";
@@ -352,6 +353,14 @@ test("validation trims required fields and rejects whitespace-only values", () =
   assert.equal(parsed.data.subjectOther, "Project inquiry");
 });
 
+test("phone normalization accepts common international separators", () => {
+  assert.equal(normalizePhone("+49 (0) 171-1234567"), "+4901711234567");
+  assert.equal(normalizePhone("+1 555 0100"), "+15550100");
+  assert.equal(normalizePhone("(555) 123-4567"), "5551234567");
+  assert.equal(normalizePhone("(+49) 171 1234567"), "+491711234567");
+  assert.equal(normalizePhone("no digits"), undefined);
+});
+
 test("optional disposable-domain lookup does not warn", () => {
   assert.equal(isDisposableDomainWithEnv("example.com", {}), false);
   assert.equal(
@@ -652,6 +661,68 @@ test("attempt limit is shared and resets after a minute", async () => {
   advanceTime(60_001);
   response = await postContact("203.0.113.15", { firstName: "   " });
   assert.equal(response.status, 400);
+});
+
+test("rate-limited responses expose the actual retryAfter duration", async () => {
+  setWorkerEnv();
+  routeFetch();
+  for (let i = 0; i < 5; i += 1) {
+    await postContact("203.0.113.18", { firstName: "   " });
+  }
+  const response = await postContact("203.0.113.18", { firstName: "   " });
+  assert.equal(response.status, 429);
+  const headerSeconds = Number(response.headers.get("retry-after"));
+  assert.ok(headerSeconds > 0 && headerSeconds <= 60);
+  const payload = (await response.json()) as {
+    retryAfter?: number;
+    message?: string;
+  };
+  assert.equal(payload.retryAfter, headerSeconds);
+  assert.match(payload.message ?? "", /(second|minute)/);
+});
+
+test("contact route returns structured field errors and generic abuse responses", async () => {
+  setWorkerEnv();
+  routeFetch();
+  let response = await postContact("203.0.113.19", {
+    firstName: "   ",
+    email: "not-an-email",
+  });
+  assert.equal(response.status, 400);
+  let payload = (await response.json()) as {
+    errors?: Record<string, string>;
+  };
+  assert.equal(payload.errors?.firstName, "required");
+  assert.equal(payload.errors?.email, "invalidEmail");
+  assert.equal(calls.length, 0);
+
+  response = await postContact("203.0.113.19", {
+    reason: "other",
+    subject: "",
+  });
+  assert.equal(response.status, 400);
+  payload = (await response.json()) as { errors?: Record<string, string> };
+  assert.equal(payload.errors?.subject, "required");
+  assert.equal(calls.length, 0);
+
+  response = await postContact("203.0.113.20", { contactGuard: "filled" });
+  assert.equal(response.status, 400);
+  const body = await response.text();
+  assert.equal(body.includes("contactGuard"), false);
+  assert.equal(calls.length, 0);
+});
+
+test("contact route accepts formatted international phone input and normalizes it", async () => {
+  setWorkerEnv();
+  routeFetch();
+  const response = await postContact("203.0.113.21", {
+    phone: "+49 (0) 171-1234567",
+  });
+  assert.equal(response.status, 200);
+  const notification = relayCalls().find(
+    (call) => call.json?.smtpAccount === "form",
+  );
+  assert.match(String(notification?.json?.text), /Phone: \+4901711234567/);
 });
 
 test("blocklist rejects before turnstile and before any delivery call", async () => {

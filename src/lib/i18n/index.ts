@@ -79,8 +79,14 @@ export type TranslationSchema = {
       error: string;
       errorUnavailable: string;
       rateLimit: string;
+      rateLimitRetry: string;
+      rateLimitSeconds: string;
+      rateLimitOneSecond: string;
+      rateLimitMinutes: string;
+      rateLimitOneMinute: string;
       verificationRequired: string;
       verificationFailed: string;
+      retryVerification: string;
       enableJavaScript: string;
       sending: string;
       invalid: string;
@@ -96,6 +102,14 @@ export type TranslationSchema = {
       consent1: string;
       consent2: string;
       privacy: string;
+      fieldErrors: {
+        required: string;
+        tooLong: string;
+        invalidEmail: string;
+        invalidReason: string;
+        consentRequired: string;
+        invalid: string;
+      };
     };
     autoreply: {
       subject: string;

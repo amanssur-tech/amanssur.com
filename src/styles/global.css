@@ -119,6 +119,66 @@
          hover:text-sky-950/80 dark:hover:text-sky-100/80;
   }
 
+  .contact-field-label {
+    position: absolute;
+    inset-inline-start: 0.75rem;
+    top: 0.75rem;
+    line-height: 1.5rem;
+    pointer-events: none;
+    transition:
+      top 150ms ease,
+      font-size 150ms ease,
+      line-height 150ms ease;
+  }
+
+  .contact-field:focus-within > .contact-field-label,
+  .contact-field:has(input:not(:placeholder-shown)) > .contact-field-label,
+  .contact-field:has(textarea:not(:placeholder-shown)) > .contact-field-label,
+  .contact-field:has(input:-webkit-autofill) > .contact-field-label,
+  .contact-field:has(textarea:-webkit-autofill) > .contact-field-label,
+  .contact-field-label-raised {
+    top: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .contact-field-select > select {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+    transition:
+      padding-top 150ms ease,
+      padding-bottom 150ms ease;
+  }
+
+  .contact-field-select > svg {
+    top: 1.5rem;
+    transform: translateY(-50%);
+    transition: top 150ms ease;
+  }
+
+  .contact-field-select:focus-within > select,
+  .contact-field-select.contact-field-select-raised > select {
+    padding-top: 1.25rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .contact-field-select:focus-within > svg,
+  .contact-field-select.contact-field-select-raised > svg {
+    top: 2rem;
+  }
+
+  .contact-field-counter {
+    position: absolute;
+    top: 100%;
+    inset-inline-end: 0;
+    line-height: 1rem;
+  }
+
+  .contact-field input::placeholder,
+  .contact-field textarea::placeholder {
+    color: transparent;
+  }
+
   /* ---------------------------
    Legal Page Styles
 --------------------------- */

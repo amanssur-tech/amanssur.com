@@ -90,10 +90,16 @@ export default {
         "Entschuldigung — der Server kann deine Nachricht gerade nicht annehmen. Bitte versuche es zu einem späteren Zeitpunkt erneut.",
       rateLimit:
         "Du sendest Nachrichten zu schnell. Bitte warte einen Moment, bevor du es erneut versuchst.",
+      rateLimitRetry: "Bitte versuche es in {duration} erneut.",
+      rateLimitSeconds: "{count} Sekunden",
+      rateLimitOneSecond: "1 Sekunde",
+      rateLimitMinutes: "{count} Minuten",
+      rateLimitOneMinute: "1 Minute",
       verificationRequired:
         "Bitte schließe die Sicherheitsprüfung ab, bevor du deine Nachricht sendest.",
       verificationFailed:
-        "Überprüfung fehlgeschlagen. Bitte schließe die Sicherheitsprüfung ab und versuche es erneut.",
+        "Überprüfung fehlgeschlagen. Bitte versuche es erneut.",
+      retryVerification: "Erneut überprüfen",
       enableJavaScript:
         "Bitte aktiviere JavaScript in deinem Browser, um dieses Formular abzusenden.",
       sending: "Wird gesendet...",
@@ -110,6 +116,15 @@ export default {
         "Ich stimme der Speicherung und Verarbeitung meiner persönlichen Daten gemäß der ",
       consent2: " zu.",
       privacy: "Datenschutzerklärung",
+      fieldErrors: {
+        required: "Dieses Feld ist erforderlich.",
+        tooLong: "Dieser Wert ist zu lang.",
+        invalidEmail: "Bitte gib eine gültige E-Mail-Adresse ein.",
+        invalidReason: "Bitte wähle einen Betreff aus.",
+        consentRequired:
+          "Bitte stimme der Datenschutzerklärung zu, um fortzufahren.",
+        invalid: "Bitte überprüfe diesen Wert.",
+      },
     },
     autoreply: {
       subject: "Danke für deine Nachricht!",

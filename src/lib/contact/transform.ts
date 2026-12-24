@@ -39,18 +39,17 @@ export function normalizeWebsite(url?: string | null): string | undefined {
 }
 
 /**
- * Normalize a phone string: keep digits, spaces, and one leading "+".
- * This is intentionally light-touch and locale-agnostic.
+ * Normalize a phone string to a consistent digit form, preserving one leading plus.
+ * Common international separators (spaces, parentheses, hyphens) are accepted input
+ * but are removed so equivalent formatting hashes and displays the same.
  */
 export function normalizePhone(phone?: string | null): string | undefined {
   const s = sanitize(phone);
   if (!s) return undefined;
-  let cleaned = s
-    .replaceAll(/[^0-9+\s]/g, " ")
-    .replaceAll(/\s+/g, " ")
-    .trim();
-  cleaned = cleaned.replaceAll(/^\++/g, "+");
-  return cleaned || undefined;
+  const hasLeadingPlus = /^\s*\(?\s*\+/.test(s);
+  const digits = s.replaceAll(/\D/g, "");
+  if (!digits) return undefined;
+  return hasLeadingPlus ? `+${digits}` : digits;
 }
 
 /** Map a short lang code to a friendly name (for emails or logs). */

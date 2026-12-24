@@ -15,14 +15,17 @@ export type ContactStateJobInput = {
   acceptance?: ContactStateAcceptance;
 };
 
+export type ContactStateAttemptResult =
+  { allowed: true } | { allowed: false; retryAfter: number };
+
 export type ContactStateReserveResult =
   | { status: "allowed" }
   | { status: "accepted" }
-  | { status: "duplicate" }
+  | { status: "duplicate"; retryAfter: number }
   | { status: "limited"; retryAfter: number };
 
 export type ContactStateRpc = {
-  admitAttempt(key: string): Promise<{ allowed: boolean }>;
+  admitAttempt(key: string): Promise<ContactStateAttemptResult>;
   reserveSubmission(
     key: string,
     fingerprint: string,
