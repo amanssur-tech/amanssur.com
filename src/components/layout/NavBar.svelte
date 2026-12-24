@@ -55,6 +55,7 @@
     // A new gesture invalidates any left-over click guard from a previous tap.
     clearOutsideClickGuard();
     if (!menuOpen || isInsideMenu(event.target)) return;
+    event.preventDefault();
     // Mobile browsers may not synthesize click for taps on non-interactive
     // page content; pointerdown is the reliable outside-tap signal.
     menuOpen = false;

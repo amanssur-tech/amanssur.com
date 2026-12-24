@@ -40,6 +40,9 @@ OUT="project_contents.txt"
   find . -type f \
     ! -path "*/node_modules/*" \
     ! -path "*/dist/*" \
+    ! -path "*/scripts/*" \
+    ! -path "*/tests/*" \
+    ! -path "*/.blocklist/*" \
     ! -path "*/.git/*" \
     ! -path "*/.local/*" \
     ! -path "*/.astro/*" \
@@ -51,6 +54,7 @@ OUT="project_contents.txt"
     ! -name ".*" \
     ! -name "package-lock.json" \
     ! -name "pnpm-lock.yaml" \
+    ! -name "disposable-domains.ts" \
     ! -name "*.svg" \
     ! -name "*.jpg" \
     ! -name "*.webp" \
