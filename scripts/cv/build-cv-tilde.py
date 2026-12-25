@@ -23,7 +23,7 @@ Licence
 -------
 The outline is derived from Syne by Bonjour Monde (SIL OFL 1.1), which permits
 modification and redistribution. The family is renamed CvTilde and the licence note
-ships alongside the generated file as public/fonts/cv-tilde.LICENSE.txt.
+lives with the other font notices in public/fonts/licenses/cv-tilde.LICENSE.txt.
 """
 
 from pathlib import Path

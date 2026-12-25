@@ -7,7 +7,7 @@
   const lang = getLanguageStore();
 
   let hero = getProps('en', 'hero');
-  const heroDims = dimensionsFor('/images/hero-photo.webp');
+  const heroDims = dimensionsFor('/images/home/hero-photo.webp');
 
   $: hero = getProps($lang, 'hero');
 </script>
@@ -32,8 +32,8 @@
       <!-- Fade the three cropped edges. Tailwind's mask utilities emit the WebKit-prefixed
            declarations; keep the standard composite important so it wins where both exist. -->
       <img
-        src="/images/hero-photo.webp"
-        srcset={srcsetFor('/images/hero-photo.webp') ?? undefined}
+        src="/images/home/hero-photo.webp"
+        srcset={srcsetFor('/images/home/hero-photo.webp') ?? undefined}
         sizes="320px"
         width={heroDims?.width}
         height={heroDims?.height}

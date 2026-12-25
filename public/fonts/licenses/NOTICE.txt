@@ -29,12 +29,12 @@ Syne
   Copyright 2019 The Syne Project Authors
   (https://gitlab.com/bonjour-monde/fonderie/syne-typeface)
   Upstream: https://gitlab.com/bonjour-monde/fonderie/syne-typeface
-  Files: Syne-Variable.ttf, Syne.css
+  Files: Syne-Variable.woff2, Syne.css
 
 CvTilde
   Tilde outline derived from Syne (SIL OFL 1.1) by Bonjour Monde.
-  See cv-tilde.LICENSE.txt in the parent folder.
-  Files: cv-tilde.ttf
+  See cv-tilde.LICENSE.txt in this folder.
+  Files: cv-tilde.woff2
 
 The OFL permits embedding and redistribution of the font software as long as the
 copyright notice and this licence travel with it, the fonts are not sold on their

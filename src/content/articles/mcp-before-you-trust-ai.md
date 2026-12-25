@@ -5,10 +5,10 @@ lang: en
 publishedAt: 2026-12-08
 tags: ["MCP", "AI", "Architecture"]
 published: true
-cover: /articles/mcp-before-you-trust-ai/cover.webp
+cover: /images/articles/mcp-before-you-trust-ai/cover.webp
 ---
 
-<figure class="article-cover"><img data-eager src="/articles/mcp-before-you-trust-ai/cover.webp" alt="An amber signal passes through glass frames from an AI component to three enterprise system modules." /></figure>
+<figure class="article-cover"><img data-eager src="/images/articles/mcp-before-you-trust-ai/cover.webp" alt="An amber signal passes through glass frames from an AI component to three enterprise system modules." /></figure>
 
 _The renewal briefing looked good._
 
@@ -28,7 +28,7 @@ An application programming interface (API) lets one piece of software work with 
 
 This is where the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/specification/2026-07-28) can help. Let’s say you want to connect Claude to HubSpot. Instead of having your team develop an integration with the HubSpot API, you can use the existing [HubSpot MCP connector](https://knowledge.hubspot.com/integrations/set-up-and-use-the-hubspot-connector-for-claude), sign in to your account and grant the necessary permissions. Much of the integration work has already been done for you.
 
-<img src="/articles/mcp-before-you-trust-ai/api-comparison.svg" alt="An AI assistant connects to a CRM directly through its API or uses named tools provided by an MCP server." class="adapts" />
+<img src="/images/articles/mcp-before-you-trust-ai/api-comparison.svg" alt="An AI assistant connects to a CRM directly through its API or uses named tools provided by an MCP server." class="adapts" />
 
 A CRM's MCP server could offer separate tools for looking up deals, changing their stage or finding customer contacts. Each tool describes what it does and what information it needs. What's nice is that the AI application can work with these tools in the same way it works with tools from other MCP servers.
 
@@ -83,7 +83,7 @@ An employee might be allowed to read a support ticket, but that doesn't necessar
 
 Back to Northstar. The account owner has spoken to the support team and is happy to move the deal forward. Before the assistant changes anything, he should see the account, its current stage and the proposed one. If something doesn't look right, he can catch it before the assistant touches the CRM.
 
-<figure class="diagram"><a href="/articles/mcp-before-you-trust-ai/review-card.svg"><img class="adapts" src="/articles/mcp-before-you-trust-ai/review-card.svg" alt="A CRM review card shows Northstar Components deal REN-4821, a proposed change from Review to Negotiation, and the authorized account owner requirement for version v42." /></a><figcaption>What the account owner sees before approving the change.</figcaption></figure>
+<figure class="diagram"><a href="/images/articles/mcp-before-you-trust-ai/review-card.svg"><img class="adapts" src="/images/articles/mcp-before-you-trust-ai/review-card.svg" alt="A CRM review card shows Northstar Components deal REN-4821, a proposed change from Review to Negotiation, and the authorized account owner requirement for version v42." /></a><figcaption>What the account owner sees before approving the change.</figcaption></figure>
 
 Having permission to update deals isn't the same as approving a particular change. We need to keep a record of which deal he was looking at, which version he saw and exactly what he agreed to change. Before updating the deal, the MCP tool needs to check that the approval covers this change, is still valid and that the account owner still has permission to make it.
 
@@ -93,7 +93,7 @@ I'd also want the team to have somewhere they can look up what tools are running
 
 ## What This Looks Like in Practice
 
-<figure class="diagram"><a href="/articles/mcp-before-you-trust-ai/architecture.svg"><img class="adapts" src="/articles/mcp-before-you-trust-ai/architecture.svg" alt="Three clients in the renewal assistant host connect directly over MCP to CRM, Usage and Support servers. The servers check user, tenant, record and field access, then connect through a CRM API, Structured Query Language (SQL) and an internal support API. The host handles approval and audit logging spans the workflow." /></a><figcaption>The host manages approvals, each server checks access, and audit logs record what happens along the way.</figcaption></figure>
+<figure class="diagram"><a href="/images/articles/mcp-before-you-trust-ai/architecture.svg"><img class="adapts" src="/images/articles/mcp-before-you-trust-ai/architecture.svg" alt="Three clients in the renewal assistant host connect directly over MCP to CRM, Usage and Support servers. The servers check user, tenant, record and field access, then connect through a CRM API, Structured Query Language (SQL) and an internal support API. The host handles approval and audit logging spans the workflow." /></a><figcaption>The host manages approvals, each server checks access, and audit logs record what happens along the way.</figcaption></figure>
 
 Behind the scenes, the CRM and support servers still call the existing APIs. The usage server uses SQL to look up Northstar's product usage in the data warehouse. We haven't had to change how those systems work just to let the AI assistant use them.
 

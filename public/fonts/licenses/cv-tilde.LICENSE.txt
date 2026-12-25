@@ -1,4 +1,4 @@
-cv-tilde.ttf
+cv-tilde.woff2
 
 A one-glyph typeface used to render the ASCII tilde (U+007E) in the CV.
 The outline is derived from Syne (U+02DC) by Bonjour Monde, scaled to the proportions of

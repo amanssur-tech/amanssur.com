@@ -62,7 +62,7 @@
     <div class="mx-auto max-w-5xl px-5 py-10 md:py-12 lg:py-24 grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-6 lg:gap-12 items-center">
       <div class="relative flex justify-center lg:justify-start">
         <img
-          src="/images/about.svg"
+          src="/images/home/about.svg"
           alt=""
           width="560"
           height="420"

@@ -24,11 +24,11 @@ tmd notes.md --to pdf -o notes.pdf
 
 ابزار `tmd` ابتدا محتوای فایل را آماده می‌کند و دو فایل CSS را برای تنظیم ظاهر سند به کار می‌برد. سپس با استفاده از Pandoc و WeasyPrint فایل `notes.pdf` را می‌سازد.
 
-<a href="/images/projects/tree-markdown/tree-render.webp"><img src="/images/projects/tree-markdown/tree-render.webp" alt="ساختار پروژه با فولدرهای آبی، علامت باز و بسته کردن هر فولدر و خط‌های نقطه‌چین که جای فایل‌ها را در هر سطح نشان می‌دهند" /></a>
+<a href="/images/projects/tree-markdown/render.webp"><img src="/images/projects/tree-markdown/render.webp" alt="ساختار پروژه با فولدرهای آبی، علامت باز و بسته کردن هر فولدر و خط‌های نقطه‌چین که جای فایل‌ها را در هر سطح نشان می‌دهند" /></a>
 
 _برای این نمونه، فهرست فایل‌ها و فولدرهای خود پروژه را به برنامه دادم. در نسخهٔ HTML می‌توان هر فولدر را جداگانه باز و بسته کرد._
 
-<a href="/images/projects/tree-markdown/tree-pdf.webp"><img src="/images/projects/tree-markdown/tree-pdf.webp" alt="عنوان سند و همان فهرست درختی فایل‌ها و فولدرها در نسخهٔ PDF" /></a>
+<a href="/images/projects/tree-markdown/pdf.webp"><img src="/images/projects/tree-markdown/pdf.webp" alt="عنوان سند و همان فهرست درختی فایل‌ها و فولدرها در نسخهٔ PDF" /></a>
 
 _همان فهرست پس از اجرای `tmd --to pdf`. در نسخهٔ PDF هم نشانه‌های کنار فولدرها دیده می‌شوند، اما در این‌جا فقط جنبهٔ ظاهری دارند و با کلیک روی آن‌ها چیزی باز یا بسته نمی‌شود._
 

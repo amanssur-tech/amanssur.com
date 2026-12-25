@@ -22,19 +22,19 @@ export type CvHtml = {
 
 // Icon map for replacing bolded labels with icons
 const iconMap: Record<string, string> = {
-  "**Location:**": "/icons/location.svg",
-  "**Standort:**": "/icons/location.svg",
-  "**Email:**": "/icons/email.svg",
-  "**E-Mail:**": "/icons/email.svg",
-  "**Phone:**": "/icons/phone.svg",
-  "**Telefon:**": "/icons/phone.svg",
-  "**Website:**": "/icons/website.svg",
-  "**LinkedIn:**": "/icons/linkedin.svg",
-  "**GitHub:**": "/icons/github.svg",
-  "**موقعیت:**": "/icons/location.svg",
-  "**ایمیل:**": "/icons/email.svg",
-  "**تلیفون:**": "/icons/phone.svg",
-  "**ویب‌سایت:**": "/icons/website.svg",
+  "**Location:**": "/images/cv/icons/location.svg",
+  "**Standort:**": "/images/cv/icons/location.svg",
+  "**Email:**": "/images/cv/icons/email.svg",
+  "**E-Mail:**": "/images/cv/icons/email.svg",
+  "**Phone:**": "/images/cv/icons/phone.svg",
+  "**Telefon:**": "/images/cv/icons/phone.svg",
+  "**Website:**": "/images/cv/icons/website.svg",
+  "**LinkedIn:**": "/images/cv/icons/linkedin.svg",
+  "**GitHub:**": "/images/cv/icons/github.svg",
+  "**موقعیت:**": "/images/cv/icons/location.svg",
+  "**ایمیل:**": "/images/cv/icons/email.svg",
+  "**تلیفون:**": "/images/cv/icons/phone.svg",
+  "**ویب‌سایت:**": "/images/cv/icons/website.svg",
 };
 
 export function buildCvHtml(language: Lang): CvHtml {

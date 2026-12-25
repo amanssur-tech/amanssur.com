@@ -77,7 +77,7 @@ Production is deployed through **Cloudflare Workers Builds** from the Git reposi
 
 The source code is available under the [MIT License](LICENSE).
 
-The site's logo, imagery, personal branding and other protected assets are **not** covered by the MIT License. They remain the property of Amanullah Manssur and require explicit written permission for reuse. See [LICENSE-ASSETS.md](LICENSE-ASSETS.md) for the applicable terms. Third-party components and fonts retain their respective licenses.
+The site's logo, imagery, personal branding and other protected assets are **not** covered by the MIT License. They remain the property of Amanullah Manssur and require explicit written permission for reuse. See [LICENSE-ASSETS.md](LICENSE-ASSETS.md) for the applicable terms. Third-party components and [fonts](public/fonts/licenses/NOTICE.txt) retain their respective licenses.
 
 ---
 

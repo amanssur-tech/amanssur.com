@@ -12,7 +12,7 @@ A private n8n form is the only way in, so every request arrives in the same shap
 
 A second workflow runs once a day, reads every open case, and sends a reminder when one has stalled.
 
-<a href="/images/projects/case-intake-automation/case-intake-form.webp"><img src="/images/projects/case-intake-automation/case-intake-form.webp" alt="The private intake form: requester name, email, source, summary, details, requested-by date, category hint and attachment URL" class="form-shot" /></a>
+<a href="/images/projects/case-intake-automation/form.webp"><img src="/images/projects/case-intake-automation/form.webp" alt="The private intake form: requester name, email, source, summary, details, requested-by date, category hint and attachment URL" class="form-shot" /></a>
 
 _Eight fields, four required. That was the minimum I needed to classify and route a request. Anything missing gets flagged instead of guessed._
 
@@ -38,7 +38,7 @@ Priority and completeness are separate fields. An urgent request with no detail 
 
 An explicit hint also beats a keyword, even across categories. Picking Data wins over the word invoice.
 
-[![The intake workflow](/images/projects/case-intake-automation/case-intake-canvas.webp)](/images/projects/case-intake-automation/case-intake-canvas.webp)
+[![The intake workflow](/images/projects/case-intake-automation/canvas.webp)](/images/projects/case-intake-automation/canvas.webp)
 
 _Form, normalisation, classification, case store, Slack card. The notes on the canvas are the reasoning, kept next to the logic._
 
@@ -63,11 +63,11 @@ The table caught a real bug too. My first version treated "no requested date" as
 
 Timing: submit to Slack took 1.5 to 3.8 seconds across thirteen recorded runs, median 2.4. Almost all of it is the two API calls.
 
-[![Case rows in Google Sheets](/images/projects/case-intake-automation/case-intake-sheet.webp)](/images/projects/case-intake-automation/case-intake-sheet.webp)
+[![Case rows in Google Sheets](/images/projects/case-intake-automation/sheet.webp)](/images/projects/case-intake-automation/sheet.webp)
 
 _The six cases as stored. The same row the reminder sweep reads the next day, and the same ID that shows up in Slack._
 
-<a href="/images/projects/case-intake-automation/case-intake-slack.webp"><img src="/images/projects/case-intake-automation/case-intake-slack.webp" alt="The Slack notification" class="slack-shot" /></a>
+<a href="/images/projects/case-intake-automation/slack.webp"><img src="/images/projects/case-intake-automation/slack.webp" alt="The Slack notification" class="slack-shot" /></a>
 
 _Owner, priority, status, requester and the routing reason, as posted._
 
@@ -75,7 +75,7 @@ _Owner, priority, status, requester and the routing reason, as posted._
 
 A notification isn't follow-through. The second workflow runs at 09:00, reads the open cases, and reminds when a case waits on the requester, when a High case has been open more than a day, or when any case is open more than three days.
 
-[![The follow-up workflow](/images/projects/case-intake-automation/case-intake-followup.webp)](/images/projects/case-intake-automation/case-intake-followup.webp)
+[![The follow-up workflow](/images/projects/case-intake-automation/follow-up.webp)](/images/projects/case-intake-automation/follow-up.webp)
 
 _The reminder goes out first, and the record is written only once Slack has accepted it. The third attempt is an escalation, not another nudge._
 

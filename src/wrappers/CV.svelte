@@ -76,8 +76,8 @@
     <div class="cv-inner">
       {#if showPhoto}
         <img
-          src="/images/cv-photo.webp"
-          srcset={srcsetFor('/images/cv-photo.webp') ?? undefined}
+          src="/images/cv/cv-photo.webp"
+          srcset={srcsetFor('/images/cv/cv-photo.webp') ?? undefined}
           sizes="274px"
           alt="Amanullah Manssur"
           class="cv-photo"

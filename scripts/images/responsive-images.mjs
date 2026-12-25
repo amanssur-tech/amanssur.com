@@ -13,21 +13,21 @@ const MANIFEST = join(ROOT, "src/lib/image-manifest.json");
 // every raster image the site actually renders (OG images and favicons excluded:
 // they are fetched by crawlers at a fixed size and must not be resized)
 const SOURCES = [
-  "/images/projects/case-intake-automation/case-intake-automation.webp",
-  "/images/projects/viz-dashboard/viz-dashboard.webp",
-  "/images/projects/tree-markdown/before-after.webp",
-  "/images/projects/case-intake-automation/case-intake-canvas.webp",
-  "/images/projects/case-intake-automation/case-intake-followup.webp",
-  "/images/projects/case-intake-automation/case-intake-form.webp",
-  "/images/projects/case-intake-automation/case-intake-sheet.webp",
-  "/images/projects/case-intake-automation/case-intake-slack.webp",
-  "/images/projects/tree-markdown/tree-pdf.webp",
-  "/images/projects/tree-markdown/tree-render.webp",
-  "/images/projects/viz-dashboard/viz-case-studies.webp",
-  "/images/projects/viz-dashboard/viz-line-chart.webp",
-  "/articles/mcp-before-you-trust-ai/cover.webp",
-  "/images/hero-photo.webp",
-  "/images/cv-photo.webp",
+  "/images/projects/case-intake-automation/cover.webp",
+  "/images/projects/viz-dashboard/cover.webp",
+  "/images/projects/tree-markdown/cover.webp",
+  "/images/projects/case-intake-automation/canvas.webp",
+  "/images/projects/case-intake-automation/follow-up.webp",
+  "/images/projects/case-intake-automation/form.webp",
+  "/images/projects/case-intake-automation/sheet.webp",
+  "/images/projects/case-intake-automation/slack.webp",
+  "/images/projects/tree-markdown/pdf.webp",
+  "/images/projects/tree-markdown/render.webp",
+  "/images/projects/viz-dashboard/case-studies.webp",
+  "/images/projects/viz-dashboard/line-chart.webp",
+  "/images/articles/mcp-before-you-trust-ai/cover.webp",
+  "/images/home/hero-photo.webp",
+  "/images/cv/cv-photo.webp",
 ];
 
 // a candidate width is only generated when it is meaningfully smaller than the

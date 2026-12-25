@@ -38,8 +38,7 @@ export const projectMeta = z.record(z.string(), Project).parse({
     tech: ["n8n", "Google Sheets", "Slack", "JavaScript", "Workflow Design"],
     liveUrl: "https://amanssur.com/projects/case-intake-automation",
     repoUrl: "https://github.com/amanssur-tech",
-    heroImage:
-      "/images/projects/case-intake-automation/case-intake-automation.webp",
+    heroImage: "/images/projects/case-intake-automation/cover.webp",
     hideLiveUrl: true,
     hideRepoUrl: true,
     published: true,
@@ -96,7 +95,7 @@ export const projectMeta = z.record(z.string(), Project).parse({
       "fa-AF": "مشاهدهٔ افزونه در VS Code Marketplace",
     },
     repoUrl: "https://github.com/amanssur-tech/tree-markdown-parser",
-    heroImage: "/images/projects/tree-markdown/before-after.webp",
+    heroImage: "/images/projects/tree-markdown/cover.webp",
     published: true,
     copy: {
       en: {
@@ -148,7 +147,7 @@ export const projectMeta = z.record(z.string(), Project).parse({
     ],
     liveUrl: "https://viz.amanssur.com",
     repoUrl: "https://github.com/amanssur-tech/d3-visualizations",
-    heroImage: "/images/projects/viz-dashboard/viz-dashboard.webp",
+    heroImage: "/images/projects/viz-dashboard/cover.webp",
     published: true,
     copy: {
       en: {

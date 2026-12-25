@@ -12,11 +12,11 @@ The current set runs from a bar chart comparing counts across cities to a parall
 
 Every page carries the same shell: English and German, light and dark.
 
-<a href="/images/projects/viz-dashboard/viz-case-studies.webp"><img src="/images/projects/viz-dashboard/viz-case-studies.webp" alt="The case study library: a grid of cards, each with a different chart preview, a description and tags" /></a>
+<a href="/images/projects/viz-dashboard/case-studies.webp"><img src="/images/projects/viz-dashboard/case-studies.webp" alt="The case study library: a grid of cards, each with a different chart preview, a description and tags" /></a>
 
 _The library. Each card is a self-contained study; the set grows by adding a route, not by editing the others._
 
-<a href="/images/projects/viz-dashboard/viz-line-chart.webp"><img src="/images/projects/viz-dashboard/viz-line-chart.webp" alt="A line chart of two series over six years, with a legend, a shared y-axis and a marker at every annual value" /></a>
+<a href="/images/projects/viz-dashboard/line-chart.webp"><img src="/images/projects/viz-dashboard/line-chart.webp" alt="A line chart of two series over six years, with a legend, a shared y-axis and a marker at every annual value" /></a>
 
 _One of the studies: a line chart over six years, with a legend, a shared y-axis and a marker at each annual value._
 

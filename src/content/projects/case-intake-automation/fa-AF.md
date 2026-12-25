@@ -16,7 +16,7 @@
 
 برای پیگیری، روند جداگانه‌ای ساختم که روزی یک‌بار تمام درخواست‌های باز را بررسی می‌کند و هر جا که لازم باشد، پیام یادآوری می‌فرستد.
 
-<a href="/images/projects/case-intake-automation/case-intake-form.webp"><img src="/images/projects/case-intake-automation/case-intake-form.webp" alt="فورم خصوصی ثبت درخواست با هشت خانه برای نام درخواست‌کننده، ایمیل، منبع درخواست، خلاصه، جزئیات، تاریخ مورد نظر، موضوع پیشنهادی و لینک فایل ضمیمه" class="form-shot" /></a>
+<a href="/images/projects/case-intake-automation/form.webp"><img src="/images/projects/case-intake-automation/form.webp" alt="فورم خصوصی ثبت درخواست با هشت خانه برای نام درخواست‌کننده، ایمیل، منبع درخواست، خلاصه، جزئیات، تاریخ مورد نظر، موضوع پیشنهادی و لینک فایل ضمیمه" class="form-shot" /></a>
 
 _فورم هشت خانه دارد که پُر کردن چهار خانهٔ آن الزامی است. با همین چهار مورد می‌توانم موضوع درخواست و مسئول رسیدگی به آن را تعیین کنم. اگر معلوماتی کم باشد، سیستم به‌جای حدس زدن، کمبود آن را نشان می‌دهد._
 
@@ -48,7 +48,7 @@ _فورم هشت خانه دارد که پُر کردن چهار خانهٔ آن
 
 حالا اولویت و وضعیت را جداگانه ثبت می‌کنم. به این ترتیب، مسئول رسیدگی در همان نگاه اول می‌بیند که اولویت درخواست «بالا» است و در عین حال، برای ادامهٔ کار «در انتظار معلومات» است.
 
-[![مراحل دریافت، دسته‌بندی و ثبت درخواست در n8n و فرستادن پیام به Slack](/images/projects/case-intake-automation/case-intake-canvas.webp)](/images/projects/case-intake-automation/case-intake-canvas.webp)
+[![مراحل دریافت، دسته‌بندی و ثبت درخواست در n8n و فرستادن پیام به Slack](/images/projects/case-intake-automation/canvas.webp)](/images/projects/case-intake-automation/canvas.webp)
 
 _از دریافت فورم و یکسان‌سازی معلومات تا دسته‌بندی، ثبت درخواست و فرستادن پیام به Slack. در کنار هر مرحله یادداشت کرده‌ام که چرا آن را به این شکل طراحی کردم._
 
@@ -75,11 +75,11 @@ _از دریافت فورم و یکسان‌سازی معلومات تا دست�
 
 **از فرستادن فورم تا دریافت پیام در Slack چقدر وقت می‌گذشت؟** در ۱۳ باری که زمان را ثبت کردم، این فاصله بین ۱٫۵ و ۳٫۸ ثانیه بود. میانهٔ زمان ثبت‌شده ۲٫۴ ثانیه بود. تقریباً تمام این وقت صرف دو فراخوانی API می‌شد.
 
-[![شش درخواست آزمایشی و نتایج دسته‌بندی آن‌ها در Google Sheets](/images/projects/case-intake-automation/case-intake-sheet.webp)](/images/projects/case-intake-automation/case-intake-sheet.webp)
+[![شش درخواست آزمایشی و نتایج دسته‌بندی آن‌ها در Google Sheets](/images/projects/case-intake-automation/sheet.webp)](/images/projects/case-intake-automation/sheet.webp)
 
 _هر شش درخواست در Google Sheets ثبت شده‌اند. سیستم روز بعد برای پیگیری به همین سطرها مراجعه می‌کند. شمارهٔ هر درخواست را در پیام Slack هم می‌توان دید._
 
-<a href="/images/projects/case-intake-automation/case-intake-slack.webp"><img src="/images/projects/case-intake-automation/case-intake-slack.webp" alt="کارت درخواست در Slack با نام مسئول رسیدگی، اولویت، وضعیت و دلیل ارجاع" class="slack-shot" /></a>
+<a href="/images/projects/case-intake-automation/slack.webp"><img src="/images/projects/case-intake-automation/slack.webp" alt="کارت درخواست در Slack با نام مسئول رسیدگی، اولویت، وضعیت و دلیل ارجاع" class="slack-shot" /></a>
 
 _در پیام Slack نام درخواست‌کننده، مسئول رسیدگی، اولویت، وضعیت و دلیل سپردن درخواست به آن بخش دیده می‌شود._
 
@@ -93,7 +93,7 @@ _در پیام Slack نام درخواست‌کننده، مسئول رسیدگ�
 - بیش از یک روز از ثبت درخواستی با اولویت بالا گذشته و درخواست هنوز باز است.
 - درخواست، با هر اولویتی، بیش از سه روز باز مانده است.
 
-[![مراحل بررسی روزانهٔ درخواست‌های باز، فرستادن پیام و ثبت پیگیری در n8n](/images/projects/case-intake-automation/case-intake-followup.webp)](/images/projects/case-intake-automation/case-intake-followup.webp)
+[![مراحل بررسی روزانهٔ درخواست‌های باز، فرستادن پیام و ثبت پیگیری در n8n](/images/projects/case-intake-automation/follow-up.webp)](/images/projects/case-intake-automation/follow-up.webp)
 
 _سیستم نخست پیام را می‌فرستد و پس از آن‌که Slack دریافت پیام را تأیید کرد، پیگیری را ثبت می‌کند. بار سوم، موضوع برای رسیدگی به سطح بالاتر ارجاع می‌شود._
 

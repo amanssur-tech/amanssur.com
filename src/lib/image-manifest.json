@@ -1,89 +1,89 @@
 {
-  "/images/projects/case-intake-automation/case-intake-automation.webp": {
+  "/images/projects/case-intake-automation/cover.webp": {
     "width": 1671,
     "height": 941,
     "variants": [360, 720, 1080, 1440],
-    "jpeg": "/images/projects/case-intake-automation/case-intake-automation.jpg"
+    "jpeg": "/images/projects/case-intake-automation/cover.jpg"
   },
-  "/images/projects/viz-dashboard/viz-dashboard.webp": {
+  "/images/projects/viz-dashboard/cover.webp": {
     "width": 1672,
     "height": 941,
     "variants": [360, 720, 1080, 1440],
-    "jpeg": "/images/projects/viz-dashboard/viz-dashboard.jpg"
+    "jpeg": "/images/projects/viz-dashboard/cover.jpg"
   },
-  "/images/projects/tree-markdown/before-after.webp": {
+  "/images/projects/tree-markdown/cover.webp": {
     "width": 1585,
     "height": 992,
     "variants": [360, 720, 1080],
-    "jpeg": "/images/projects/tree-markdown/before-after.jpg"
+    "jpeg": "/images/projects/tree-markdown/cover.jpg"
   },
-  "/images/projects/case-intake-automation/case-intake-canvas.webp": {
+  "/images/projects/case-intake-automation/canvas.webp": {
     "width": 1600,
     "height": 1000,
     "variants": [360, 720, 1080],
     "jpeg": null
   },
-  "/images/projects/case-intake-automation/case-intake-followup.webp": {
+  "/images/projects/case-intake-automation/follow-up.webp": {
     "width": 1600,
     "height": 1000,
     "variants": [360, 720, 1080],
     "jpeg": null
   },
-  "/images/projects/case-intake-automation/case-intake-form.webp": {
+  "/images/projects/case-intake-automation/form.webp": {
     "width": 880,
     "height": 2078,
     "variants": [360, 720],
     "jpeg": null
   },
-  "/images/projects/case-intake-automation/case-intake-sheet.webp": {
+  "/images/projects/case-intake-automation/sheet.webp": {
     "width": 1400,
     "height": 442,
     "variants": [360, 720, 1080],
     "jpeg": null
   },
-  "/images/projects/case-intake-automation/case-intake-slack.webp": {
+  "/images/projects/case-intake-automation/slack.webp": {
     "width": 1400,
     "height": 1204,
     "variants": [360, 720, 1080],
     "jpeg": null
   },
-  "/images/projects/tree-markdown/tree-pdf.webp": {
+  "/images/projects/tree-markdown/pdf.webp": {
     "width": 1792,
     "height": 2128,
     "variants": [360, 720, 1080, 1440],
     "jpeg": null
   },
-  "/images/projects/tree-markdown/tree-render.webp": {
+  "/images/projects/tree-markdown/render.webp": {
     "width": 1792,
     "height": 1327,
     "variants": [360, 720, 1080, 1440],
     "jpeg": null
   },
-  "/images/projects/viz-dashboard/viz-case-studies.webp": {
+  "/images/projects/viz-dashboard/case-studies.webp": {
     "width": 1792,
     "height": 2168,
     "variants": [360, 720, 1080, 1440],
     "jpeg": null
   },
-  "/images/projects/viz-dashboard/viz-line-chart.webp": {
+  "/images/projects/viz-dashboard/line-chart.webp": {
     "width": 1792,
     "height": 1242,
     "variants": [360, 720, 1080, 1440],
     "jpeg": null
   },
-  "/articles/mcp-before-you-trust-ai/cover.webp": {
+  "/images/articles/mcp-before-you-trust-ai/cover.webp": {
     "width": 1200,
     "height": 800,
     "variants": [360, 720],
-    "jpeg": "/articles/mcp-before-you-trust-ai/cover.jpg"
+    "jpeg": "/images/articles/mcp-before-you-trust-ai/cover.jpg"
   },
-  "/images/hero-photo.webp": {
+  "/images/home/hero-photo.webp": {
     "width": 900,
     "height": 1200,
     "variants": [360, 720],
     "jpeg": null
   },
-  "/images/cv-photo.webp": {
+  "/images/cv/cv-photo.webp": {
     "width": 550,
     "height": 550,
     "variants": [360],
