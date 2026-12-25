@@ -25,7 +25,8 @@ If you become aware of any copyright infringement, please notify me accordingly.
 All applicable rights in logos, monograms, icons, brand graphics and other visual identity assets associated with this website are reserved by their respective rights holders. These assets are expressly excluded from the open-source and content-sharing licenses granted by me, unless explicitly stated otherwise. Except as permitted by applicable law or expressly authorised under a separate license, no permission is granted to use, reproduce, modify, distribute or otherwise exploit these assets without the prior written consent of the respective rights holder.
 
 <!-- legal:privacy -->
-***
+
+---
 
 ## Privacy Policy
 

@@ -72,9 +72,7 @@
      crop the tail; clicking the figure opens the whole thing in the lightbox.
      Short figures are untouched by the cap. */
   .prose img {
-    max-height: 700px;
-    object-fit: cover;
-    object-position: top center;
+    @apply max-h-[700px] object-cover object-[center_top];
   }
 
   /* The fade is applied at runtime only to images the cap crops, so a short chart
@@ -86,25 +84,22 @@
 
   /* the Slack feed has short lines and reads better inset than at column width */
   .prose img.slack-shot {
-    max-width: 730px;
-    margin-inline: auto;
+    @apply max-w-[730px] mx-auto;
   }
 
   /* Small diagrams keep their designed size: stretched to the full column an SVG
      makes its own labels absurdly large. Their caption travels with them, so it
      cannot drift out to the full column's left edge. */
   .prose img.diagram {
-    max-width: 560px;
-    margin-inline: auto;
+    @apply max-w-[560px] mx-auto;
   }
 
   .prose figure.diagram {
-    max-width: 560px;
-    margin: 1.75rem auto;
+    @apply max-w-[560px] mx-auto my-7;
   }
 
   .prose figure.diagram img {
-    margin: 0;
+    @apply m-0;
   }
 
   .prose figure.diagram figcaption {
@@ -113,11 +108,11 @@
 
   /* The cover sits directly under the divider as the article's opening image. */
   .prose figure.article-cover {
-    margin: 0 0 1.75rem;
+    @apply mt-0 mx-0 mb-7;
   }
 
   .prose figure.article-cover img {
-    margin: 0;
+    @apply m-0;
   }
 
   /* In dark mode a white screenshot glares. Dip the whole image slightly: enough
@@ -162,7 +157,7 @@
   }
 
   .prose tbody td {
-    @apply px-3.5 py-2.5 align-top border-b border-black/[0.07] dark:border-white/8;
+    @apply px-3.5 py-2.5 align-top border-b border-black/7 dark:border-white/8;
   }
 
   .prose tbody tr:last-child td {
@@ -191,51 +186,7 @@
 
   /* article images open in place, not in a new tab */
   .prose a img {
-    cursor: zoom-in;
-  }
-
-  .article-lightbox {
-    @apply fixed inset-0 z-100 flex h-full w-full items-center justify-center p-6;
-    background: rgba(9, 9, 11, 0.93);
-    backdrop-filter: blur(3px);
-    /* native <dialog>: the UA gives it width/height fit-content, which would
-       shrink the backdrop to the image, and its own border and margins */
-    border: 0;
-    margin: 0;
-    max-width: none;
-    max-height: none;
-  }
-
-  /* The UA hides a closed dialog, but the author-level `display: flex` above
-     would win over that UA rule, so restate it with a dialog-specific selector. */
-  dialog.article-lightbox:not([open]) {
-    display: none;
-  }
-
-  /* the overlay already paints its own background */
-  dialog.article-lightbox::backdrop {
-    background: transparent;
-  }
-
-  .article-lightbox img {
-    @apply h-auto w-auto max-h-[88vh] max-w-[92vw] rounded-xl;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
-  }
-
-  /* A vector has no useful intrinsic pixel size, so scale it up instead of
-     opening at its document width; enlarging the diagram is the point. */
-  .article-lightbox img[src$=".svg"] {
-    width: min(92vw, 1100px);
-    height: auto;
-  }
-
-  .article-lightbox__close {
-    @apply absolute inset-e-5 top-5 flex h-11 w-11 items-center justify-center rounded-full text-2xl leading-none text-white transition;
-    background: rgba(255, 255, 255, 0.12);
-  }
-
-  .article-lightbox__close:hover {
-    background: rgba(255, 255, 255, 0.22);
+    @apply cursor-zoom-in;
   }
 }
 

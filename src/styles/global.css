@@ -65,9 +65,7 @@
 
 @layer base {
   body {
-    @apply font-sans antialiased bg-white text-black dark:bg-zinc-900 dark:text-gray-100;
-    hyphens: auto;
-    overflow-wrap: break-word;
+    @apply font-sans antialiased bg-white text-black dark:bg-zinc-900 dark:text-gray-100 hyphens-auto wrap-break-word;
   }
 
   h1,
@@ -78,14 +76,7 @@
   input:not([type="checkbox"]):not([type="radio"]),
   textarea,
   select {
-    @apply appearance-none opacity-100 text-gray-800 dark:text-gray-200 bg-white dark:bg-black/60 placeholder:text-gray-500 dark:placeholder:text-gray-400;
-    background-image: none;
-  }
-
-  /* LTR technical fields keep typed values LTR while their localized placeholders follow the RTL form's reading direction. */
-  html[dir="rtl"] #contact input[dir="ltr"]::placeholder {
-    text-align: right;
-    unicode-bidi: plaintext;
+    @apply appearance-none opacity-100 text-gray-800 dark:text-gray-200 bg-white dark:bg-black/60 placeholder:text-gray-500 dark:placeholder:text-gray-400 bg-none;
   }
 
   input[type="checkbox"] {
@@ -111,6 +102,20 @@
   /* The CV uses a narrower Latin font; stretch icons to match. RTL keeps the
      same sheet geometry but swaps the display face for Vazirmatn. */
   --cv-fix-scale: scaleX(calc(10 / 9));
+
+  --animate-pulse-once: pulse-once 800ms ease-out 400ms forwards;
+
+  @keyframes pulse-once {
+    0% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(1.05);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
 }
 
 /* ---------------------------
@@ -171,18 +176,6 @@
     top: 2rem;
   }
 
-  .contact-field-counter {
-    position: absolute;
-    top: 100%;
-    inset-inline-end: 0;
-    line-height: 1rem;
-  }
-
-  .contact-field input::placeholder,
-  .contact-field textarea::placeholder {
-    color: transparent;
-  }
-
   /* ---------------------------
    Legal Page Styles
 --------------------------- */
@@ -237,19 +230,6 @@
          hover:text-sky-950/80 dark:hover:text-sky-100/80;
     }
   }
-
-  .privacy-wrapper {
-    @apply scroll-mt-20;
-  }
-  .impressum-wrapper {
-    @apply scroll-mt-20;
-    .pnote {
-      @apply m-0 leading-[1.4] text-[80%];
-    }
-    .pemail {
-      @apply mb-[0.3rem];
-    }
-  }
 }
 
 /* ---------------------------
@@ -257,45 +237,11 @@
 --------------------------- */
 
 @layer utilities {
-  /* Make animations ease and linger longer at the ends */
-  @keyframes linger-pulse {
-    0%,
-    15% {
-      opacity: 1;
-    }
-    40% {
-      opacity: 0;
-    }
-    60% {
-      opacity: 0;
-    }
-    85%,
-    100% {
-      opacity: 1;
-    }
-  }
-
-  @keyframes pulse-once {
-    0% {
-      transform: scale(1);
-    }
-    40% {
-      transform: scale(1.05);
-    }
-    100% {
-      transform: scale(1);
-    }
-  }
-
   /* Arabic-script words join letter to letter; wide tracking tears them apart. */
   :lang(fa-AF) [class~="tracking-wide"],
   :lang(fa-AF) [class~="tracking-[0.25em]"],
   :lang(fa-AF) [class~="tracking-[0.3em]"],
   :lang(fa-AF) [class~="tracking-[0.08em]"] {
     letter-spacing: 0;
-  }
-
-  .animate-pulse-once {
-    animation: pulse-once 600ms ease-out forwards;
   }
 }

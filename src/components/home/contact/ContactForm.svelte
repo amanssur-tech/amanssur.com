@@ -328,8 +328,7 @@
   <h2 class="text-4xl font-bold mb-6">{heading}</h2>
   <p class="text-lg text-gray-700 dark:text-gray-300 mb-10">{paragraph}</p>
 
-  <div bind:this={formWrapper} class="bg-slate-200 dark:bg-gray-900 p-4 sm:p-6 rounded-xl shadow-md dark:shadow-zinc-400/20 border border-gray-200 dark:border-zinc-700/25"
-    style="animation-duration: .8s; animation-delay: 400ms;">
+  <div bind:this={formWrapper} class="bg-slate-200 dark:bg-gray-900 p-4 sm:p-6 rounded-xl shadow-md dark:shadow-zinc-400/20 border border-gray-200 dark:border-zinc-700/25">
     {#if !submitted}
       {#if errorMessage}
         <p id="contact-error" class="text-red-500 font-medium mb-2" transition:fade aria-live="polite"> {errorMessage} </p>

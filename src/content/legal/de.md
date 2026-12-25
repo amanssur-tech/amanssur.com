@@ -25,7 +25,8 @@ Sollten Sie auf eine Urheberrechtsverletzung aufmerksam werden, bitte ich um ein
 Alle Rechte an Logos, Monogrammen, Icons, Markengrafiken und sonstigen visuellen Identitätselementen dieser Website bleiben bei den jeweiligen Rechteinhabern. Diese Elemente sind ausdrücklich von den von mir erteilten Open-Source- und Inhaltslizenzen ausgenommen, soweit nicht ausdrücklich anders angegeben. Soweit nicht nach anwendbarem Recht oder aufgrund einer gesonderten Lizenz ausdrücklich erlaubt, wird keine Erlaubnis erteilt, diese Elemente ohne vorherige schriftliche Zustimmung des jeweiligen Rechteinhabers zu verwenden, zu vervielfältigen, zu verändern, zu verbreiten oder anderweitig zu verwerten.
 
 <!-- legal:privacy -->
-***
+
+---
 
 ## Datenschutzerklärung
 

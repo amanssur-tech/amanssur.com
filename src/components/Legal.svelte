@@ -27,7 +27,7 @@
   <div class="legal-container relative max-w-4xl mx-auto px-6 text-base leading-7 text-gray-700 dark:text-gray-300">
     <h1>{impressum.title}</h1>
 
-    <div class="impressum-wrapper">
+    <div class="scroll-mt-20">
       <div class="impressum-container">
         <h2 id="impressum" tabindex="-1">{impressum.heading}</h2>
 
@@ -38,11 +38,11 @@
             Richard-Bertram-Str. 60<br />
             50321 Brühl, Germany
           </p>
-          <p class="pemail">
+          <p class="mb-[0.3rem]">
             {impressum.email}: 
             impressum@amanssur.com
           </p>
-          <p class="pnote">
+          <p class="m-0 leading-[1.4] text-[80%]">
           <em>
               {impressum.note}
               <a class="nav-hover underline" href={impressum.form.href}>{impressum.form.name}</a>{impressum.noteAfter}.)
@@ -59,7 +59,7 @@
       </div>
     </div>
 
-    <div class="privacy-wrapper" id={privacyID}>
+    <div class="scroll-mt-20" id={privacyID}>
       <div class="privacy-container ">
         <div class="privacy-content">
         {@html privacyIntro}

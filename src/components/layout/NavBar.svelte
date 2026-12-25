@@ -203,8 +203,7 @@
             <span
               class="pointer-events-none absolute -inset-x-2.5 -inset-y-1.5 rounded-[9px]
                      bg-gray-900/5 transition-opacity duration-200 ease-in-out
-                     dark:bg-white/7"
-              style:opacity={active === keyFor(link.href) ? '1' : '0'}
+                     dark:bg-white/7 {active === keyFor(link.href) ? 'opacity-100' : 'opacity-0'}"
               aria-hidden="true"
             ></span>
             <span class="relative">{link.name}</span>
@@ -262,8 +261,8 @@
             >
               <span
                 class="pointer-events-none absolute inset-0 rounded-xl bg-gray-900/5
-                       transition-opacity duration-200 ease-in-out dark:bg-white/7"
-                style:opacity={isActive ? '1' : '0'}
+                       transition-opacity duration-200 ease-in-out dark:bg-white/7
+                       {isActive ? 'opacity-100' : 'opacity-0'}"
                 aria-hidden="true"
               ></span>
               <span class="relative">{link.name}</span>

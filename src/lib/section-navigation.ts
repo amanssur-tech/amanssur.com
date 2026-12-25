@@ -63,7 +63,9 @@ export function createSectionNavigation(
     }
     contentRoot = root;
 
-    const nodes = Array.from(root.querySelectorAll<HTMLElement>(headingSelector));
+    const nodes = Array.from(
+      root.querySelectorAll<HTMLElement>(headingSelector),
+    );
     const used = new Set<string>();
     for (const element of document.querySelectorAll<HTMLElement>("[id]")) {
       if (!nodes.includes(element) && element.id) used.add(element.id);
@@ -137,7 +139,12 @@ export function createSectionNavigation(
         const hashId = sectionIdFromHash();
         const element = hashId ? document.getElementById(hashId) : null;
         const bounds = element?.getBoundingClientRect();
-        if (hashId && bounds && bounds.bottom > 0 && bounds.top < window.innerHeight) {
+        if (
+          hashId &&
+          bounds &&
+          bounds.bottom > 0 &&
+          bounds.top < window.innerHeight
+        ) {
           current = hashId;
         }
       }
@@ -176,13 +183,24 @@ export function createSectionNavigation(
     if (!preferSelectedHash) return;
     if (event.type === "keydown") {
       const key = (event as KeyboardEvent).key;
-      if (!["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(key)) {
+      if (
+        ![
+          "ArrowUp",
+          "ArrowDown",
+          "PageUp",
+          "PageDown",
+          "Home",
+          "End",
+          " ",
+        ].includes(key)
+      ) {
         return;
       }
       const target = event.target as HTMLElement | null;
       if (
         target &&
-        (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+        (target.isContentEditable ||
+          ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
       ) {
         return;
       }
@@ -194,7 +212,12 @@ export function createSectionNavigation(
   }
 
   function start(): void {
-    if (started || typeof window === "undefined" || typeof document === "undefined") return;
+    if (
+      started ||
+      typeof window === "undefined" ||
+      typeof document === "undefined"
+    )
+      return;
     started = true;
 
     contentRoot = document.querySelector<HTMLElement>(options.contentSelector);
@@ -204,7 +227,9 @@ export function createSectionNavigation(
       attachContentObserver(contentRoot);
     } else {
       findObserver = new MutationObserver(() => {
-        const found = document.querySelector<HTMLElement>(options.contentSelector);
+        const found = document.querySelector<HTMLElement>(
+          options.contentSelector,
+        );
         if (!found) return;
         findObserver?.disconnect();
         findObserver = null;
@@ -219,7 +244,9 @@ export function createSectionNavigation(
     window.addEventListener("resize", handleWindowResize, { passive: true });
     window.addEventListener("hashchange", handleHashChange);
     window.addEventListener("wheel", handleUserScrollInput, { passive: true });
-    window.addEventListener("touchmove", handleUserScrollInput, { passive: true });
+    window.addEventListener("touchmove", handleUserScrollInput, {
+      passive: true,
+    });
     window.addEventListener("keydown", handleUserScrollInput);
     scheduleUpdate();
   }

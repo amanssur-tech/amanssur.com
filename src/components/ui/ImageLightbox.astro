@@ -50,16 +50,26 @@ const lightboxLabels = Object.fromEntries(
 
       const t = labels();
       dialog = document.createElement('dialog');
-      dialog.className = 'article-lightbox';
+      // Native <dialog> hides when closed and gives it fit-content sizing; keep
+      // display:flex only while open and reset the UA box so the overlay fills
+      // the viewport. The overlay paints its own background, so ::backdrop is clear.
+      dialog.className =
+        'article-lightbox fixed inset-0 z-100 m-0 flex h-full max-h-none w-full max-w-none items-center justify-center border-0 bg-[rgba(9,9,11,0.93)] p-6 backdrop-blur-[3px] [&:not([open])]:hidden [&::backdrop]:bg-transparent';
       dialog.setAttribute('aria-label', alt || t.dialog);
 
       const img = document.createElement('img');
       img.src = src;
       img.alt = alt || '';
+      // A vector has no useful intrinsic pixel size, so scale it up instead of
+      // opening at its document width; enlarging the diagram is the point.
+      img.className =
+        'h-auto max-h-[88vh] max-w-[92vw] rounded-xl shadow-[0_30px_80px_rgba(0,0,0,0.55)] ' +
+        (/\.svg$/i.test(src) ? 'w-[min(92vw,1100px)]' : 'w-auto');
 
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'article-lightbox__close';
+      button.className =
+        'article-lightbox__close absolute inset-e-5 top-5 flex h-11 w-11 items-center justify-center rounded-full bg-white/12 text-2xl leading-none text-white transition [&:hover]:bg-white/22';
       button.setAttribute('aria-label', t.close);
       button.textContent = '\u00d7';
       button.addEventListener('click', close);

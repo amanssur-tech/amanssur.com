@@ -30,13 +30,13 @@
   /* Pin the wrapper to the sheet's native width so container units resolve against
      the sheet rather than the page box. */
   body.cv .cv-scale-wrapper {
-    width: 1055px;
+    @apply w-[1055px];
     margin: 0;
   }
 
   body.cv .cv-container {
     @apply block;
-    width: 1055px; /* raw: print utilities are unavailable here */
+    @apply w-[1055px];
     height: auto;
     container-type: inline-size;
     margin: 0;
@@ -287,7 +287,7 @@
       text-align: end;
       padding-inline-start: 1em;
       font-style: normal;
-      word-spacing: 0.1em;
+      @apply [word-spacing:0.1em];
       color: #525252; /* secondary: dates and locations */
     }
     /* the education label is the first strong in its paragraph, so it would otherwise

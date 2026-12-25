@@ -10,9 +10,9 @@ export function revealFeaturedCard(node: HTMLElement, index: number) {
   const visibilitySafetyFactor = 0.85;
 
   if (
-    typeof window === 'undefined' ||
-    !('IntersectionObserver' in window) ||
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    typeof window === "undefined" ||
+    !("IntersectionObserver" in window) ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
   ) {
     return;
   }
@@ -28,19 +28,20 @@ export function revealFeaturedCard(node: HTMLElement, index: number) {
   // Suppress that one style change, then restore the class-driven transition.
   const withoutTransition = (apply: () => void) => {
     const previousTransition = node.style.transition;
-    node.style.transition = 'none';
+    node.style.transition = "none";
     apply();
     void node.offsetWidth;
     node.style.transition = previousTransition;
   };
 
-  const setVisible = () => withoutTransition(() => {
-    node.style.opacity = '1';
-    node.style.transform = '';
-  });
+  const setVisible = () =>
+    withoutTransition(() => {
+      node.style.opacity = "1";
+      node.style.transform = "";
+    });
 
   withoutTransition(() => {
-    node.style.opacity = '0';
+    node.style.opacity = "0";
     node.style.transform = `translateY(${distance}px)`;
   });
 
@@ -49,33 +50,33 @@ export function revealFeaturedCard(node: HTMLElement, index: number) {
     revealed = true;
     observer?.disconnect();
     if (resizeHandler) {
-      window.removeEventListener('resize', resizeHandler);
+      window.removeEventListener("resize", resizeHandler);
       resizeHandler = undefined;
     }
 
-    if (!animate || typeof node.animate !== 'function') {
+    if (!animate || typeof node.animate !== "function") {
       setVisible();
       return;
     }
 
     // The grid reflows, so stagger by column: cards sharing a row keep one
     // beat, while a one-column layout starts every card together.
-    const columns = window.matchMedia('(min-width: 64rem)').matches
+    const columns = window.matchMedia("(min-width: 64rem)").matches
       ? 3
-      : window.matchMedia('(min-width: 40rem)').matches
+      : window.matchMedia("(min-width: 40rem)").matches
         ? 2
         : 1;
 
     animation = node.animate(
       [
         { opacity: 0, transform: `translateY(${distance}px)` },
-        { opacity: 1, transform: 'translateY(0)' },
+        { opacity: 1, transform: "translateY(0)" },
       ],
       {
         duration,
         delay: (index % columns) * stagger,
-        easing: 'ease-in-out',
-        fill: 'both',
+        easing: "ease-in-out",
+        fill: "both",
       },
     );
     animation.onfinish = () => {
@@ -91,7 +92,7 @@ export function revealFeaturedCard(node: HTMLElement, index: number) {
     animation = null;
     setVisible();
   };
-  node.addEventListener('focusin', onFocus);
+  node.addEventListener("focusin", onFocus);
 
   // Very tall cards may never reach the fixed visibility threshold.
   // Dynamically clamp the threshold to ensure the reveal remains
@@ -109,7 +110,8 @@ export function revealFeaturedCard(node: HTMLElement, index: number) {
         if (
           entries.some(
             (entry) =>
-              entry.isIntersecting && entry.intersectionRatio >= effectiveThreshold,
+              entry.isIntersecting &&
+              entry.intersectionRatio >= effectiveThreshold,
           )
         ) {
           show(true);
@@ -123,17 +125,17 @@ export function revealFeaturedCard(node: HTMLElement, index: number) {
   resizeHandler = () => {
     if (!revealed) observe();
   };
-  window.addEventListener('resize', resizeHandler);
+  window.addEventListener("resize", resizeHandler);
   observe();
 
   return {
     destroy() {
       observer?.disconnect();
-      if (resizeHandler) window.removeEventListener('resize', resizeHandler);
-      node.removeEventListener('focusin', onFocus);
+      if (resizeHandler) window.removeEventListener("resize", resizeHandler);
+      node.removeEventListener("focusin", onFocus);
       animation?.cancel();
-      node.style.opacity = '';
-      node.style.transform = '';
+      node.style.opacity = "";
+      node.style.transform = "";
     },
   };
 }

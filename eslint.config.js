@@ -42,8 +42,9 @@ export default [
       parser: svelteParser,
       parserOptions: {
         parser: tseslint.parser,
-        extraFileExtensions: [".svelte"],
-        project: "./tsconfig.json",
+        // Svelte type checking belongs to svelte-check. Attaching parserOptions.project
+        // here would make ESLint require .svelte files in a TypeScript project that
+        // TypeScript cannot include, producing parsing diagnostics in the editor.
       },
       globals: {
         ...globals.browser,

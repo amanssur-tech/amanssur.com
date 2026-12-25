@@ -1,6 +1,6 @@
 @reference "./global.css";
 /* ---------------------------
-   Special print-only logic; some raw properties cannot be Tailwind-fied
+   Special print-only logic for the local CV test routes.
 --------------------------- */
 
 @media print {
@@ -20,7 +20,7 @@
 
   body.cv .cv-container {
     @apply block;
-    width: 1055px; /* raw: print utilities are unavailable here */
+    @apply w-[1055px];
     height: auto;
     container-type: inline-size;
     margin: 0;
@@ -43,7 +43,7 @@
     @apply shadow-md shadow-gray-300/70 dark:shadow-gray-600 border border-gray-200/60 dark:border-zinc-600/25;
     @apply aspect-[1/1.4142857143] max-w-[97%] min-w-[50%] my-[2em] mx-auto px-[.5em] py-[3.6em];
     @apply flex flex-col justify-start overflow-x-auto;
-    width: 1055px;
+    @apply w-[1055px];
     container-type: inline-size;
     container-name: cv;
   }
@@ -193,10 +193,9 @@
       @apply mt-[.8em];
     }
 
-    /* word-spacing stays raw: Tailwind has no utility for it. */
     p em {
       @apply float-right not-italic;
-      word-spacing: 0.1em;
+      @apply [word-spacing:0.1em];
     }
   }
 }

@@ -16,6 +16,8 @@
   // Menu order follows this list; add new languages here. Option names stay in
   // each language's own words, while the compact label matches the existing
   // EN/DE convention.
+  // Production lowers :dir(rtl) to :lang(), so each option sets its own face
+  // instead of inheriting whatever the page language applies.
   const LANGS: { code: Lang; label: string; title: string }[] = [
     { code: 'en', label: 'EN', title: 'English' },
     { code: 'de', label: 'DE', title: 'Deutsch' },
@@ -156,7 +158,7 @@
             aria-selected={l.code === current}
             on:click={() => selectLanguage(l.code)}
           >
-            <span class="font-medium {l.code === 'fa-AF' ? 'lang-name-fa' : 'font-sans'}">{l.title}</span>
+            <span class="font-medium {l.code === 'fa-AF' ? 'font-[Vazirmatn,system-ui,sans-serif]' : 'font-sans'}">{l.title}</span>
             {#if l.code === current}
               <svg
                 class="h-4 w-4 opacity-80"
@@ -184,11 +186,3 @@
   on:keydown={handleKeyDown} 
   on:blur={handleWindowBlur}
 />
-
-<style>
-  /* Production lowers :dir(rtl) to :lang(), so each option sets its own face
-     instead of inheriting whatever the page language applies. */
-  .lang-name-fa {
-    font-family: "Vazirmatn", system-ui, sans-serif;
-  }
-</style>

@@ -66,6 +66,7 @@
   </div>
 </div>
 
+<!-- Technical values stay dir="ltr"; the Dari placeholder follows the form's RTL reading direction. -->
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
   <div class="contact-field relative text-start">
     <label for="email" class="contact-field-label text-gray-500 dark:text-gray-400">{form.email}</label>
@@ -77,7 +78,7 @@
       dir="ltr"
       maxlength={CONTACT_LIMITS.email}
       placeholder={form.email}
-      class="w-full px-3 pt-5 pb-1 rounded placeholder:text-transparent aria-invalid:ring-2 aria-invalid:ring-red-500"
+      class="w-full px-3 pt-5 pb-1 rounded placeholder:text-transparent aria-invalid:ring-2 aria-invalid:ring-red-500 {lang === 'fa-AF' ? 'placeholder:text-right placeholder:[unicode-bidi:plaintext]' : ''}"
       aria-invalid={fieldErrors.email ? 'true' : undefined}
       aria-describedby={fieldErrors.email ? 'email-error' : undefined}
       required
@@ -97,7 +98,7 @@
       type="tel"
       inputmode="tel"
       placeholder={form.phone}
-      class="w-full px-3 pt-5 pb-1 rounded placeholder:text-transparent aria-invalid:ring-2 aria-invalid:ring-red-500"
+      class="w-full px-3 pt-5 pb-1 rounded placeholder:text-transparent aria-invalid:ring-2 aria-invalid:ring-red-500 {lang === 'fa-AF' ? 'placeholder:text-right placeholder:[unicode-bidi:plaintext]' : ''}"
       aria-invalid={fieldErrors.phone ? 'true' : undefined}
       aria-describedby={fieldErrors.phone ? 'phone-error' : undefined}
     />
@@ -136,7 +137,7 @@
       type="url"
       inputmode="url"
       placeholder={form.website}
-      class="w-full px-3 pt-5 pb-1 rounded placeholder:text-transparent aria-invalid:ring-2 aria-invalid:ring-red-500"
+      class="w-full px-3 pt-5 pb-1 rounded placeholder:text-transparent aria-invalid:ring-2 aria-invalid:ring-red-500 {lang === 'fa-AF' ? 'placeholder:text-right placeholder:[unicode-bidi:plaintext]' : ''}"
       aria-invalid={fieldErrors.website ? 'true' : undefined}
       aria-describedby={fieldErrors.website ? 'website-error' : undefined}
       on:blur={(e) => {
@@ -247,6 +248,6 @@
     <p id="message-error" class="mt-1 text-start text-xs text-red-500">{fieldErrorText('message')}</p>
   {/if}
   {#if messageLength >= MESSAGE_COUNTER_THRESHOLD}
-    <p id="message-counter" class="contact-field-counter text-xs tabular-nums text-gray-500 dark:text-gray-400">{formatCount(messageLength)} / {formatCount(CONTACT_LIMITS.message)}</p>
+    <p id="message-counter" class="absolute top-full inset-e-0 leading-4 text-xs tabular-nums text-gray-500 dark:text-gray-400">{formatCount(messageLength)} / {formatCount(CONTACT_LIMITS.message)}</p>
   {/if}
 </div>
