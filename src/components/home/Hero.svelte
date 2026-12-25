@@ -1,11 +1,10 @@
 <script lang="ts">
   import { dimensionsFor, srcsetFor } from '../../lib/responsive';
   import { getProps } from '../../lib/i18n';
-  import { getContext } from 'svelte';
-  import type { Lang } from '../../lib/i18n';
-  import type { Writable } from 'svelte/store';
+  import { getLanguageStore } from '../../lib/lang-context';
 
-  const lang = getContext('lang') as Writable<Lang>;
+
+  const lang = getLanguageStore();
 
   let hero = getProps('en', 'hero');
   const heroDims = dimensionsFor('/images/hero-photo.webp');

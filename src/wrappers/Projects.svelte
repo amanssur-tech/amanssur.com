@@ -1,13 +1,12 @@
 <script lang="ts">
-  import { getContext } from 'svelte';
-  import { getProps, type Lang } from '../lib/i18n';
-  import type { Writable } from 'svelte/store';
+  import { getProps } from '../lib/i18n';
   import ProjectCard from '../components/projects/ProjectCard.svelte';
   import { getProjectMeta } from '../content/projects';
   import type { ProjectSummary } from '../lib/summaries';
+  import { getLanguageStore } from '../lib/lang-context';
 
   export let projects: ProjectSummary[] = [];
-  const lang = getContext('lang') as Writable<Lang>;
+  const lang = getLanguageStore();
 
   let workCopy = getProps('en', 'work');
   let projectCopy = getProps('en', 'projects');

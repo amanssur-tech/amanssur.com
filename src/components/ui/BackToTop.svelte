@@ -1,10 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { fly } from 'svelte/transition';
-  import { getContext } from 'svelte';
-  import { getProps, type Lang } from '../../lib/i18n';
-  import type { Writable } from 'svelte/store';
-  const lang = getContext('lang') as Writable<Lang>;
+  import { getProps } from '../../lib/i18n';
+  import { getLanguageStore } from '../../lib/lang-context';
+
+  const lang = getLanguageStore();
   let bttID = getProps('en', 'ui').backToTop;
   $: bttID = getProps($lang, 'ui').backToTop;
 

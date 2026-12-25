@@ -1,16 +1,15 @@
 <script lang="ts">
-  import { getContext } from 'svelte';
   import type { CollectionEntry } from 'astro:content';
   import { getProps, type Lang } from '../lib/i18n';
-  import type { Writable } from 'svelte/store';
   import { getProjectMeta } from '../content/projects';
   import { SIZES, dimensionsFor, srcsetFor } from '../lib/responsive';
   import SectionNavigator from '../components/ui/SectionNavigator.svelte';
+  import { getLanguageStore } from '../lib/lang-context';
 
   export let projectEntry: CollectionEntry<'projects'> | null = null;
   export let bodyHtmlByLang: Record<Lang, string> = { en: '', de: '', 'fa-AF': '' };
 
-  const lang = getContext('lang') as Writable<Lang>;
+  const lang = getLanguageStore();
   let workCopy = getProps('en', 'work');
   let ui = getProps('en', 'ui');
   $: workCopy = getProps($lang, 'work');

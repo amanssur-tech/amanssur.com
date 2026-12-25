@@ -1,8 +1,7 @@
 <script lang="ts">
-  import { getContext } from 'svelte';
-  import type { Writable } from 'svelte/store';
   import { SIZES, srcsetFor } from '../../lib/responsive';
-  import { getProps, type Lang } from '../../lib/i18n';
+  import { getProps } from '../../lib/i18n';
+  import { getLanguageStore } from '../../lib/lang-context';
 
   export let slug: string;
   export let title: string;
@@ -10,7 +9,7 @@
   export let heroImage: string;
   export let tech: string[] = [];
 
-  const lang = getContext('lang') as Writable<Lang>;
+  const lang = getLanguageStore();
   let ui = getProps('en', 'ui');
   $: ui = getProps($lang, 'ui');
 

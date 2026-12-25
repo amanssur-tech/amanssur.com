@@ -1,9 +1,8 @@
 <script lang="ts">
-    import { getContext } from 'svelte';
-    import { getProps } from '../lib/i18n';
-    import type { Lang } from '../lib/i18n';
-    import type { Writable } from 'svelte/store';
-    const lang = getContext('lang') as Writable<Lang>;
+  import { getProps } from '../lib/i18n';
+  import { getLanguageStore } from '../lib/lang-context';
+
+    const lang = getLanguageStore();
     let notFound = getProps('en', 'notFound');
     $: notFound = getProps($lang, 'notFound');
 </script>

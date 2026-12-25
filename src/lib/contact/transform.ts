@@ -47,7 +47,15 @@ export function normalizePhone(phone?: string | null): string | undefined {
   const s = sanitize(phone);
   if (!s) return undefined;
   const hasLeadingPlus = /^\s*\(?\s*\+/.test(s);
-  const digits = s.replaceAll(/\D/g, "");
+  // Convert Persian and Arabic-Indic numerals before stripping separators.
+  const digits = s
+    .replaceAll(/[\u0660-\u0669]/g, (digit) =>
+      String(digit.charCodeAt(0) - 0x0660),
+    )
+    .replaceAll(/[\u06f0-\u06f9]/g, (digit) =>
+      String(digit.charCodeAt(0) - 0x06f0),
+    )
+    .replaceAll(/\D/g, "");
   if (!digits) return undefined;
   return hasLeadingPlus ? `+${digits}` : digits;
 }

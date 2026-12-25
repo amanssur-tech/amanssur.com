@@ -1,10 +1,10 @@
 <script lang="ts">
-  import type { TranslationSchema, Lang } from '../../lib/i18n';
+  import type { TranslationSchema } from '../../lib/i18n';
   import { getProps } from '../../lib/i18n';
-  import { getContext, onMount } from 'svelte';
-  import type { Writable } from 'svelte/store';
+  import { onMount } from 'svelte';
+  import { getLanguageStore } from '../../lib/lang-context';
 
-  const lang = getContext('lang') as Writable<Lang>;
+  const lang = getLanguageStore();
   let about = getProps('en', 'about') as TranslationSchema['about'];
 
   $: about = getProps($lang, 'about') as TranslationSchema['about'];

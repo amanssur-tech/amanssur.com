@@ -1,11 +1,10 @@
 <script lang="ts">
-  import { getContext } from 'svelte';
-  import type { Writable } from 'svelte/store';
   import { getProps, localeDir, type Lang } from '../../lib/i18n';
   import { setLangCookie } from '../../lib/lang';
+  import { getLanguageStore } from '../../lib/lang-context';
   export let extraClasses: string = "";
 
-  const lang = getContext('lang') as Writable<Lang>;
+  const lang = getLanguageStore();
   let current: Lang = 'en';
   let buttonTitle = getProps('en', 'ui').changeLanguage;
   let listLabel = getProps('en', 'ui').language;

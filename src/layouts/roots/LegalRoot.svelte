@@ -1,6 +1,6 @@
 <script lang="ts">
   import RootBase from '../RootBase.svelte';
-  import Legal from '../../wrappers/Legal.svelte';
+  import Legal from '../../components/Legal.svelte';
   import type { Lang } from '../../lib/i18n';
   import type { LocalizedHtml } from '../../lib/legal-html';
 

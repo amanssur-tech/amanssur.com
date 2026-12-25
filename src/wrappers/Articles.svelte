@@ -1,13 +1,12 @@
 <script lang="ts">
-  import { getContext } from 'svelte';
-  import type { Writable } from 'svelte/store';
-  import { getProps, type Lang } from '../lib/i18n';
+  import { getProps } from '../lib/i18n';
   import ArticleCard from '../components/articles/ArticleCard.svelte';
   import { formatArticleDate, languageName } from '../lib/articles';
   import type { ArticleSummary } from '../lib/summaries';
+  import { getLanguageStore } from '../lib/lang-context';
 
   export let articles: ArticleSummary[] = [];
-  const lang = getContext('lang') as Writable<Lang>;
+  const lang = getLanguageStore();
 
   let copy = getProps('en', 'articles');
   // `prs`, `fa` and every `fa-*` region name the same authored Persian prose, so

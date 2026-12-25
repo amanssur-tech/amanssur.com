@@ -1,17 +1,16 @@
 <script lang="ts">
-  import { getContext } from 'svelte';
-  import type { Writable } from 'svelte/store';
-  import { getProps, localeDir, type Lang } from '../lib/i18n';
+  import { getProps, localeDir } from '../lib/i18n';
   import SectionNavigator from '../components/ui/SectionNavigator.svelte';
   import {
     formatArticleDate,
     type ArticleEntry,
   } from '../lib/articles';
+  import { getLanguageStore } from '../lib/lang-context';
 
   export let articleEntry: ArticleEntry | null = null;
   export let articleHtml: string = '';
   export let minutes: number = 0;
-  const lang = getContext('lang') as Writable<Lang>;
+  const lang = getLanguageStore();
 
   let copy = getProps('en', 'articles');
   $: copy = getProps($lang, 'articles');

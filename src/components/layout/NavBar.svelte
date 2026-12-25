@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { getContext, onMount, onDestroy } from 'svelte';
-  import { getProps, type Lang } from '../../lib/i18n';
-  import type { Writable } from 'svelte/store';
+  import { onMount, onDestroy } from 'svelte';
+  import { getProps } from '../../lib/i18n';
   import LanguageToggle from '../ui/LanguageToggle.svelte';
+  import { getLanguageStore } from '../../lib/lang-context';
 
-  const lang = getContext('lang') as Writable<Lang>;
+  const lang = getLanguageStore();
 
   let sitename = '';
   let links: { name: string; href: string }[] = [];

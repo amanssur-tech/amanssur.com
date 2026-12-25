@@ -725,6 +725,26 @@ test("contact route accepts formatted international phone input and normalizes i
   assert.match(String(notification?.json?.text), /Phone: \+4901711234567/);
 });
 
+test("contact route preserves Dari and Arabic-Indic digits in phone numbers", async () => {
+  for (const phone of [
+    "+۹۳ ۷۰۰ ۰۰۰ ۰۰۰",
+    "+٩٣ ٧٠٠ ٠٠٠ ٠٠٠",
+    "+93 ۷۰۰ ۰۰۰ ۰۰۰",
+  ]) {
+    setWorkerEnv();
+    routeFetch();
+    const response = await postContact("203.0.113.21", {
+      lang: "fa-AF",
+      phone,
+    });
+    assert.equal(response.status, 200);
+    const notification = relayCalls().find(
+      (call) => call.json?.smtpAccount === "form",
+    );
+    assert.match(String(notification?.json?.text), /Phone: \+93700000000/);
+  }
+});
+
 test("blocklist rejects before turnstile and before any delivery call", async () => {
   const fake = setWorkerEnv({
     CONTACT_BLOCKLIST: JSON.stringify({ emails: ["blocked@example.org"] }),
@@ -1248,11 +1268,15 @@ test("contact code has no legacy relay queue or per-isolate limiter", () => {
   assert.match(state, /transactionSync/);
   assert.equal(existsSync(path.resolve("workers/mail-queue.ts")), false);
   const formSource = readFileSync(
-    path.resolve("src/components/home/ContactForm.svelte"),
+    path.resolve("src/components/home/contact/ContactForm.svelte"),
+    "utf8",
+  );
+  const fieldsSource = readFileSync(
+    path.resolve("src/components/home/contact/ContactFields.svelte"),
     "utf8",
   );
   assert.match(
-    formSource,
+    fieldsSource,
     /<noscript>[\s\S]*?name="subject"[\s\S]*?<\/noscript>/,
   );
   assert.match(formSource, /name="submissionId"/);

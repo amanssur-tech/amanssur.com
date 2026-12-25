@@ -1,13 +1,12 @@
 <script lang="ts">
   import { srcsetFor } from '../lib/responsive';
-  import { getContext } from 'svelte';
   import { getProps } from '../lib/i18n';
   import type { Lang } from '../lib/i18n';
-  import type { Writable } from 'svelte/store';
   import type { CvHtml } from '../lib/cv-html';
+  import { getLanguageStore } from '../lib/lang-context';
 
   export let cvHtml: Record<Lang, CvHtml>;
-  const lang = getContext('lang') as Writable<Lang>;
+  const lang = getLanguageStore();
   const defaultCv = getProps('en', 'cv');
   let cvContent = defaultCv;
   let ui = getProps('en', 'ui');
