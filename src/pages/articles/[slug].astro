@@ -4,7 +4,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleDetailRoot from '../../layouts/roots/ArticleDetailRoot.svelte';
 import { renderProse } from '../../lib/markdown';
 import { SIZES } from '../../lib/responsive';
-import { resolveLang } from '../../lib/i18n/lang';
 import { translations } from '../../lib/i18n';
 import { getCollection } from 'astro:content';
 import { articleKey, readingMinutes } from '../../lib/articles';
@@ -19,9 +18,7 @@ if (!article || !article.data.published) {
   return Astro.rewrite('/404');
 }
 
-const lang =
-  Astro.locals.lang ??
-  resolveLang({ cookies: Astro.cookies, acceptLanguage: Astro.request.headers.get('accept-language') });
+const lang = Astro.locals.lang;
 
 const copy = translations[lang].articles;
 const articleHtml = renderProse(article.body ?? '', { sizes: SIZES.article });

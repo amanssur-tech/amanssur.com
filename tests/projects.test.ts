@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { projectMeta } from "../src/content/projects/metadata";
 import {
   projectEntriesFor,
+  projectLocale,
+  projectSlug,
   publishedProjects,
 } from "../src/lib/content/projects";
 
@@ -47,6 +49,15 @@ test("publishedProjects drops unpublished projects and unknown metadata", () => 
   } finally {
     tree.published = original;
   }
+});
+
+test("projectSlug and projectLocale use the shared locale codes", () => {
+  assert.equal(
+    projectSlug({ id: "case-intake-automation/fa-AF" }),
+    "case-intake-automation",
+  );
+  assert.equal(projectLocale({ id: "tree-markdown/de" }), "de");
+  assert.throws(() => projectSlug({ id: "tree-markdown/fr" }));
 });
 
 test("projectEntriesFor returns every localized entry for one slug", () => {

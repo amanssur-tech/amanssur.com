@@ -2,15 +2,12 @@
 export const prerender = false;
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectsRoot from '../../layouts/roots/ProjectsRoot.svelte';
-import { resolveLang } from '../../lib/i18n/lang';
 import { translations } from '../../lib/i18n';
 import { getCollection } from 'astro:content';
 import { publishedProjects } from '../../lib/content/projects';
 import { projectSummary } from '../../lib/summaries';
 
-const lang =
-  Astro.locals.lang ??
-  resolveLang({ cookies: Astro.cookies, acceptLanguage: Astro.request.headers.get('accept-language') });
+const lang = Astro.locals.lang;
 const page = 'projects';
 const projects = publishedProjects(await getCollection('projects')).map(projectSummary);
 const workMeta = translations[lang].work;

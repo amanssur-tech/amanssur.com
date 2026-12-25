@@ -4,7 +4,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectDetailRoot from '../../layouts/roots/ProjectDetailRoot.svelte';
 import { renderProse } from '../../lib/markdown';
 import { SIZES } from '../../lib/responsive';
-import { resolveLang } from '../../lib/i18n/lang';
 import { translations } from '../../lib/i18n';
 import { getCollection } from 'astro:content';
 import { getProjectMeta, projectEntriesFor } from '../../lib/content/projects';
@@ -28,9 +27,7 @@ if (!project || !meta || !meta.published) {
   return Astro.rewrite('/404');
 }
 
-const lang =
-  Astro.locals.lang ??
-  resolveLang({ cookies: Astro.cookies, acceptLanguage: Astro.request.headers.get('accept-language') });
+const lang = Astro.locals.lang;
 
 const german = localized.de;
 const dari = localized["fa-AF"];
@@ -55,6 +52,6 @@ const metaTitle = `${localizedTitle} | ${workMeta.metaTitle}`;
   ogImage={meta.heroImage}
   ogImageAlt={localizedTitle}
 >
-  <ProjectDetailRoot client:load lang={lang} projectEntry={projectIslandEntry} projectMeta={meta} {bodyHtmlByLang} />
+  <ProjectDetailRoot client:load lang={lang} projectMeta={meta} {bodyHtmlByLang} />
   <ImageLightbox />
 </BaseLayout>

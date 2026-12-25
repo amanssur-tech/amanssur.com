@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { isDisposableDomain } from "@/lib/antispam/disposable";
 import type { ContactFormSubmission, Reason } from "@/lib/mail/types";
-import { LANGUAGE_CODES, type Lang } from "@/lib/i18n";
+import { LANGUAGE_CODES, type Lang } from "@/lib/i18n/locale";
 import { normalizePhone, normalizeWebsite } from "@/lib/contact/transform";
 import {
   CONTACT_LIMITS,

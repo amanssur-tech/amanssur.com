@@ -1,27 +1,18 @@
 import { projectMeta, type ProjectMeta } from "../../content/projects/metadata";
+import { isLang, type Lang } from "../i18n/locale";
 
-/**
- * Nested collection ids are "<slug>/<locale>" (for example
- * "case-intake-automation/en"). Keep the split in one place so metadata,
- * routes and sitemap URLs continue to use the public slug only.
- */
-const PROJECT_ENTRY_RE = /^([^/]+)\/(en|de|fa-AF)$/;
-
-export type ProjectLocale = "en" | "de" | "fa-AF";
+export type ProjectLocale = Lang;
 
 function projectParts(entry: { id: string }): {
   slug: string;
   locale: ProjectLocale;
 } {
   const id = entry.id.replace(/\.mdx?$/, "");
-  const match = PROJECT_ENTRY_RE.exec(id);
-  if (!match) {
+  const [slug, locale, ...rest] = id.split("/");
+  if (!slug || rest.length > 0 || !isLang(locale)) {
     throw new Error(`Unexpected project content id: ${entry.id}`);
   }
-  return {
-    slug: match[1]!,
-    locale: match[2] as ProjectLocale,
-  };
+  return { slug, locale };
 }
 
 export const projectSlug = (entry: { id: string }) => projectParts(entry).slug;

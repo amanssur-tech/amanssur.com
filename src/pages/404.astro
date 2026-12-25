@@ -2,11 +2,8 @@
 export const prerender = false;
 import BaseLayout from '../layouts/BaseLayout.astro';
 import NotFoundRoot from '../layouts/roots/NotFoundRoot.svelte';
-import { resolveLang } from '../lib/i18n/lang';
 
-const lang =
-  Astro.locals.lang ??
-  resolveLang({ cookies: Astro.cookies, acceptLanguage: Astro.request.headers.get('accept-language') });
+const lang = Astro.locals.lang;
 
 const page = '404';
 

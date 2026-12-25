@@ -1,12 +1,10 @@
 <script lang="ts">
-  import type { CollectionEntry } from 'astro:content';
   import { getProps, type Lang } from '../lib/i18n';
   import type { ProjectMeta } from '../content/projects/metadata';
   import { SIZES, dimensionsFor, srcsetFor } from '../lib/responsive';
   import SectionNavigator from '../components/ui/SectionNavigator.svelte';
   import { getLanguageStore } from '../lib/i18n/lang-context';
 
-  export let projectEntry: CollectionEntry<'projects'> | null = null;
   export let projectMeta: ProjectMeta | undefined = undefined;
   export let bodyHtmlByLang: Record<Lang, string> = { en: '', de: '', 'fa-AF': '' };
 
@@ -52,7 +50,7 @@
       {workCopy.detail.back}
     </a>
 
-    {#if projectEntry}
+    {#if entryMeta}
       <div class="rounded-3xl border border-black/10 bg-white/90 p-8 shadow-xl shadow-black/5 dark:border-white/10 dark:bg-zinc-900/70 dark:shadow-black/60">
         <p class="text-sm font-semibold uppercase tracking-[0.3em] text-gray-600 dark:text-gray-400">{workCopy.detail.label}</p>
         <h1 class="mt-4 text-4xl font-bold text-gray-900 dark:text-white">{title}</h1>

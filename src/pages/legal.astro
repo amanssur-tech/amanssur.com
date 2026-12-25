@@ -3,11 +3,8 @@ export const prerender = false;
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LegalRoot from '../layouts/roots/LegalRoot.svelte';
 import { disclaimerHtml, privacyHtml } from '../lib/legal-html';
-import { resolveLang } from '../lib/i18n/lang';
 
-const lang =
-  Astro.locals.lang ??
-  resolveLang({ cookies: Astro.cookies, acceptLanguage: Astro.request.headers.get('accept-language') });
+const lang = Astro.locals.lang;
 const page = 'legal';
 ---
 <BaseLayout lang={lang} page={page} noindex={true}>
