@@ -5,7 +5,7 @@
   import { featured } from '../../content/featured';
   import { SIZES, srcsetFor } from '../../lib/responsive';
   import { revealFeaturedCard } from '../../lib/reveal-featured-card';
-  import { getLanguageStore } from '../../lib/lang-context';
+  import { getLanguageStore } from '../../lib/i18n/lang-context';
 
   export let projects: ProjectSummary[] = [];
   export let articles: ArticleSummary[] = [];

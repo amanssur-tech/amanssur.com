@@ -2,7 +2,7 @@
 export const prerender = false;
 import BaseLayout from '../layouts/BaseLayout.astro';
 import NotFoundRoot from '../layouts/roots/NotFoundRoot.svelte';
-import { resolveLang } from '../lib/lang';
+import { resolveLang } from '../lib/i18n/lang';
 
 const lang =
   Astro.locals.lang ??

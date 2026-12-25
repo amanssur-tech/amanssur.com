@@ -3,7 +3,7 @@ export const prerender = false;
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LegalRoot from '../layouts/roots/LegalRoot.svelte';
 import { disclaimerHtml, privacyHtml } from '../lib/legal-html';
-import { resolveLang } from '../lib/lang';
+import { resolveLang } from '../lib/i18n/lang';
 
 const lang =
   Astro.locals.lang ??

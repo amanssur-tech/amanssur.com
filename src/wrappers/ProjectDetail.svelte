@@ -4,7 +4,7 @@
   import { getProjectMeta, projectSlug } from '../content/projects/metadata';
   import { SIZES, dimensionsFor, srcsetFor } from '../lib/responsive';
   import SectionNavigator from '../components/ui/SectionNavigator.svelte';
-  import { getLanguageStore } from '../lib/lang-context';
+  import { getLanguageStore } from '../lib/i18n/lang-context';
 
   export let projectEntry: CollectionEntry<'projects'> | null = null;
   export let bodyHtmlByLang: Record<Lang, string> = { en: '', de: '', 'fa-AF': '' };

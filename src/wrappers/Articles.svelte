@@ -3,7 +3,7 @@
   import ArticleCard from '../components/articles/ArticleCard.svelte';
   import { formatArticleDate, languageName } from '../lib/articles';
   import type { ArticleSummary } from '../lib/summaries';
-  import { getLanguageStore } from '../lib/lang-context';
+  import { getLanguageStore } from '../lib/i18n/lang-context';
 
   export let articles: ArticleSummary[] = [];
   const lang = getLanguageStore();

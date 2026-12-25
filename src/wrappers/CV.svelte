@@ -3,7 +3,7 @@
   import { getProps } from '../lib/i18n';
   import type { Lang } from '../lib/i18n';
   import type { CvHtml } from '../lib/cv-html';
-  import { getLanguageStore } from '../lib/lang-context';
+  import { getLanguageStore } from '../lib/i18n/lang-context';
 
   export let cvHtml: Record<Lang, CvHtml>;
   const lang = getLanguageStore();

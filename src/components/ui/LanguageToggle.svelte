@@ -1,7 +1,7 @@
 <script lang="ts">
   import { getProps, localeDir, type Lang } from '../../lib/i18n';
-  import { setLangCookie } from '../../lib/lang';
-  import { getLanguageStore } from '../../lib/lang-context';
+  import { setLangCookie } from '../../lib/i18n/lang';
+  import { getLanguageStore } from '../../lib/i18n/lang-context';
   export let extraClasses: string = "";
 
   const lang = getLanguageStore();

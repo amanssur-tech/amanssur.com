@@ -1,7 +1,7 @@
 // Contact mail flow: direct relay send, durable queue fallback and Slack alerts.
 
 import { sendSlackMessage } from "@/lib/slack";
-import { enqueuePending } from "@/lib/data/store";
+import { enqueuePending } from "@/lib/mail/queue-client";
 import type { QueuedNotification, QueuedAutoResponder } from "@/lib/mail/types";
 import type {
   ContactStateAcceptance,

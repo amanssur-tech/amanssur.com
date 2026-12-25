@@ -3,7 +3,7 @@
   import ProjectCard from '../components/projects/ProjectCard.svelte';
   import { getProjectMeta } from '../content/projects/metadata';
   import type { ProjectSummary } from '../lib/summaries';
-  import { getLanguageStore } from '../lib/lang-context';
+  import { getLanguageStore } from '../lib/i18n/lang-context';
 
   export let projects: ProjectSummary[] = [];
   const lang = getLanguageStore();

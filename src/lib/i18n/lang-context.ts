@@ -1,6 +1,6 @@
 import { getContext, setContext } from "svelte";
 import type { Writable } from "svelte/store";
-import type { Lang } from "./i18n";
+import type { Lang } from "./index";
 
 export type LanguageStore = Writable<Lang>;
 

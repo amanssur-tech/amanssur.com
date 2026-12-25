@@ -5,7 +5,7 @@
     formatArticleDate,
     type ArticleEntry,
   } from '../lib/articles';
-  import { getLanguageStore } from '../lib/lang-context';
+  import { getLanguageStore } from '../lib/i18n/lang-context';
 
   export let articleEntry: ArticleEntry | null = null;
   export let articleHtml: string = '';

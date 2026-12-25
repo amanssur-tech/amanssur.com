@@ -2,7 +2,7 @@
   import type { TranslationSchema } from '../../lib/i18n';
   import { getProps } from '../../lib/i18n';
   import { onMount } from 'svelte';
-  import { getLanguageStore } from '../../lib/lang-context';
+  import { getLanguageStore } from '../../lib/i18n/lang-context';
 
   const lang = getLanguageStore();
   let about = getProps('en', 'about') as TranslationSchema['about'];

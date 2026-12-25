@@ -1,0 +1,304 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { env as workerEnv } from "./worker-env";
+import { createFakeContactState } from "./fake-state";
+import { handleContactMailFlow } from "../../src/lib/mail/mailer";
+import { sendStoredRelayBody } from "../../src/lib/mail";
+import { sendSlackMessage } from "../../src/lib/slack";
+import {
+  BASE_ENV,
+  advanceTime,
+  digestRecord,
+  getActive,
+  getCalls,
+  installContactHarness,
+  jobs,
+  mailFlowParams,
+  mockFetch,
+  postContact,
+  relayCalls,
+  routeFetch,
+  setWorkerEnv,
+  slackCalls,
+  slackText,
+  submissionKeys,
+} from "./test-harness";
+
+installContactHarness();
+
+test("queued notification and auto-reply jobs are stored and retried", async () => {
+  const fake = setWorkerEnv();
+  routeFetch({
+    relay: () => new Response("relay down", { status: 500 }),
+  });
+  const response = await postContact("198.51.100.42", {
+    email: "queued@example.org",
+    message: "Notification should be queued for retry.",
+    submissionId: "queued-submission-1",
+  });
+  assert.equal(response.status, 200);
+  const body = (await response.json()) as { ok: boolean; queued: boolean };
+  assert.equal(body.ok, true);
+  assert.equal(body.queued, true);
+  assert.equal(jobs(fake).length, 2);
+  assert.equal(submissionKeys(fake).length, 1);
+  assert.equal(relayCalls().length, 1);
+  assert.match(slackText(slackCalls()[0]), /^\[MAIL-QUEUED\]\[PROD\]/);
+
+  routeFetch();
+  await fake.state.alarm();
+  assert.equal(jobs(fake).length, 0);
+  const retries = relayCalls();
+  assert.equal(retries.length, 2);
+  assert.ok(retries.some((call) => call.json?.smtpAccount === "form"));
+  assert.ok(retries.some((call) => call.json?.smtpAccount === "autoreply"));
+});
+
+test("failed notification with failed queue leaves no accepted submission", async () => {
+  const fake = setWorkerEnv();
+  const original = fake.binding.get("global");
+  workerEnv.CONTACT_STATE = {
+    idFromName: (name: string) => name,
+    get: () => ({ ...original, enqueueJob: async () => ({ queued: false }) }),
+  };
+  routeFetch({
+    relay: () => new Response("relay down", { status: 500 }),
+  });
+  const response = await postContact("198.51.100.43", {
+    email: "lost@example.org",
+    message: "Notification and queue are both unavailable.",
+    submissionId: "lost-submission-1",
+  });
+  assert.equal(response.status, 502);
+  assert.equal(submissionKeys(fake).length, 0);
+  assert.equal(jobs(fake).length, 0);
+});
+
+test("missing auto-reply config leaves notification delivery and alerts separately", async () => {
+  setWorkerEnv();
+  const env = { ...BASE_ENV };
+  delete env.MAIL_FROM_AUTOREPLY;
+  mockFetch((call) => {
+    if (call.url.endsWith("/sendmail.php"))
+      return new Response("OK", { status: 200 });
+    if (call.url.includes("hooks.example.com"))
+      return new Response("ok", { status: 200 });
+    throw new Error(`Unexpected fetch: ${call.url}`);
+  });
+  const result = await handleContactMailFlow(
+    mailFlowParams({ env, state: getActive().binding.get("global") }),
+  );
+  assert.equal(result.ok, true);
+  assert.equal(result.queued, false);
+  assert.equal(relayCalls().length, 1);
+  assert.equal(relayCalls()[0]?.json?.smtpAccount, "form");
+  assert.equal(slackCalls().length, 1);
+  assert.match(slackText(slackCalls()[0]), /^\[MAIL-FAIL\]\[PROD\]/);
+  assert.match(slackText(slackCalls()[0]), /MAIL_FROM_AUTOREPLY/);
+});
+
+test("missing auto-reply config does not block notification queue fallback", async () => {
+  const fake = setWorkerEnv();
+  const env = { ...BASE_ENV };
+  delete env.MAIL_FROM_AUTOREPLY;
+  mockFetch((call) => {
+    if (call.url.endsWith("/sendmail.php"))
+      return new Response("relay down", { status: 500 });
+    if (call.url.includes("hooks.example.com"))
+      return new Response("ok", { status: 200 });
+    throw new Error(`Unexpected fetch: ${call.url}`);
+  });
+  const result = await handleContactMailFlow(
+    mailFlowParams({ env, state: getActive().binding.get("global") }),
+  );
+  assert.equal(result.ok, true);
+  assert.equal(result.queued, true);
+  assert.equal(jobs(fake).length, 1);
+  assert.equal(jobs(fake)[0]?.kind, "notification");
+  assert.equal(submissionKeys(fake).length, 1);
+  assert.match(slackText(slackCalls()[0]), /^\[MAIL-QUEUED\]\[PROD\]/);
+  assert.match(slackText(slackCalls()[0]), /auto-reply could not be queued/);
+});
+
+test("notification timeout fallback preserves acceptance and relay bodies", async () => {
+  const fake = setWorkerEnv();
+  mockFetch((call) => {
+    if (call.url.endsWith("/sendmail.php")) {
+      if (call.json?.smtpAccount === "form") {
+        return Promise.reject(new DOMException("timed out", "AbortError"));
+      }
+      return new Response("OK", { status: 200 });
+    }
+    if (call.url.includes("hooks.example.com"))
+      return new Response("ok", { status: 200 });
+    throw new Error(`Unexpected fetch: ${call.url}`);
+  });
+  const result = await handleContactMailFlow(
+    mailFlowParams({
+      state: getActive().binding.get("global"),
+      acceptance: {
+        submissionId: "retry-submission-1234",
+        key: "rate-key-1234",
+        fingerprint: "fingerprint-1234",
+        digest: digestRecord(),
+      },
+    }),
+  );
+  assert.equal(result.ok, true);
+  assert.equal(result.queued, true);
+  const queuedJobs = jobs(fake);
+  assert.equal(queuedJobs.length, 2);
+  const notification = queuedJobs.find((job) => job.kind === "notification");
+  assert.ok(notification);
+  const relay = (notification.relay ?? {}) as Record<string, unknown>;
+  assert.equal(relay.submissionId, undefined);
+  assert.equal(relay.digest, undefined);
+  const stored = fake.kv.get("submission:retry-submission-1234") as
+    { id?: string } | undefined;
+  assert.equal(stored?.id, "retry-submission-1234");
+
+  routeFetch();
+  await fake.state.alarm();
+  assert.equal(jobs(fake).length, 0);
+  const retried = relayCalls();
+  assert.equal(retried.length, 2);
+  assert.ok(retried.some((call) => call.json?.smtpAccount === "autoreply"));
+});
+
+test("relay, queue and Slack fetches carry abort deadlines", async () => {
+  const fake = createFakeContactState({ ...BASE_ENV });
+  mockFetch((call) => {
+    if (call.url.endsWith("/sendmail.php"))
+      return new Response("OK", { status: 200 });
+    if (call.url.includes("hooks.example.com"))
+      return new Response("ok", { status: 200 });
+    throw new Error(`Unexpected fetch: ${call.url}`);
+  });
+  await sendStoredRelayBody(BASE_ENV, {
+    smtpAccount: "form",
+    to: "owner@example.com",
+    subject: "s",
+    text: "t",
+    html: "h",
+  });
+  const queued = await fake.state.enqueueJob({
+    kind: "notification",
+    relay: {
+      smtpAccount: "form",
+      to: "owner@example.com",
+      from: "Ada Lovelace",
+      replyTo: "Ada Lovelace <ada@example.org>",
+      subject: "Stored relay subject",
+      text: "Stored relay body",
+      html: "<p>Stored relay body</p>",
+    },
+    submissionId: "queue-id-12345678",
+  });
+  assert.equal(queued.queued, true);
+  await fake.state.alarm();
+  await sendSlackMessage("alert", BASE_ENV);
+  assert.equal(getCalls().length, 3);
+  assert.ok(
+    getCalls().every((call) => call.init?.signal instanceof AbortSignal),
+  );
+  assert.equal(relayCalls().length, 2);
+});
+
+test("retry jobs use bounded exponential backoff and permanent failure alerts", async () => {
+  const fake = createFakeContactState({ ...BASE_ENV });
+  mockFetch((call) => {
+    if (call.url.endsWith("/sendmail.php"))
+      return new Response("relay down", { status: 500 });
+    if (call.url.includes("hooks.example.com"))
+      return new Response("ok", { status: 200 });
+    throw new Error(`Unexpected fetch: ${call.url}`);
+  });
+  assert.equal(
+    (
+      await fake.state.enqueueJob({
+        kind: "autoreply",
+        relay: {
+          smtpAccount: "autoreply",
+          to: "ada@example.org",
+          subject: "s",
+          text: "t",
+          html: "h",
+        },
+      })
+    ).queued,
+    true,
+  );
+  await fake.state.alarm();
+  let current = jobs(fake)[0];
+  assert.equal(current?.attempts, 1);
+  assert.equal(current?.state, "pending");
+  assert.ok(typeof current?.nextAttemptAt === "number");
+  const firstRetryAt = current?.nextAttemptAt as number;
+  const firstDelay = firstRetryAt - Date.now();
+  assert.ok(firstDelay > 119_000 && firstDelay <= 120_000, String(firstDelay));
+  await fake.state.alarm();
+  assert.equal(relayCalls().length, 1);
+  advanceTime(120_001);
+  await fake.state.alarm();
+  current = jobs(fake)[0];
+  assert.equal(current?.attempts, 2);
+  const secondDelay = (current?.nextAttemptAt as number) - Date.now();
+  assert.ok(
+    secondDelay > 239_000 && secondDelay <= 240_000,
+    String(secondDelay),
+  );
+
+  for (let i = 0; i < 28; i += 1) {
+    advanceTime(24 * 60 * 60 * 1000);
+    await fake.state.alarm();
+  }
+  assert.equal(jobs(fake).length, 0);
+  assert.match(
+    slackText(slackCalls().at(-1)),
+    /\[MAIL-FAIL\] auto-reply permanently failed after retries/,
+  );
+});
+
+test("ten pending jobs trigger queue-health Slack and email alerts once per interval", async () => {
+  const fake = createFakeContactState({ ...BASE_ENV });
+  mockFetch((call) => {
+    if (call.url.endsWith("/sendmail.php")) {
+      if (call.json?.subject === "Mail queue needs attention") {
+        return new Response("OK", { status: 200 });
+      }
+      return new Response("relay down", { status: 500 });
+    }
+    if (call.url.includes("hooks.example.com"))
+      return new Response("ok", { status: 200 });
+    throw new Error(`Unexpected fetch: ${call.url}`);
+  });
+  for (let i = 0; i < 10; i += 1) {
+    await fake.state.enqueueJob({
+      kind: "autoreply",
+      relay: {
+        smtpAccount: "autoreply",
+        to: "ada@example.org",
+        subject: "s",
+        text: "t",
+        html: "h",
+      },
+    });
+  }
+  await fake.state.alarm();
+  const slack = slackCalls();
+  assert.equal(slack.length, 1);
+  assert.match(
+    slackText(slack[0]),
+    /^\[QUEUE-HEALTH\] 10 mail job\(s\) waiting for delivery/,
+  );
+  const healthEmail = relayCalls().find(
+    (call) => call.json?.subject === "Mail queue needs attention",
+  );
+  assert.ok(healthEmail);
+  assert.equal(healthEmail.json?.smtpAccount, "form");
+
+  const alertCount = slack.length + relayCalls().length;
+  await fake.state.alarm();
+  assert.equal(slackCalls().length + relayCalls().length, alertCount);
+  assert.equal(fake.env.MAIL_TO, "owner@example.com");
+});

@@ -2,7 +2,7 @@
   import { onMount, onDestroy } from 'svelte';
   import { getProps } from '../../lib/i18n';
   import LanguageToggle from '../ui/LanguageToggle.svelte';
-  import { getLanguageStore } from '../../lib/lang-context';
+  import { getLanguageStore } from '../../lib/i18n/lang-context';
 
   const lang = getLanguageStore();
 

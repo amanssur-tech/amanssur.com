@@ -13,7 +13,7 @@ import {
   detectLangFromHeader,
   normalizeLang,
   resolveLang,
-} from "../src/lib/lang";
+} from "../src/lib/i18n/lang";
 import { formatArticleDate, languageName } from "../src/lib/articles";
 import { parseAndValidate } from "../src/lib/contact/schema";
 

@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { fly } from 'svelte/transition';
   import { getProps } from '../../lib/i18n';
-  import { getLanguageStore } from '../../lib/lang-context';
+  import { getLanguageStore } from '../../lib/i18n/lang-context';
 
   const lang = getLanguageStore();
   let bttID = getProps('en', 'ui').backToTop;

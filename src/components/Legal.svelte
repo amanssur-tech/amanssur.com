@@ -2,7 +2,7 @@
   import SectionNavigator from './ui/SectionNavigator.svelte';
   import { getProps, LEGAL_ANCHORS } from '../lib/i18n';
   import type { LocalizedHtml } from '../lib/legal-html';
-  import { getLanguageStore } from '../lib/lang-context';
+  import { getLanguageStore } from '../lib/i18n/lang-context';
 
   export let disclaimerHtml: LocalizedHtml;
   export let privacyHtml: LocalizedHtml;

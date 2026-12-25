@@ -1,6 +1,6 @@
 <script lang="ts">
   import { getProps } from '../../lib/i18n';
-  import { getLanguageStore } from '../../lib/lang-context';
+  import { getLanguageStore } from '../../lib/i18n/lang-context';
 
 
   const lang = getLanguageStore();

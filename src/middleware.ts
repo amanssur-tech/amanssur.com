@@ -1,5 +1,5 @@
 import type { MiddlewareHandler } from "astro";
-import { resolveLang } from "./lib/lang";
+import { resolveLang } from "./lib/i18n/lang";
 
 // The old /portfolio namespace is retired, but backlinks and search results still
 // point at it. Unknown paths fall through the asset server to the Worker, so the

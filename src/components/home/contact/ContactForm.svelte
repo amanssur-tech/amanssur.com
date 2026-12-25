@@ -14,7 +14,7 @@
   } from '../../../lib/contact/form-contract';
   import ContactFields from './ContactFields.svelte';
   import ContactTurnstile from './ContactTurnstile.svelte';
-  import { getLanguageStore } from '../../../lib/lang-context';
+  import { getLanguageStore } from '../../../lib/i18n/lang-context';
 
   const lang = getLanguageStore();
   export let turnstileSiteKey = '';

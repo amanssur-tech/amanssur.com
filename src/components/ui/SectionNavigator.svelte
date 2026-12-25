@@ -5,7 +5,7 @@
     createSectionNavigation,
     type SectionHeading,
   } from '../../lib/section-navigation';
-  import { getLanguageStore } from '../../lib/lang-context';
+  import { getLanguageStore } from '../../lib/i18n/lang-context';
 
   export let contentSelector: string;
   export let headingSelector = 'h2';

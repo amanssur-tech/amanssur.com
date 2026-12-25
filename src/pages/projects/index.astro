@@ -2,7 +2,7 @@
 export const prerender = false;
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectsRoot from '../../layouts/roots/ProjectsRoot.svelte';
-import { resolveLang } from '../../lib/lang';
+import { resolveLang } from '../../lib/i18n/lang';
 import { translations } from '../../lib/i18n';
 import { getCollection } from 'astro:content';
 import { getProjectMeta, projectLocale, projectSlug } from '../../content/projects/metadata';

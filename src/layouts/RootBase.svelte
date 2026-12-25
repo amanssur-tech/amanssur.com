@@ -3,7 +3,7 @@
   import { writable, type Writable } from 'svelte/store';
   import Shell from './Shell.svelte';
   import { localeDir, type Lang } from '../lib/i18n';
-  import { setLanguageStore } from '../lib/lang-context';
+  import { setLanguageStore } from '../lib/i18n/lang-context';
 
   export let lang: Lang = 'en';
 
