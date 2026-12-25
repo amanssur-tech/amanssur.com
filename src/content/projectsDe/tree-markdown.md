@@ -14,11 +14,11 @@ Der HTML-Renderer macht aus Ordnern native `<details>`- und `<summary>`-Elemente
 
 Das CLI bedient Pandoc: `tmd notes.md --to pdf -o notes.pdf` bereitet die Datei auf, legt zwei Stylesheets an und übergibt das Ergebnis an Pandoc und WeasyPrint.
 
-<a href="/images/projects/tree-render.webp"><img src="/images/projects/tree-render.webp" alt="Ein gerenderter Baum: Ordner in Blau mit Aufklapp-Pfeilen, Dateien darunter, gestrichelte Einrückungslinien" /></a>
+<a href="/images/projects/tree-markdown/tree-render.webp"><img src="/images/projects/tree-markdown/tree-render.webp" alt="Ein gerenderter Baum: Ordner in Blau mit Aufklapp-Pfeilen, Dateien darunter, gestrichelte Einrückungslinien" /></a>
 
 _Der Parser stellt seinen eigenen Quellbaum dar. Ordner sind `<details>`-Elemente: Sie öffnen und schließen sich ohne JavaScript._
 
-<a href="/images/projects/tree-pdf.webp"><img src="/images/projects/tree-pdf.webp" alt="Derselbe Baum nach dem PDF-Export: Titel, gerenderter Baum und Dokumenttypografie" /></a>
+<a href="/images/projects/tree-markdown/tree-pdf.webp"><img src="/images/projects/tree-markdown/tree-pdf.webp" alt="Derselbe Baum nach dem PDF-Export: Titel, gerenderter Baum und Dokumenttypografie" /></a>
 
 _Derselbe Block nach `tmd --to pdf`. Die Pfeile sind hier Dekoration, weil sich in einem PDF nichts aufklappen lässt._
 

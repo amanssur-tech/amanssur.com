@@ -6,7 +6,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const root = path.resolve(import.meta.dirname, "..");
+const root = path.resolve(import.meta.dirname, "..", "..");
 const outDir = mkdtempSync(path.join(os.tmpdir(), "amanssur-contact-tests-"));
 const outfile = path.join(outDir, "contact.test.mjs");
 const workerEnvStub = path.join(root, "tests/contact/worker-env.ts");

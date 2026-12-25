@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-const root = path.resolve(import.meta.dirname, "..");
+const root = path.resolve(import.meta.dirname, "..", "..");
 const extensionsDir = path.join(os.homedir(), ".vscode", "extensions");
 const skippedDirs = new Set([
   ".git",

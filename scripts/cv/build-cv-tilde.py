@@ -15,7 +15,7 @@ proprietary and cannot be shipped.
 
 Usage
 -----
-    python3 scripts/build-cv-tilde.py
+    python3 scripts/cv/build-cv-tilde.py
 
 Requires fontTools (pip install fonttools). Re-run it if Syne-Variable.woff2 is updated.
 
@@ -36,7 +36,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "public" / "fonts" / "Syne-Variable.woff2"
 OUT = ROOT / "public" / "fonts" / "cv-tilde.woff2"
 

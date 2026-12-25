@@ -14,11 +14,11 @@ The HTML renderer turns folders into native `<details>` and `<summary>` elements
 
 The CLI drives Pandoc: `tmd notes.md --to pdf -o notes.pdf` preprocesses the file, applies two stylesheets, and hands the result to Pandoc and WeasyPrint.
 
-<a href="/images/projects/tree-render.webp"><img src="/images/projects/tree-render.webp" alt="A rendered tree: folders in blue with disclosure arrows, files underneath, dashed indentation guides" /></a>
+<a href="/images/projects/tree-markdown/tree-render.webp"><img src="/images/projects/tree-markdown/tree-render.webp" alt="A rendered tree: folders in blue with disclosure arrows, files underneath, dashed indentation guides" /></a>
 
 _The parser rendering its own source tree. Folders are `<details>` elements: they open and close without a line of JavaScript._
 
-<a href="/images/projects/tree-pdf.webp"><img src="/images/projects/tree-pdf.webp" alt="The same tree after export to PDF: title, rendered tree, and document typography" /></a>
+<a href="/images/projects/tree-markdown/tree-pdf.webp"><img src="/images/projects/tree-markdown/tree-pdf.webp" alt="The same tree after export to PDF: title, rendered tree, and document typography" /></a>
 
 _The same block after `tmd --to pdf`. The arrows are decoration here, because a PDF doesn't collapse._
 

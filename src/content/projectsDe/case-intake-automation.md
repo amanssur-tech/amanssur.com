@@ -12,7 +12,7 @@ Herein kommt man nur über ein privates n8n-Formular, jede Anfrage hat damit die
 
 Ein zweiter Workflow läuft einmal am Tag, liest alle offenen Vorgänge und erinnert an die, bei denen nichts passiert.
 
-<a href="/images/projects/case-intake-form.webp"><img src="/images/projects/case-intake-form.webp" alt="Das private Formular: Name, E-Mail, Quelle, Zusammenfassung, Details, Wunschtermin, Kategorie-Hinweis und Anhangs-URL" class="form-shot" /></a>
+<a href="/images/projects/case-intake-automation/case-intake-form.webp"><img src="/images/projects/case-intake-automation/case-intake-form.webp" alt="Das private Formular: Name, E-Mail, Quelle, Zusammenfassung, Details, Wunschtermin, Kategorie-Hinweis und Anhangs-URL" class="form-shot" /></a>
 
 _Acht Felder, vier Pflicht. Mehr brauchte ich nicht, um eine Anfrage einzuordnen. Fehlt etwas, wird es markiert statt geraten._
 
@@ -38,7 +38,7 @@ Priorität und Vollständigkeit sind getrennte Felder. Eine dringende Anfrage oh
 
 Ein ausdrücklicher Hinweis geht außerdem vor einem Stichwort, auch über Kategorien hinweg. Wer Data wählt, gewinnt gegen das Wort invoice.
 
-[![Der Workflow für den Eingang](/images/projects/case-intake-canvas.webp)](/images/projects/case-intake-canvas.webp)
+[![Der Workflow für den Eingang](/images/projects/case-intake-automation/case-intake-canvas.webp)](/images/projects/case-intake-automation/case-intake-canvas.webp)
 
 _Formular, Aufbereitung, Einordnung, Speicherung, Slack-Karte. Die Notizen auf dem Canvas sind die Begründung, direkt neben der Logik._
 
@@ -63,11 +63,11 @@ Die Tabelle hat noch einen echten Fehler gefunden. Meine erste Version hat „ke
 
 Laufzeit: vom Absenden bis zum Slack-Post 1,5 bis 3,8 Sekunden über dreizehn Durchläufe, Median 2,4. Fast alles davon sind die zwei API-Aufrufe.
 
-[![Die Vorgänge in Google Sheets](/images/projects/case-intake-sheet.webp)](/images/projects/case-intake-sheet.webp)
+[![Die Vorgänge in Google Sheets](/images/projects/case-intake-automation/case-intake-sheet.webp)](/images/projects/case-intake-automation/case-intake-sheet.webp)
 
 _Die sechs Vorgänge, wie sie in der Tabelle stehen. Dieselbe Zeile, die der Nachfass-Lauf am nächsten Tag liest, und dieselbe Nummer, die in Slack auftaucht._
 
-<a href="/images/projects/case-intake-slack.webp"><img src="/images/projects/case-intake-slack.webp" alt="Die Slack-Benachrichtigung" class="slack-shot" /></a>
+<a href="/images/projects/case-intake-automation/case-intake-slack.webp"><img src="/images/projects/case-intake-automation/case-intake-slack.webp" alt="Die Slack-Benachrichtigung" class="slack-shot" /></a>
 
 _Zuständigkeit, Priorität, Status, anfragende Person und der Grund für die Zuweisung, wie gepostet._
 
@@ -75,7 +75,7 @@ _Zuständigkeit, Priorität, Status, anfragende Person und der Grund für die Zu
 
 Eine Benachrichtigung ist noch kein Nachfassen. Der zweite Workflow läuft jeden Tag um neun, liest die offenen Vorgänge und erinnert, wenn eine Rückmeldung aussteht, ein High-Vorgang länger als einen Tag offen ist oder ein Vorgang insgesamt länger als drei Tage liegt.
 
-[![Der Nachfass-Workflow](/images/projects/case-intake-followup.webp)](/images/projects/case-intake-followup.webp)
+[![Der Nachfass-Workflow](/images/projects/case-intake-automation/case-intake-followup.webp)](/images/projects/case-intake-automation/case-intake-followup.webp)
 
 _Die Erinnerung geht zuerst raus, der Eintrag entsteht erst, wenn Slack sie angenommen hat. Beim dritten Mal wird nicht mehr erinnert, sondern eskaliert._
 

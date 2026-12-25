@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const root = path.resolve(import.meta.dirname, "..");
+const root = path.resolve(import.meta.dirname, "..", "..");
 const outDir = mkdtempSync(path.join(os.tmpdir(), "amanssur-markdown-tests-"));
 const outfile = path.join(outDir, "markdown.test.mjs");
 

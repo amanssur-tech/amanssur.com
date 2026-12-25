@@ -1,5 +1,5 @@
 // Disposable email domains from a bounded, bundled offline snapshot.
-// Source and refresh procedure: scripts/update-disposable-domains.mjs.
+// Source and refresh procedure: scripts/contact/update-disposable-domains.mjs.
 import { DISPOSABLE_DOMAINS_SNAPSHOT } from "./disposable-domains";
 
 const disposableDomains = new Set(DISPOSABLE_DOMAINS_SNAPSHOT.split("\n"));

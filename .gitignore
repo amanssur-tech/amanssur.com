@@ -53,10 +53,6 @@ Thumbs.db
 # jetbrains setting folder
 .idea/
 
-# mail queues / logs
-src/lib/mail/submissions.json
-src/lib/mail/pending-mails.json
-
 # TypeScript build info
 *.tsbuildinfo
 tsconfig.tsbuildinfo
@@ -72,11 +68,9 @@ coverage/
 !.dev.vars.example
 !.env.example
 
-# transient automation buffers
-src/data/tmp/*.json
-
 # local project inspection dumps
 project_contents*.txt
+project-tree.md
 *.diff
 
 # private blocklist rules and generated runtime JSON

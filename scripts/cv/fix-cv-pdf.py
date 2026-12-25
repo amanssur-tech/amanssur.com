@@ -10,8 +10,8 @@ Fixes the Quartz export issues, verifies the result, then installs the PDFs:
     metadata, and PDFKit selection order before replacing the installed files
 
 Usage:
-  python3 scripts/fix-cv-pdf.py ~/Desktop/cv-fa.pdf
-  python3 scripts/fix-cv-pdf.py ~/Desktop/cv-fa.pdf ~/Desktop/cv-fa-image.pdf
+  python3 scripts/cv/fix-cv-pdf.py ~/Desktop/cv-fa.pdf
+  python3 scripts/cv/fix-cv-pdf.py ~/Desktop/cv-fa.pdf ~/Desktop/cv-fa-image.pdf
 
   pnpm run fix:cv-pdf ~/Desktop/cv-fa.pdf
   pnpm run fix:cv-pdf ~/Desktop/cv-fa.pdf ~/Desktop/cv-fa-image.pdf
@@ -44,7 +44,7 @@ except ImportError:
     import fitz
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 META = {
     "title": "امان‌الله منصور | سی‌وی",

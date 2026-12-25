@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 
-const root = path.resolve(import.meta.dirname, "..");
+const root = path.resolve(import.meta.dirname, "..", "..");
 const dir = path.join(root, ".blocklist");
 const outFile = path.join(dir, "contact-blocklist.json");
 const MAX_RULES = 500;
@@ -26,7 +26,7 @@ if (args.has("--help") || args.has("-h")) {
   console.log(`Usage:
   pnpm blocklist            validate and build .blocklist/contact-blocklist.json
   pnpm blocklist:push       validate, build, then upload CONTACT_BLOCKLIST to amanssur-com
-  node scripts/blocklist.mjs --help
+  node scripts/contact/blocklist.mjs --help
 
 Rule files: ${files.map((entry) => entry.file).join(", ")}
 One rule per line; blank lines and lines starting with # are ignored.`);

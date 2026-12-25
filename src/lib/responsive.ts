@@ -3,7 +3,7 @@ import manifest from "./image-manifest.json";
 /**
  * Responsive images.
  *
- * `scripts/responsive-images.mjs` writes a width ladder for every content image
+ * `scripts/images/responsive-images.mjs` writes a width ladder for every content image
  * into the manifest; this module turns that into the `srcset`/`sizes` pairs the
  * markup needs, so each screen downloads a usable width instead of the full
  * capture.

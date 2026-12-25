@@ -6,25 +6,25 @@ import { execFileSync } from "node:child_process";
 import { existsSync, writeFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = new URL("../..", import.meta.url).pathname;
 const PUBLIC = join(ROOT, "public");
 const MANIFEST = join(ROOT, "src/lib/image-manifest.json");
 
 // every raster image the site actually renders (OG images and favicons excluded:
 // they are fetched by crawlers at a fixed size and must not be resized)
 const SOURCES = [
-  "/images/projects/case-intake-automation.webp",
-  "/images/projects/viz-dashboard.webp",
-  "/images/projects/before-after.webp",
-  "/images/projects/case-intake-canvas.webp",
-  "/images/projects/case-intake-followup.webp",
-  "/images/projects/case-intake-form.webp",
-  "/images/projects/case-intake-sheet.webp",
-  "/images/projects/case-intake-slack.webp",
-  "/images/projects/tree-pdf.webp",
-  "/images/projects/tree-render.webp",
-  "/images/projects/viz-case-studies.webp",
-  "/images/projects/viz-line-chart.webp",
+  "/images/projects/case-intake-automation/case-intake-automation.webp",
+  "/images/projects/viz-dashboard/viz-dashboard.webp",
+  "/images/projects/tree-markdown/before-after.webp",
+  "/images/projects/case-intake-automation/case-intake-canvas.webp",
+  "/images/projects/case-intake-automation/case-intake-followup.webp",
+  "/images/projects/case-intake-automation/case-intake-form.webp",
+  "/images/projects/case-intake-automation/case-intake-sheet.webp",
+  "/images/projects/case-intake-automation/case-intake-slack.webp",
+  "/images/projects/tree-markdown/tree-pdf.webp",
+  "/images/projects/tree-markdown/tree-render.webp",
+  "/images/projects/viz-dashboard/viz-case-studies.webp",
+  "/images/projects/viz-dashboard/viz-line-chart.webp",
   "/articles/mcp-before-you-trust-ai/cover.webp",
   "/images/hero-photo.webp",
   "/images/cv-photo.webp",

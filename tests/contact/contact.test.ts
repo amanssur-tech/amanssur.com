@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { serialize } from "node:v8";
-import { buildContactStateExport } from "../../scripts/lib/contact-state-export.mjs";
+import { buildContactStateExport } from "../../scripts/contact/contact-state-export.mjs";
 import { POST } from "../../src/pages/api/contact";
 import { isDisposableDomain } from "../../src/lib/antispam/disposable";
 import {
@@ -1578,14 +1578,14 @@ test("blocklist tooling uses the tracked private-folder commands", () => {
   ) as {
     scripts?: Record<string, string>;
   };
-  assert.equal(pkg.scripts?.blocklist, "node scripts/blocklist.mjs");
+  assert.equal(pkg.scripts?.blocklist, "node scripts/contact/blocklist.mjs");
   assert.equal(
     pkg.scripts?.["blocklist:push"],
-    "node scripts/blocklist.mjs --push",
+    "node scripts/contact/blocklist.mjs --push",
   );
   assert.match(
     readFileSync(path.resolve(".gitignore"), "utf8"),
     /^\/\.blocklist\/$/m,
   );
-  assert.ok(existsSync(path.resolve("scripts/blocklist.mjs")));
+  assert.ok(existsSync(path.resolve("scripts/contact/blocklist.mjs")));
 });

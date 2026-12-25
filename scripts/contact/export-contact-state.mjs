@@ -12,12 +12,12 @@ import {
 import { spawnSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
-import { buildContactStateExport } from "./lib/contact-state-export.mjs";
+import { buildContactStateExport } from "./contact-state-export.mjs";
 
 const DEFAULT_WORKER = "amanssur-com";
 const DEFAULT_CLASS = "ContactState";
 const DEFAULT_OBJECT = "global";
-const ROOT = path.resolve(import.meta.dirname, "..");
+const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const DEFAULT_EXPORT_DIR = path.join(ROOT, ".contact-exports");
 
 function defaultOutputPath() {
