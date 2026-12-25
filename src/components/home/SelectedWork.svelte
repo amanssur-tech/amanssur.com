@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { ArticleSummary, ProjectSummary } from '../../lib/summaries';
   import { getProps } from '../../lib/i18n';
-  import { getProjectMeta } from '../../content/projects';
+  import { getProjectMeta } from '../../content/projects/metadata';
   import { featured } from '../../content/featured';
   import { SIZES, srcsetFor } from '../../lib/responsive';
   import { revealFeaturedCard } from '../../lib/reveal-featured-card';
@@ -29,7 +29,7 @@
   $: cards = featured.flatMap((item): Card[] => {
     if (item.type === 'project') {
       const project = projects.find((entry) => entry.slug === item.slug);
-      const meta = project ? getProjectMeta(project.id) : undefined;
+      const meta = project ? getProjectMeta(project.slug) : undefined;
       if (!project || !meta?.published) return [];
 
       const text = meta.copy[$lang] ?? meta.copy.en;

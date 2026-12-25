@@ -1,0 +1,253 @@
+---
+import { getProps, type Lang } from '../lib/i18n';
+import { getProjectMeta, projectSlug } from '../content/projects/metadata';
+import type { CollectionEntry } from 'astro:content';
+import type { ProjectSummary } from '../lib/summaries';
+
+type Props = {
+  lang: Lang;
+  page?: string;
+  title: string;
+  pathname: string;
+  projects?: ProjectSummary[];
+  projectEntry?: CollectionEntry<'projects'> | null;
+  articleEntry?: CollectionEntry<'articles'> | null;
+};
+
+const {
+  lang,
+  page = 'home',
+  title,
+  pathname,
+  projects = [],
+  projectEntry = null,
+  articleEntry = null,
+} = Astro.props as Props;
+
+const copy = getProps(lang, 'seo');
+
+// Breadcrumbs and the project ItemList are built here as real objects and
+// serialised, because Astro emits the contents of an inline script tag
+// verbatim instead of evaluating the expressions inside it.
+type Crumb = { '@type': 'ListItem'; position: number; name: string; item: string };
+
+const pageLabel: Record<string, string> = {
+  projects: copy.projects,
+  articles: copy.articles,
+  cv: copy.cv,
+  legal: copy.legal,
+};
+
+const crumbs: Crumb[] = [
+  { '@type': 'ListItem', position: 1, name: copy.home, item: 'https://amanssur.com/' },
+];
+
+if (pageLabel[page]) {
+  crumbs.push({
+    '@type': 'ListItem',
+    position: 2,
+    name: pageLabel[page],
+    item: `https://amanssur.com${pathname}`,
+  });
+}
+
+if (page === 'projectdetail') {
+  crumbs.push(
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: copy.projects,
+      item: 'https://amanssur.com/projects',
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: (projectEntry && getProjectMeta(projectSlug(projectEntry))?.copy[lang].title) ?? copy.caseStudy,
+      item: `https://amanssur.com${pathname}`,
+    },
+  );
+}
+
+if (page === 'articledetail') {
+  crumbs.push(
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: copy.articles,
+      item: 'https://amanssur.com/articles',
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: articleEntry?.data.title ?? copy.article,
+      item: `https://amanssur.com${pathname}`,
+    },
+  );
+}
+
+// A single "Home" crumb tells search engines nothing, and 404/test pages carry
+// their own navigational rules, so only multi-level trails are emitted.
+const showBreadcrumb = crumbs.length > 1;
+const breadcrumbLd = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs };
+
+const itemListLd =
+  page === 'projects' && projects.length
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: copy.projects,
+        description: copy.projectsDescription,
+        url: 'https://amanssur.com/projects',
+        numberOfItems: projects.length,
+        itemListElement: projects.map((project, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          url: `https://amanssur.com/projects/${project.slug}`,
+        })),
+      }
+    : null;
+
+// One BlogPosting per article, built entirely from the collection entry, so it
+// applies to one article or hundreds without per-article changes.
+const articleUrl = `https://amanssur.com${pathname}`;
+const blogPostingLd =
+  page === 'articledetail' && articleEntry
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        '@id': `${articleUrl}#article`,
+        headline: articleEntry.data.title,
+        description: articleEntry.data.description,
+        author: { '@id': 'https://amanssur.com/#person' },
+        publisher: { '@id': 'https://amanssur.com/#person' },
+        datePublished: articleEntry.data.publishedAt.toISOString(),
+        ...(articleEntry.data.updatedAt
+          ? { dateModified: articleEntry.data.updatedAt.toISOString() }
+          : {}),
+        inLanguage: articleEntry.data.lang,
+        mainEntityOfPage: articleUrl,
+        ...(articleEntry.data.cover
+          ? { image: `https://amanssur.com${articleEntry.data.cover}` }
+          : {}),
+      }
+    : null;
+
+const personLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': 'https://amanssur.com/#person',
+  name: 'Amanullah Manssur',
+  url: 'https://amanssur.com',
+  image: 'https://amanssur.com/images/hero-photo.webp',
+  jobTitle: 'Solutions Engineer',
+  worksFor: [
+    {
+      '@type': 'Organization',
+      name: 'Manssur Media',
+      url: 'https://manssurmedia.com',
+    },
+    {
+      '@type': 'Organization',
+      name: 'Commanders Act',
+      url: 'https://www.commandersact.com',
+    },
+  ],
+  sameAs: [
+    'https://github.com/amanssur-tech',
+    'https://linkedin.com/in/amanssur',
+    'https://x.com/manssurmedia',
+  ],
+  description: copy.personDescription,
+  knowsAbout: copy.personKnowsAbout,
+  alumniOf: {
+    '@type': 'CollegeOrUniversity',
+    name: 'University of Cologne',
+  },
+  knowsLanguage: ['English', 'German', 'Persian (Dari)'],
+  subjectOf: 'https://amanssur.com/projects',
+  about: copy.personAbout,
+};
+
+const organizationLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Manssur Media',
+  url: 'https://manssurmedia.com',
+  logo: 'https://manssurmedia.com/favicons/MM-Logo.svg',
+  sameAs: ['https://linkedin.com/company/manssurmedia'],
+  description: copy.organizationDescription,
+};
+
+const siteNavigationLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SiteNavigationElement',
+  name: copy.siteNavigation,
+  url: [
+    'https://amanssur.com/#about',
+    'https://amanssur.com/projects',
+    'https://amanssur.com/articles',
+    'https://amanssur.com/cv',
+    'https://amanssur.com/#contact',
+  ],
+};
+---
+
+<script is:inline type="application/ld+json" set:html={JSON.stringify(personLd)} />
+
+<script is:inline type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "amanssur.com",
+    "url": "https://amanssur.com"
+  }
+</script>
+
+<script is:inline type="application/ld+json" set:html={JSON.stringify(organizationLd)} />
+
+{showBreadcrumb && (
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
+)}
+
+{itemListLd && (
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(itemListLd)} />
+)}
+
+<script is:inline type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SpeakableSpecification",
+    "cssSelector": [
+      "h1",
+      "meta[name='description']"
+    ]
+  }
+</script>
+
+<script is:inline type="application/ld+json" set:html={JSON.stringify(siteNavigationLd)} />
+
+<script
+  is:inline
+  type="application/ld+json"
+  set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: title,
+    url: `https://amanssur.com${pathname}`,
+    inLanguage: lang,
+    isPartOf: { "@type": "WebSite", url: "https://amanssur.com" },
+    primaryEntity: {
+      "@type": "Person",
+      name: "Amanullah Manssur",
+      url: "https://amanssur.com",
+    },
+  })}
+/>
+
+{blogPostingLd && (
+  <script
+    is:inline
+    type="application/ld+json"
+    set:html={JSON.stringify(blogPostingLd)}
+  />
+)}

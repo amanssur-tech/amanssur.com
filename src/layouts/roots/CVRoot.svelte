@@ -5,10 +5,9 @@
   import type { CvHtml } from '../../lib/cv-html';
 
   export let lang: Lang = 'en';
-  export let page = 'cv';
   export let cvHtml: Record<Lang, CvHtml>;
 </script>
 
-<RootBase {lang} {page}>
+<RootBase {lang}>
   <CV {cvHtml} />
 </RootBase>

@@ -1,6 +1,6 @@
 import type { CollectionEntry } from "astro:content";
 import { articleKey, readingMinutes, type ArticleEntry } from "./articles";
-import { projectKey } from "../content/projects";
+import { projectSlug } from "../content/projects/metadata";
 
 /**
  * Summaries are what the list surfaces (home, /articles, /projects) hand to the
@@ -38,14 +38,11 @@ export const articleSummary = (entry: ArticleEntry): ArticleSummary => ({
 });
 
 export type ProjectSummary = {
-  /** collection id, for the static metadata map */
-  id: string;
   slug: string;
 };
 
 export const projectSummary = (
   entry: CollectionEntry<"projects">,
 ): ProjectSummary => ({
-  id: entry.id,
-  slug: projectKey(entry),
+  slug: projectSlug(entry),
 });

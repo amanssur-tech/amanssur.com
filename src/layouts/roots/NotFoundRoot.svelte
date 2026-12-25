@@ -4,9 +4,8 @@
   import type { Lang } from '../../lib/i18n';
 
   export let lang: Lang = 'en';
-  export let page = '404';
 </script>
 
-<RootBase {lang} {page}>
+<RootBase {lang}>
   <NotFound />
 </RootBase>

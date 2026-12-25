@@ -5,7 +5,7 @@ import ProjectsRoot from '../../layouts/roots/ProjectsRoot.svelte';
 import { resolveLang } from '../../lib/lang';
 import { translations } from '../../lib/i18n';
 import { getCollection } from 'astro:content';
-import { getProjectMeta } from '../../content/projects';
+import { getProjectMeta, projectLocale, projectSlug } from '../../content/projects/metadata';
 import { projectSummary } from '../../lib/summaries';
 
 const lang =
@@ -13,9 +13,12 @@ const lang =
   resolveLang({ cookies: Astro.cookies, acceptLanguage: Astro.request.headers.get('accept-language') });
 const page = 'projects';
 const projects = (await getCollection('projects'))
-  .filter((project) => getProjectMeta(project.id)?.published)
+  .filter((project) => projectLocale(project) === 'en')
+  .filter((project) => getProjectMeta(projectSlug(project))?.published)
   .sort((a, b) =>
-    (getProjectMeta(a.id)?.copy.en.title ?? '').localeCompare(getProjectMeta(b.id)?.copy.en.title ?? ''),
+    (getProjectMeta(projectSlug(a))?.copy.en.title ?? '').localeCompare(
+      getProjectMeta(projectSlug(b))?.copy.en.title ?? '',
+    ),
   )
   .map(projectSummary);
 const workMeta = translations[lang].work;
@@ -27,5 +30,5 @@ const workMeta = translations[lang].work;
   metaTitle={workMeta.metaTitle}
   metaDescription={workMeta.metaDescription}
 >
-  <ProjectsRoot client:load lang={lang} page={page} projects={projects} />
+  <ProjectsRoot client:load lang={lang} projects={projects} />
 </BaseLayout>

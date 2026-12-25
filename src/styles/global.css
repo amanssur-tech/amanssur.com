@@ -2,6 +2,10 @@
 @import "./cv.css";
 @import "./publications.css";
 
+/* Exact no-hover condition for the section rail's touch label state; Tailwind
+   has pointer-coarse, but that is not the same media query. */
+@custom-variant hover-none (@media (hover: none));
+
 /* ---------------------------
    Source Serif 4 — the article body face.
 

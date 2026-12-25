@@ -5,10 +5,9 @@
   import type { ProjectSummary } from '../../lib/summaries';
 
   export let lang: Lang = 'en';
-  export let page = 'projects';
   export let projects: ProjectSummary[] = [];
 </script>
 
-<RootBase {lang} {page}>
+<RootBase {lang}>
   <Projects {projects} />
 </RootBase>

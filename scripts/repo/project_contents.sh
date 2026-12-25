@@ -43,6 +43,7 @@ OUT="project_contents.txt"
     ! -path "*/scripts/*" \
     ! -path "*/tests/*" \
     ! -path "*/.blocklist/*" \
+    ! -path "*/.contact-exports/*" \
     ! -path "*/.git/*" \
     ! -path "*/.local/*" \
     ! -path "*/.astro/*" \

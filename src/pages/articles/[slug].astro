@@ -39,6 +39,6 @@ const metaTitle = `${article.data.title} | ${copy.metaTitle}`;
   ogImage={article.data.cover}
   ogImageAlt={article.data.title}
 >
-  <ArticleDetailRoot client:load lang={lang} page="articledetail" articleEntry={articleIslandEntry} articleHtml={articleHtml} minutes={minutes} />
+  <ArticleDetailRoot client:load lang={lang} articleEntry={articleIslandEntry} articleHtml={articleHtml} minutes={minutes} />
   <ImageLightbox />
 </BaseLayout>

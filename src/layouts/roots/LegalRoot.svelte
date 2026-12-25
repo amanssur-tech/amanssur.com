@@ -5,11 +5,10 @@
   import type { LocalizedHtml } from '../../lib/legal-html';
 
   export let lang: Lang = 'en';
-  export let page = 'legal';
   export let disclaimerHtml: LocalizedHtml;
   export let privacyHtml: LocalizedHtml;
 </script>
 
-<RootBase {lang} {page}>
+<RootBase {lang}>
   <Legal {disclaimerHtml} {privacyHtml} />
 </RootBase>

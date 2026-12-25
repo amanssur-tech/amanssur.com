@@ -1,8 +1,8 @@
 import { renderPlain } from "./markdown";
 import type { Lang } from "./i18n";
-import CV_EN from "../content/cv.md?raw";
-import CV_DE from "../content/cv-de.md?raw";
-import CV_FA from "../content/cv-fa-AF.md?raw";
+import CV_EN from "../content/cv/en.md?raw";
+import CV_DE from "../content/cv/de.md?raw";
+import CV_FA from "../content/cv/fa-AF.md?raw";
 
 // Server-side only. The Astro page renders every language variant once and
 // passes them to the CV island, so the markdown renderer never enters the

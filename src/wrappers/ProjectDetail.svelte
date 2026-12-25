@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { CollectionEntry } from 'astro:content';
   import { getProps, type Lang } from '../lib/i18n';
-  import { getProjectMeta } from '../content/projects';
+  import { getProjectMeta, projectSlug } from '../content/projects/metadata';
   import { SIZES, dimensionsFor, srcsetFor } from '../lib/responsive';
   import SectionNavigator from '../components/ui/SectionNavigator.svelte';
   import { getLanguageStore } from '../lib/lang-context';
@@ -16,7 +16,7 @@
   $: ui = getProps($lang, 'ui');
 
 
-  const entryMeta = projectEntry ? getProjectMeta(projectEntry.id) : undefined;
+  const entryMeta = projectEntry ? getProjectMeta(projectSlug(projectEntry)) : undefined;
 
   $: title = entryMeta ? entryMeta.copy[$lang].title : '';
   $: description = entryMeta ? entryMeta.copy[$lang].description : '';
@@ -46,7 +46,7 @@
 
 <section class="detail-surface pb-24 pt-16">
   <SectionNavigator contentSelector="article.prose" />
-  <div class="mx-auto flex max-w-5xl flex-col gap-8 px-6">
+  <div class="mx-auto flex max-w-5xl flex-col gap-8 px-6 lg:px-14 xl:px-6">
     <a href="/projects" class="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-gray-600 transition hover:text-gray-900 dark:text-gray-300 dark:hover:text-white">
       {workCopy.detail.back}
     </a>

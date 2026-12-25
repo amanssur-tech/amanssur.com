@@ -71,31 +71,40 @@
     };
   });
 </script>
-
 {#if show}
-  <nav class="section-nav section-nav-desktop" aria-label={label}>
-    <ul>
+  <nav
+    class="section-nav section-nav-desktop group/nav fixed top-1/2 end-4 z-30 hidden -translate-y-1/2 lg:block"
+    aria-label={label}
+  >
+    <ul class="m-0 flex list-none flex-col items-end gap-1 p-0">
       {#each headings as heading (heading.id)}
         <li>
           <a
             href={`#${heading.id}`}
-            class="section-nav-link"
+            class="section-nav-link group/link flex min-h-[0.9rem] items-center justify-end no-underline"
             class:is-active={activeId === heading.id}
             aria-current={activeId === heading.id ? 'location' : undefined}
             on:click={() => handleJump(heading.id)}
           >
-            <span class="section-nav-label">{heading.label}</span>
-            <span class="section-nav-marker" aria-hidden="true"></span>
+            <span
+              class="section-nav-label me-0 max-w-0 truncate rounded-[0.25rem] px-0 py-0.5 text-xs leading-tight opacity-0 [transition:max-width_180ms_ease,margin-inline-end_180ms_ease,padding_180ms_ease,opacity_140ms_ease] group-hover/nav:me-2 group-hover/nav:max-w-[15rem] group-hover/nav:px-[0.4rem] group-hover/nav:opacity-100 group-focus-within/nav:me-2 group-focus-within/nav:max-w-[15rem] group-focus-within/nav:px-[0.4rem] group-focus-within/nav:opacity-100 motion-reduce:transition-none xl:hover-none:me-2 xl:hover-none:max-w-[12rem] xl:hover-none:px-[0.4rem] xl:hover-none:opacity-100 {activeId === heading.id ? 'font-semibold text-zinc-900 dark:text-white' : 'text-zinc-600 dark:text-zinc-300'}"
+            >
+              {heading.label}
+            </span>
+            <span
+              class="section-nav-marker block shrink-0 rounded-full [transition:width_160ms_ease,height_160ms_ease,background-color_160ms_ease] motion-reduce:transition-none {activeId === heading.id ? 'h-0.5 w-6 bg-zinc-900 dark:bg-white' : 'h-px w-3 bg-zinc-700/30 group-hover/link:w-5 group-hover/link:bg-zinc-700/65 group-focus-visible/link:w-5 group-focus-visible/link:bg-zinc-700/65 dark:bg-white/30 dark:group-hover/link:bg-white/65 dark:group-focus-visible/link:bg-white/65'}"
+              aria-hidden="true"
+            ></span>
           </a>
         </li>
       {/each}
     </ul>
   </nav>
 
-  <div class="section-nav section-nav-mobile" bind:this={mobileRoot}>
+  <div class="section-nav section-nav-mobile fixed bottom-5 start-4 z-[45] lg:hidden" bind:this={mobileRoot}>
     <button
       type="button"
-      class="section-nav-toggle"
+      class="section-nav-toggle rounded-full border border-zinc-700/20 bg-white/90 px-[0.7rem] py-[0.35rem] text-xs font-semibold leading-[1.2] text-zinc-700 shadow-[0_1px_4px_rgba(15,23,42,0.08)] backdrop-blur-[8px] aria-expanded:border-zinc-700/35 aria-expanded:text-zinc-900 dark:border-white/20 dark:bg-zinc-900/90 dark:text-zinc-200 dark:shadow-[0_1px_4px_rgba(0,0,0,0.25)] dark:aria-expanded:border-white/35 dark:aria-expanded:text-white"
       aria-expanded={mobileOpen}
       aria-controls={mobileOpen ? 'section-nav-mobile-panel' : undefined}
       bind:this={mobileButton}
@@ -104,12 +113,17 @@
       {label}
     </button>
     {#if mobileOpen}
-      <nav id="section-nav-mobile-panel" class="section-nav-panel" aria-label={label}>
-        <ul>
+      <nav
+        id="section-nav-mobile-panel"
+        class="section-nav-panel absolute bottom-[calc(100%_+_0.5rem)] start-0 max-h-[min(65vh,24rem)] w-[min(18rem,calc(100vw_-_2rem))] overflow-y-auto rounded-[0.6rem] border border-zinc-700/[0.18] bg-white/[0.96] p-[0.35rem] shadow-[0_10px_28px_rgba(15,23,42,0.14)] backdrop-blur-[12px] dark:border-white/[0.18] dark:bg-zinc-900/[0.96] dark:shadow-[0_10px_28px_rgba(0,0,0,0.35)]"
+        aria-label={label}
+      >
+        <ul class="m-0 flex list-none flex-col gap-0.5 p-0">
           {#each headings as heading (heading.id)}
             <li>
               <a
                 href={`#${heading.id}`}
+                class="block rounded-[0.35rem] px-[0.55rem] py-[0.4rem] text-[0.8125rem] leading-[1.35] text-zinc-600 no-underline hover:bg-zinc-900/[0.06] hover:text-zinc-900 focus-visible:bg-zinc-900/[0.06] focus-visible:text-zinc-900 aria-[current=location]:bg-zinc-900/[0.07] aria-[current=location]:font-semibold aria-[current=location]:text-zinc-900 dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white dark:focus-visible:bg-white/10 dark:focus-visible:text-white dark:aria-[current=location]:bg-white/[0.12] dark:aria-[current=location]:text-white"
                 aria-current={activeId === heading.id ? 'location' : undefined}
                 on:click={() => handleJump(heading.id)}
               >
@@ -124,238 +138,3 @@
 {/if}
 
 <svelte:window on:pointerdown={handleWindowPointerDown} on:click={handleWindowClick} on:keydown={handleWindowKeydown} />
-
-<style>
-  .section-nav-desktop {
-    display: none;
-  }
-
-  .section-nav-mobile {
-    position: fixed;
-    bottom: 1.25rem;
-    inset-inline-start: 1rem;
-    z-index: 45;
-  }
-
-  .section-nav-toggle {
-    border: 1px solid rgba(63, 63, 70, 0.2);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.9);
-    padding: 0.35rem 0.7rem;
-    color: rgb(63, 63, 70);
-    font-size: 0.75rem;
-    font-weight: 600;
-    line-height: 1.2;
-    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
-    backdrop-filter: blur(8px);
-  }
-
-  .section-nav-toggle[aria-expanded='true'] {
-    color: rgb(24, 24, 27);
-    border-color: rgba(63, 63, 70, 0.35);
-  }
-
-  .section-nav-panel {
-    position: absolute;
-    bottom: calc(100% + 0.5rem);
-    inset-inline-start: 0;
-    width: min(18rem, calc(100vw - 2rem));
-    max-height: min(65vh, 24rem);
-    overflow-y: auto;
-    border: 1px solid rgba(63, 63, 70, 0.18);
-    border-radius: 0.6rem;
-    background: rgba(255, 255, 255, 0.96);
-    padding: 0.35rem;
-    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
-    backdrop-filter: blur(12px);
-  }
-
-  .section-nav-panel ul {
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .section-nav-panel a {
-    display: block;
-    border-radius: 0.35rem;
-    padding: 0.4rem 0.55rem;
-    color: rgb(82, 82, 91);
-    font-size: 0.8125rem;
-    line-height: 1.35;
-    text-decoration: none;
-  }
-
-  .section-nav-panel a:hover,
-  .section-nav-panel a:focus-visible {
-    background: rgba(24, 24, 27, 0.06);
-    color: rgb(24, 24, 27);
-  }
-
-  .section-nav-panel a[aria-current='location'] {
-    background: rgba(24, 24, 27, 0.07);
-    color: rgb(24, 24, 27);
-    font-weight: 600;
-  }
-
-  @media (min-width: 80rem) {
-    .section-nav-mobile {
-      display: none;
-    }
-
-    .section-nav-desktop {
-      position: fixed;
-      top: 50%;
-      inset-inline-end: 1rem;
-      z-index: 30;
-      display: block;
-      transform: translateY(-50%);
-    }
-
-    .section-nav-desktop ul {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 0.25rem;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .section-nav-link {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      min-height: 0.9rem;
-      text-decoration: none;
-    }
-
-    .section-nav-label {
-      max-width: 0;
-      margin-inline-end: 0;
-      padding-block: 0.125rem;
-      padding-inline: 0;
-      overflow: hidden;
-      border-radius: 0.25rem;
-      color: rgb(82, 82, 91);
-      font-size: 0.75rem;
-      line-height: 1.25;
-      opacity: 0;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      transition: max-width 180ms ease, margin-inline-end 180ms ease, padding 180ms ease, opacity 140ms ease;
-    }
-
-    .section-nav-desktop:hover .section-nav-label,
-    .section-nav-desktop:focus-within .section-nav-label {
-      max-width: 15rem;
-      margin-inline-end: 0.5rem;
-      padding-inline: 0.4rem;
-      opacity: 1;
-    }
-
-    .section-nav-link.is-active .section-nav-label {
-      color: rgb(24, 24, 27);
-      font-weight: 600;
-    }
-
-    .section-nav-marker {
-      display: block;
-      flex: 0 0 auto;
-      width: 0.75rem;
-      height: 1px;
-      border-radius: 999px;
-      background-color: rgba(63, 63, 70, 0.3);
-      transition: width 160ms ease, height 160ms ease, background-color 160ms ease;
-    }
-
-    .section-nav-link:hover .section-nav-marker,
-    .section-nav-link:focus-visible .section-nav-marker {
-      width: 1.25rem;
-      background-color: rgba(63, 63, 70, 0.65);
-    }
-
-    .section-nav-link.is-active .section-nav-marker {
-      width: 1.5rem;
-      height: 2px;
-      background-color: rgb(24, 24, 27);
-    }
-  }
-
-  @media (min-width: 80rem) and (hover: none) {
-    .section-nav-label {
-      max-width: 12rem;
-      margin-inline-end: 0.5rem;
-      padding-inline: 0.4rem;
-      opacity: 1;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .section-nav-toggle,
-    .section-nav-panel,
-    .section-nav-label,
-    .section-nav-marker {
-      transition: none;
-    }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .section-nav-toggle {
-      border-color: rgba(255, 255, 255, 0.2);
-      background: rgba(24, 24, 27, 0.9);
-      color: rgb(228, 228, 231);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-    }
-
-    .section-nav-toggle[aria-expanded='true'] {
-      color: rgb(255, 255, 255);
-      border-color: rgba(255, 255, 255, 0.35);
-    }
-
-    .section-nav-panel {
-      border-color: rgba(255, 255, 255, 0.18);
-      background: rgba(24, 24, 27, 0.96);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-    }
-
-    .section-nav-panel a {
-      color: rgb(212, 212, 216);
-    }
-
-    .section-nav-panel a:hover,
-    .section-nav-panel a:focus-visible {
-      background: rgba(255, 255, 255, 0.1);
-      color: rgb(255, 255, 255);
-    }
-
-    .section-nav-panel a[aria-current='location'] {
-      background: rgba(255, 255, 255, 0.12);
-      color: rgb(255, 255, 255);
-    }
-
-    .section-nav-label {
-      color: rgb(212, 212, 216);
-    }
-
-    .section-nav-link.is-active .section-nav-label {
-      color: rgb(255, 255, 255);
-    }
-
-    .section-nav-marker {
-      background-color: rgba(255, 255, 255, 0.3);
-    }
-
-    .section-nav-link:hover .section-nav-marker,
-    .section-nav-link:focus-visible .section-nav-marker {
-      background-color: rgba(255, 255, 255, 0.65);
-    }
-
-    .section-nav-link.is-active .section-nav-marker {
-      background-color: rgb(255, 255, 255);
-    }
-  }
-</style>

@@ -51,7 +51,7 @@ META = {
     "author": "Amanullah Manssur",
     "subject": "Solutions Engineer | Enterprise SaaS, Data & Technical Pre-Sales",
     "keywords": "Solutions Engineer, Technical Pre-Sales, Enterprise SaaS, Systems Integration",
-    "source": ROOT / "src/content/cv-fa-AF.md",
+    "source": ROOT / "src/content/cv/fa-AF.md",
     "no_photo": "Amanullah_Manssur_CV_fa-AF.pdf",
     "with_photo": "Amanullah_Manssur_CV_fa-AF_with_photo.pdf",
     "persian": True,

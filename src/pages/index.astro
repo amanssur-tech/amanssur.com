@@ -5,7 +5,7 @@ import HomeRoot from '../layouts/roots/HomeRoot.svelte';
 import { resolveLang } from '../lib/lang';
 import { getCollection } from 'astro:content';
 import { env as workerEnv } from 'cloudflare:workers';
-import { getProjectMeta } from '../content/projects';
+import { getProjectMeta, projectLocale, projectSlug } from '../content/projects/metadata';
 import { publishedArticles } from '../lib/articles';
 import { articleSummary, projectSummary } from '../lib/summaries';
 
@@ -22,9 +22,12 @@ const turnstileSiteKey =
     : '';
 
 const projects = (await getCollection('projects'))
-  .filter((project) => getProjectMeta(project.id)?.published)
+  .filter((project) => projectLocale(project) === 'en')
+  .filter((project) => getProjectMeta(projectSlug(project))?.published)
   .sort((a, b) =>
-    (getProjectMeta(a.id)?.copy.en.title ?? '').localeCompare(getProjectMeta(b.id)?.copy.en.title ?? ''),
+    (getProjectMeta(projectSlug(a))?.copy.en.title ?? '').localeCompare(
+      getProjectMeta(projectSlug(b))?.copy.en.title ?? '',
+    ),
   )
   .map(projectSummary);
 const articles = publishedArticles(await getCollection('articles')).map(articleSummary);
@@ -33,7 +36,6 @@ const articles = publishedArticles(await getCollection('articles')).map(articleS
   <HomeRoot
     client:load
     lang={lang}
-    page={page}
     projects={projects}
     articles={articles}
     turnstileSiteKey={turnstileSiteKey}

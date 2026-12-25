@@ -1,7 +1,7 @@
 <script lang="ts">
   import { getProps } from '../lib/i18n';
   import ProjectCard from '../components/projects/ProjectCard.svelte';
-  import { getProjectMeta } from '../content/projects';
+  import { getProjectMeta } from '../content/projects/metadata';
   import type { ProjectSummary } from '../lib/summaries';
   import { getLanguageStore } from '../lib/lang-context';
 
@@ -14,7 +14,7 @@
   $: projectCopy = getProps($lang, 'projects');
 
   $: cards = projects.flatMap((project) => {
-    const meta = getProjectMeta(project.id);
+    const meta = getProjectMeta(project.slug);
     if (!meta?.published) return [];
     const copy = meta.copy[$lang];
     return [{

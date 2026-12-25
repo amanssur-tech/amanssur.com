@@ -2,16 +2,16 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
-// Bodies only. All metadata lives in ./projects.ts, so every language file has
-// the same shape and there is one place to edit titles, descriptions and tags.
+// One folder per project, one markdown file per locale. Bodies only: all
+// metadata lives in ./projects/metadata.ts, so every language file has the
+// same shape and there is one place to edit titles, descriptions and tags.
 const projects = defineCollection({
-  loader: glob({ pattern: "*.md", base: "./src/content/projects" }),
-});
-const projectsDe = defineCollection({
-  loader: glob({ pattern: "*.md", base: "./src/content/projectsDe" }),
-});
-const projectsFaAf = defineCollection({
-  loader: glob({ pattern: "*.md", base: "./src/content/projectsFaAf" }),
+  loader: glob({
+    pattern: "**/*.md",
+    base: "./src/content/projects",
+    // Keep the nested entry id deterministic: "<project-slug>/<locale>".
+    generateId: ({ entry }) => entry.replace(/\.md$/, ""),
+  }),
 });
 
 // Articles carry their metadata in frontmatter: a piece is written once, in one
@@ -41,7 +41,5 @@ const articles = defineCollection({
 
 export const collections = {
   projects,
-  projectsDe,
-  projectsFaAf,
   articles,
 };

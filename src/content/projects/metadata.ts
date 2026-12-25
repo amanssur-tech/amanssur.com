@@ -2,9 +2,9 @@ import { z } from "zod";
 
 /**
  * Project metadata, one entry per project, with the copy for every language
- * side by side. The markdown files under src/content/projects hold the body
- * and nothing else, so every language file has the same shape and a new
- * language is a new folder plus one `copy` block per project.
+ * side by side. Each project has a folder under src/content/projects holding
+ * en.md, de.md and fa-AF.md bodies, so every language file has the same shape
+ * and a new language is one file per project plus one `copy` block.
  */
 
 const Copy = z.object({
@@ -192,14 +192,33 @@ export const projectMeta = z.record(z.string(), Project).parse({
 });
 
 /**
- * Metadata keys are plain slugs. Astro reports content ids as slugs for the
- * glob loader, but the normalisation stays so an id that ever carries the
- * markdown extension still matches its key.
+ * Nested collection ids are "<slug>/<locale>" (for example
+ * "case-intake-automation/en"). Keep the split in one place so metadata,
+ * routes and sitemap URLs continue to use the public slug only.
  */
-const KEY_RE = /\.mdx?$/;
+const PROJECT_ENTRY_RE = /^([^/]+)\/(en|de|fa-AF)$/;
 
-export const projectKey = (entry: { id: string }) =>
-  entry.id.replace(KEY_RE, "");
+export type ProjectLocale = "en" | "de" | "fa-AF";
 
-export const getProjectMeta = (id: string): ProjectMeta | undefined =>
-  projectMeta[id.replace(KEY_RE, "")];
+function projectParts(entry: { id: string }): {
+  slug: string;
+  locale: ProjectLocale;
+} {
+  const id = entry.id.replace(/\.mdx?$/, "");
+  const match = PROJECT_ENTRY_RE.exec(id);
+  if (!match) {
+    throw new Error(`Unexpected project content id: ${entry.id}`);
+  }
+  return {
+    slug: match[1]!,
+    locale: match[2] as ProjectLocale,
+  };
+}
+
+export const projectSlug = (entry: { id: string }) => projectParts(entry).slug;
+
+export const projectLocale = (entry: { id: string }) =>
+  projectParts(entry).locale;
+
+export const getProjectMeta = (slug: string): ProjectMeta | undefined =>
+  projectMeta[slug];

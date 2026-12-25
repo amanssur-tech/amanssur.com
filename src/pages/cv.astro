@@ -17,5 +17,5 @@ const cvHtml: Record<Lang, ReturnType<typeof buildCvHtml>> = {
 };
 ---
 <BaseLayout lang={lang} page={page}>
-  <CVRoot client:load lang={lang} page={page} {cvHtml} />
+  <CVRoot client:load lang={lang} {cvHtml} />
 </BaseLayout>

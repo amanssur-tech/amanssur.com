@@ -5,12 +5,11 @@
   import type { ArticleSummary, ProjectSummary } from '../../lib/summaries';
 
   export let lang: Lang = 'en';
-  export let page = 'home';
   export let projects: ProjectSummary[] = [];
   export let articles: ArticleSummary[] = [];
   export let turnstileSiteKey = '';
 </script>
 
-<RootBase {lang} {page}>
+<RootBase {lang}>
   <Home {projects} {articles} {turnstileSiteKey} />
 </RootBase>

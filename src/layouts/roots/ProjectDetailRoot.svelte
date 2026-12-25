@@ -5,11 +5,10 @@
   import type { CollectionEntry } from 'astro:content';
 
   export let lang: Lang = 'en';
-  export let page = 'projectdetail';
   export let projectEntry: CollectionEntry<'projects'> | null = null;
   export let bodyHtmlByLang: Record<Lang, string> = { en: '', de: '', 'fa-AF': '' };
 </script>
 
-<RootBase {lang} {page}>
+<RootBase {lang}>
   <ProjectDetail {projectEntry} {bodyHtmlByLang} />
 </RootBase>
