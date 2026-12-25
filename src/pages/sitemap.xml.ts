@@ -1,10 +1,6 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
-import {
-  getProjectMeta,
-  projectLocale,
-  projectSlug,
-} from "../lib/content/projects";
+import { projectSlug, publishedProjects } from "../lib/content/projects";
 import { articleKey, publishedArticles } from "../lib/articles";
 
 export const prerender = true;
@@ -66,14 +62,7 @@ const renderEntry = (entry: SitemapEntry) => {
 };
 
 export const GET: APIRoute = async () => {
-  const projects = (await getCollection("projects"))
-    .filter((entry) => projectLocale(entry) === "en")
-    .filter((entry) => getProjectMeta(projectSlug(entry))?.published)
-    .sort((left, right) =>
-      (getProjectMeta(projectSlug(left))?.copy.en.title ?? "").localeCompare(
-        getProjectMeta(projectSlug(right))?.copy.en.title ?? "",
-      ),
-    );
+  const projects = publishedProjects(await getCollection("projects"));
   const articles = publishedArticles(await getCollection("articles"));
 
   const entries: SitemapEntry[] = [

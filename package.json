@@ -14,7 +14,7 @@
     "astro": "astro",
     "deploy": "pnpm build && wrangler deploy -c dist/server/wrangler.json",
     "cf-typegen": "wrangler types",
-    "test": "node scripts/tests/contact.mjs && node scripts/tests/markdown.mjs && node scripts/tests/locale.mjs",
+    "test": "node scripts/tests/contact.mjs && node scripts/tests/markdown.mjs && node scripts/tests/locale.mjs && node scripts/tests/projects.mjs",
     "contents": "scripts/repo/project-contents.sh",
     "fix:cv-pdf": "python3 scripts/cv/fix-cv-pdf.py",
     "blocklist": "node scripts/contact/blocklist.mjs",

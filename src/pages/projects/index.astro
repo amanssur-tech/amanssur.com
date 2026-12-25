@@ -5,22 +5,14 @@ import ProjectsRoot from '../../layouts/roots/ProjectsRoot.svelte';
 import { resolveLang } from '../../lib/i18n/lang';
 import { translations } from '../../lib/i18n';
 import { getCollection } from 'astro:content';
-import { getProjectMeta, projectLocale, projectSlug } from '../../lib/content/projects';
+import { publishedProjects } from '../../lib/content/projects';
 import { projectSummary } from '../../lib/summaries';
 
 const lang =
   Astro.locals.lang ??
   resolveLang({ cookies: Astro.cookies, acceptLanguage: Astro.request.headers.get('accept-language') });
 const page = 'projects';
-const projects = (await getCollection('projects'))
-  .filter((project) => projectLocale(project) === 'en')
-  .filter((project) => getProjectMeta(projectSlug(project))?.published)
-  .sort((a, b) =>
-    (getProjectMeta(projectSlug(a))?.copy.en.title ?? '').localeCompare(
-      getProjectMeta(projectSlug(b))?.copy.en.title ?? '',
-    ),
-  )
-  .map(projectSummary);
+const projects = publishedProjects(await getCollection('projects')).map(projectSummary);
 const workMeta = translations[lang].work;
 ---
 <BaseLayout

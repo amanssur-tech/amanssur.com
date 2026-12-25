@@ -7,7 +7,7 @@ import { SIZES } from '../../lib/responsive';
 import { resolveLang } from '../../lib/i18n/lang';
 import { translations } from '../../lib/i18n';
 import { getCollection } from 'astro:content';
-import { getProjectMeta, projectLocale, projectSlug } from '../../lib/content/projects';
+import { getProjectMeta, projectEntriesFor } from '../../lib/content/projects';
 import type { Lang } from '../../lib/i18n';
 import ImageLightbox from '../../components/ui/ImageLightbox.astro';
 
@@ -19,10 +19,9 @@ if (!slug) {
   return Astro.rewrite('/404');
 }
 
-const project = projects.find(
-  (entry) => projectLocale(entry) === 'en' && projectSlug(entry) === slug,
-);
-const meta = project ? getProjectMeta(projectSlug(project)) : undefined;
+const localized = projectEntriesFor(projects, slug);
+const project = localized.en;
+const meta = getProjectMeta(slug);
 
 if (!project || !meta || !meta.published) {
   Astro.response.status = 404;
@@ -33,12 +32,8 @@ const lang =
   Astro.locals.lang ??
   resolveLang({ cookies: Astro.cookies, acceptLanguage: Astro.request.headers.get('accept-language') });
 
-const german = projects.find(
-  (entry) => projectLocale(entry) === 'de' && projectSlug(entry) === slug,
-);
-const dari = projects.find(
-  (entry) => projectLocale(entry) === 'fa-AF' && projectSlug(entry) === slug,
-);
+const german = localized.de;
+const dari = localized["fa-AF"];
 const projectIslandEntry = { ...project, body: '' };
 const bodyHtmlByLang: Record<Lang, string> = {
   en: renderProse(project.body ?? '', { sizes: SIZES.caseStudy }),
