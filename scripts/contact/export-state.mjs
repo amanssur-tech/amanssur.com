@@ -12,7 +12,7 @@ import {
 import { spawnSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
-import { buildContactStateExport } from "./contact-state-export.mjs";
+import { buildContactStateExport } from "./decode-state-export.mjs";
 
 const DEFAULT_WORKER = "amanssur-com";
 const DEFAULT_CLASS = "ContactState";
@@ -122,7 +122,7 @@ function main() {
         sqlitePath = options.sqliteOutput;
         mkdirSync(path.dirname(path.resolve(sqlitePath)), { recursive: true });
       } else {
-        tempDir = mkdtempSync(path.join(os.tmpdir(), "contact-state-export-"));
+        tempDir = mkdtempSync(path.join(os.tmpdir(), "export-state-"));
         sqlitePath = path.join(tempDir, "contact-state.sqlite");
       }
       const result = spawnSync(
@@ -200,7 +200,7 @@ function main() {
 
 if (
   process.argv[1] &&
-  path.resolve(process.argv[1]).endsWith("export-contact-state.mjs")
+  path.resolve(process.argv[1]).endsWith("export-state.mjs")
 ) {
   main();
 }

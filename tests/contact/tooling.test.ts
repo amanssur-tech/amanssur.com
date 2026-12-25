@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { serialize } from "node:v8";
-import { buildContactStateExport } from "../../scripts/contact/contact-state-export.mjs";
+import { buildContactStateExport } from "../../scripts/contact/decode-state-export.mjs";
 import en from "../../src/lib/i18n/en";
 import de from "../../src/lib/i18n/de";
 import { digestRecord } from "./test-harness";
