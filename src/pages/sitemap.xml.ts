@@ -4,7 +4,7 @@ import {
   getProjectMeta,
   projectLocale,
   projectSlug,
-} from "../content/projects/metadata";
+} from "../lib/content/projects";
 import { articleKey, publishedArticles } from "../lib/articles";
 
 export const prerender = true;

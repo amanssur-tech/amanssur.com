@@ -5,7 +5,7 @@ import HomeRoot from '../layouts/roots/HomeRoot.svelte';
 import { resolveLang } from '../lib/i18n/lang';
 import { getCollection } from 'astro:content';
 import { env as workerEnv } from 'cloudflare:workers';
-import { getProjectMeta, projectLocale, projectSlug } from '../content/projects/metadata';
+import { getProjectMeta, projectLocale, projectSlug } from '../lib/content/projects';
 import { publishedArticles } from '../lib/articles';
 import { articleSummary, projectSummary } from '../lib/summaries';
 

@@ -1,12 +1,13 @@
 <script lang="ts">
   import type { CollectionEntry } from 'astro:content';
   import { getProps, type Lang } from '../lib/i18n';
-  import { getProjectMeta, projectSlug } from '../content/projects/metadata';
+  import type { ProjectMeta } from '../content/projects/metadata';
   import { SIZES, dimensionsFor, srcsetFor } from '../lib/responsive';
   import SectionNavigator from '../components/ui/SectionNavigator.svelte';
   import { getLanguageStore } from '../lib/i18n/lang-context';
 
   export let projectEntry: CollectionEntry<'projects'> | null = null;
+  export let projectMeta: ProjectMeta | undefined = undefined;
   export let bodyHtmlByLang: Record<Lang, string> = { en: '', de: '', 'fa-AF': '' };
 
   const lang = getLanguageStore();
@@ -16,7 +17,7 @@
   $: ui = getProps($lang, 'ui');
 
 
-  const entryMeta = projectEntry ? getProjectMeta(projectSlug(projectEntry)) : undefined;
+  const entryMeta = projectMeta;
 
   $: title = entryMeta ? entryMeta.copy[$lang].title : '';
   $: description = entryMeta ? entryMeta.copy[$lang].description : '';

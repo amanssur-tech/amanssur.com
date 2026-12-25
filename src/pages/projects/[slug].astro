@@ -7,7 +7,7 @@ import { SIZES } from '../../lib/responsive';
 import { resolveLang } from '../../lib/i18n/lang';
 import { translations } from '../../lib/i18n';
 import { getCollection } from 'astro:content';
-import { getProjectMeta, projectLocale, projectSlug } from '../../content/projects/metadata';
+import { getProjectMeta, projectLocale, projectSlug } from '../../lib/content/projects';
 import type { Lang } from '../../lib/i18n';
 import ImageLightbox from '../../components/ui/ImageLightbox.astro';
 
@@ -60,6 +60,6 @@ const metaTitle = `${localizedTitle} | ${workMeta.metaTitle}`;
   ogImage={meta.heroImage}
   ogImageAlt={localizedTitle}
 >
-  <ProjectDetailRoot client:load lang={lang} projectEntry={projectIslandEntry} {bodyHtmlByLang} />
+  <ProjectDetailRoot client:load lang={lang} projectEntry={projectIslandEntry} projectMeta={meta} {bodyHtmlByLang} />
   <ImageLightbox />
 </BaseLayout>

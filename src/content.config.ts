@@ -1,6 +1,9 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { validateProjectMetadata } from "./lib/content/project-schema";
+
+validateProjectMetadata();
 
 // One folder per project, one markdown file per locale. Bodies only: all
 // metadata lives in ./projects/metadata.ts, so every language file has the

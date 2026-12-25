@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { ArticleSummary, ProjectSummary } from '../../lib/summaries';
   import { getProps } from '../../lib/i18n';
-  import { getProjectMeta } from '../../content/projects/metadata';
+  import { getProjectMeta } from '../../lib/content/projects';
   import { featured } from '../../content/featured';
   import { SIZES, srcsetFor } from '../../lib/responsive';
   import { revealFeaturedCard } from '../../lib/reveal-featured-card';

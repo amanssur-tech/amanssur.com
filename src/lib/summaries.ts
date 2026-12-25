@@ -1,6 +1,6 @@
 import type { CollectionEntry } from "astro:content";
 import { articleKey, readingMinutes, type ArticleEntry } from "./articles";
-import { projectSlug } from "../content/projects/metadata";
+import { projectSlug } from "./content/projects";
 
 /**
  * Summaries are what the list surfaces (home, /articles, /projects) hand to the

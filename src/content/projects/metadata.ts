@@ -1,39 +1,35 @@
-import { z } from "zod";
-
 /**
  * Project metadata, one entry per project, with the copy for every language
  * side by side. Each project has a folder under src/content/projects holding
  * en.md, de.md and fa-AF.md bodies, so every language file has the same shape
  * and a new language is one file per project plus one `copy` block.
+ *
+ * Validation lives in src/lib/content/project-schema.ts so hydrated components
+ * can import this data without pulling Zod into the browser bundle.
  */
+export type ProjectCopy = {
+  title: string;
+  description: string;
+  features: string[];
+};
 
-const Copy = z.object({
-  title: z.string(),
-  description: z.string(),
-  features: z.array(z.string()),
-});
+export type ProjectMeta = {
+  tech: string[];
+  liveUrl?: string;
+  liveLabel?: { en: string; de: string; "fa-AF": string };
+  repoUrl?: string;
+  heroImage: string;
+  hideLiveUrl?: boolean;
+  hideRepoUrl?: boolean;
+  published: boolean;
+  copy: {
+    en: ProjectCopy;
+    de: ProjectCopy;
+    "fa-AF": ProjectCopy;
+  };
+};
 
-const Project = z.object({
-  tech: z.array(z.string()),
-  liveUrl: z.url().optional(),
-  liveLabel: z
-    .object({ en: z.string(), de: z.string(), "fa-AF": z.string() })
-    .optional(),
-  repoUrl: z.url().optional(),
-  heroImage: z.string(),
-  hideLiveUrl: z.boolean().optional(),
-  hideRepoUrl: z.boolean().optional(),
-  published: z.boolean(),
-  copy: z.object({
-    en: Copy,
-    de: Copy,
-    "fa-AF": Copy,
-  }),
-});
-
-export type ProjectMeta = z.infer<typeof Project>;
-
-export const projectMeta = z.record(z.string(), Project).parse({
+export const projectMeta: Record<string, ProjectMeta> = {
   "case-intake-automation": {
     tech: ["n8n", "Google Sheets", "Slack", "JavaScript", "Workflow Design"],
     liveUrl: "https://amanssur.com/projects/case-intake-automation",
@@ -188,36 +184,4 @@ export const projectMeta = z.record(z.string(), Project).parse({
       },
     },
   },
-});
-
-/**
- * Nested collection ids are "<slug>/<locale>" (for example
- * "case-intake-automation/en"). Keep the split in one place so metadata,
- * routes and sitemap URLs continue to use the public slug only.
- */
-const PROJECT_ENTRY_RE = /^([^/]+)\/(en|de|fa-AF)$/;
-
-export type ProjectLocale = "en" | "de" | "fa-AF";
-
-function projectParts(entry: { id: string }): {
-  slug: string;
-  locale: ProjectLocale;
-} {
-  const id = entry.id.replace(/\.mdx?$/, "");
-  const match = PROJECT_ENTRY_RE.exec(id);
-  if (!match) {
-    throw new Error(`Unexpected project content id: ${entry.id}`);
-  }
-  return {
-    slug: match[1]!,
-    locale: match[2] as ProjectLocale,
-  };
-}
-
-export const projectSlug = (entry: { id: string }) => projectParts(entry).slug;
-
-export const projectLocale = (entry: { id: string }) =>
-  projectParts(entry).locale;
-
-export const getProjectMeta = (slug: string): ProjectMeta | undefined =>
-  projectMeta[slug];
+};
