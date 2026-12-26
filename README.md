@@ -51,6 +51,8 @@ flowchart LR
 
 The application is deployed as an Astro server build on Cloudflare Workers. Page rendering and the contact API run in the Worker runtime. Static assets are served alongside the application, while Svelte hydrates page roots in the browser.
 
+Content is validated at build time and rendered on the server; browser JavaScript is reserved for page-level interaction. Each route has one hydration root, so a page ships only the UI and data it needs. The contact form follows the same server-first boundary: input validation, abuse prevention and delivery stay in the API route, while the browser handles progressive enhancement, the security challenge and submission feedback.
+
 ## Repository structure
 
 ```text
@@ -68,6 +70,28 @@ The application is deployed as an Astro server build on Cloudflare Workers. Page
 ├── astro.config.mjs        # Framework and adapter configuration
 └── wrangler.jsonc          # Cloudflare Worker configuration
 ```
+
+## Local development
+
+Use the Node.js and pnpm versions declared by the repository, then install dependencies:
+
+```sh
+pnpm install
+pnpm disposable:update
+```
+
+`pnpm disposable:update` generates the ignored disposable-domain snapshot that type checks, tests and local development need before the first build.
+
+Common commands:
+
+- `pnpm dev` — start the local development server
+- `pnpm check` — run type checks, linting and framework diagnostics
+- `pnpm test` — run the test suites
+- `pnpm check:content` — validate content links and local assets
+- `pnpm build` — create the production build
+- `pnpm preview` — serve an existing build
+- `pnpm test:e2e` — run browser regression tests against a build
+- `pnpm verify` — run formatting, checks, tests, content validation and production build
 
 ## Deployment
 

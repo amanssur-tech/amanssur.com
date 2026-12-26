@@ -10,11 +10,12 @@
     "disable:toolbar": "astro preferences disable devToolbar",
     "dev": "astro dev",
     "build": "pnpm disposable:update && astro build",
-    "preview": "pnpm build && astro preview",
+    "preview": "astro preview",
     "astro": "astro",
     "deploy": "pnpm build && wrangler deploy -c dist/server/wrangler.json",
     "cf-typegen": "wrangler types",
-    "test": "node scripts/tests/contact.mjs && node scripts/tests/markdown.mjs && node scripts/tests/locale.mjs && node scripts/tests/projects.mjs",
+    "test": "node scripts/tests/run.mjs",
+    "test:e2e": "playwright test",
     "contents": "scripts/repo/project-contents.sh",
     "fix:cv-pdf": "python3 scripts/cv/fix-cv-pdf.py",
     "blocklist": "node scripts/contact/blocklist.mjs",
@@ -24,8 +25,12 @@
     "lint": "eslint . --max-warnings=0",
     "tsc": "tsc --noEmit",
     "prettier": "prettier . --write",
+    "prettier:check": "prettier . --check",
+    "check:content": "node scripts/repo/check-content.mjs",
+    "check:code": "pnpm run tsc && pnpm run lint && astro check && svelte-check --tsconfig ./tsconfig.json",
     "check:tailwind": "node scripts/repo/check-tailwind-css.mjs",
-    "check": "pnpm run tsc && pnpm run lint && pnpm run check:tailwind && astro check && svelte-check --tsconfig ./tsconfig.json"
+    "check": "pnpm run check:code && pnpm run check:tailwind",
+    "verify": "pnpm prettier:check && pnpm check && pnpm test && pnpm check:content && pnpm build"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.11",
@@ -41,6 +46,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^24.19.5",
     "astro-eslint-parser": "^3.2.0",
     "esbuild": "^0.28.2",

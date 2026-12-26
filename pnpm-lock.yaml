@@ -266,6 +266,9 @@ importers:
       "@eslint/js":
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
+      "@playwright/test":
+        specifier: ^1.66.1
+        version: 1.66.1
       "@types/node":
         specifier: ^24.19.5
         version: 24.19.5
@@ -1961,6 +1964,14 @@ packages:
         integrity: sha512-SEeaJLb3qBNF/OaXnaR1NmmBbFYk1zC0ZH/52fATcRPLFg/p791YrcyFFy44Bo9sLaGuSuLp5Q6axbb/O+v/RA==,
       }
     engines: { node: ^14.18.0 || >=16.0.0 }
+
+  "@playwright/test@1.66.1":
+    resolution:
+      {
+        integrity: sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA==,
+      }
+    engines: { node: ">=20" }
+    hasBin: true
 
   "@poppinss/colors@4.1.6":
     resolution:
@@ -4323,6 +4334,22 @@ packages:
       }
     engines: { node: ">=12" }
 
+  playwright-core@1.66.1:
+    resolution:
+      {
+        integrity: sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==,
+      }
+    engines: { node: ">=20" }
+    hasBin: true
+
+  playwright@1.66.1:
+    resolution:
+      {
+        integrity: sha512-dc9JMi1mUPTn0lNKkxLZQBFbFV3pU2xJjjCKx6mNi20ipII36WjWGsf+Yh/J7HrL5dxl4QtR3G892K/FLabMPw==,
+      }
+    engines: { node: ">=20" }
+    hasBin: true
+
   postcss-load-config@3.1.4:
     resolution:
       {
@@ -6355,6 +6382,10 @@ snapshots:
 
   "@pkgr/core@0.3.6": {}
 
+  "@playwright/test@1.66.1":
+    dependencies:
+      playwright: 1.66.1
+
   "@poppinss/colors@4.1.6":
     dependencies:
       kleur: 4.1.5
@@ -7782,6 +7813,12 @@ snapshots:
   picomatch@2.3.2: {}
 
   picomatch@4.0.7: {}
+
+  playwright-core@1.66.1: {}
+
+  playwright@1.66.1:
+    dependencies:
+      playwright-core: 1.66.1
 
   postcss-load-config@3.1.4(postcss@8.5.35):
     dependencies:

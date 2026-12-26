@@ -61,6 +61,12 @@ tsconfig.tsbuildinfo
 coverage/
 .nyc_output/
 
+# Playwright output
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+
 # wrangler files
 .wrangler/
 .wrangler
