@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { SIZES, srcsetFor } from '../../lib/responsive';
-  import { getProps } from '../../lib/i18n';
-  import { getLanguageStore } from '../../lib/i18n/lang-context';
+  import { SIZES, srcsetFor } from '../lib/responsive';
+  import { getProps } from '../lib/i18n';
+  import { getLanguageStore } from '../lib/i18n/lang-context';
 
   export let slug: string;
   export let title: string;

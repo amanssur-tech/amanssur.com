@@ -1,6 +1,6 @@
 <script lang="ts">
   import { getProps } from '../lib/i18n';
-  import ProjectCard from '../components/projects/ProjectCard.svelte';
+  import ProjectCard from '../components/ProjectCard.svelte';
   import { getProjectMeta } from '../lib/content/projects';
   import type { ProjectSummary } from '../lib/summaries';
   import { getLanguageStore } from '../lib/i18n/lang-context';

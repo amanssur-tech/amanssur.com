@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { srcsetFor, SIZES } from '../../lib/responsive';
+  import { srcsetFor, SIZES } from '../lib/responsive';
   export let slug: string;
   export let title: string;
   export let description: string;
