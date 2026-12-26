@@ -33,7 +33,7 @@
     "verify": "pnpm prettier:check && pnpm check && pnpm test && pnpm check:content && pnpm build"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.4.11",
+    "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/mdx": "^8.2.0",
     "@astrojs/svelte": "^9.1.7",
     "@tailwindcss/vite": "^4.3.5",
