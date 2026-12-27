@@ -1,12 +1,15 @@
 // Contact mail flow: direct relay send, durable queue fallback and Slack alerts.
 
 import { sendSlackMessage } from "@/lib/slack";
-import { enqueuePending } from "@/lib/mail/queue-client";
-import type { QueuedNotification, QueuedAutoResponder } from "@/lib/mail/types";
+import type {
+  QueuedNotification,
+  QueuedAutoResponder,
+  QueueItem,
+} from "@/lib/mail/types";
 import type {
   ContactStateAcceptance,
   ContactStateRpc,
-} from "@/lib/contact/state-types";
+} from "@/lib/contact/runtime";
 import type { Lang } from "@/lib/i18n";
 import {
   buildAutoReplyRelayBody,
@@ -37,6 +40,46 @@ async function alertSlack(
   } catch (e) {
     // Alerting is best effort; log failures so a bad webhook is visible.
     console.error("[MAIL-SLACK-FAIL]", e);
+  }
+}
+
+function isRelayRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Enqueue one mail job. When a notification falls back to the queue, the
+ * submission acceptance is committed in the same Durable Object transaction.
+ */
+export async function enqueuePending(
+  item: QueueItem,
+  state: ContactStateRpc,
+  acceptance?: ContactStateAcceptance,
+): Promise<void> {
+  const record = item as unknown as Record<string, unknown>;
+  const kind =
+    record.type === "notification"
+      ? "notification"
+      : record.type === "autoresponder"
+        ? "autoreply"
+        : null;
+  if (!kind) {
+    throw new Error("enqueuePending: invalid job type");
+  }
+  if (!isRelayRecord(record.relay)) {
+    throw new Error("enqueuePending: missing relay payload");
+  }
+
+  const submissionId =
+    typeof record.submissionId === "string" ? record.submissionId : undefined;
+  const result = await state.enqueueJob({
+    kind,
+    relay: record.relay,
+    ...(submissionId ? { submissionId } : {}),
+    ...(acceptance ? { acceptance } : {}),
+  });
+  if (!result.queued) {
+    throw new Error("enqueuePending: queue rejected the job");
   }
 }
 

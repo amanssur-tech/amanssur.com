@@ -6,7 +6,7 @@ const SUBMISSION_ID_PATTERN = /^[A-Za-z0-9_-]{8,80}$/;
 
 import type { APIRoute } from "astro";
 import { env as workerEnv } from "cloudflare:workers";
-import { getProps, isLang, localeDir, type Lang } from "../../lib/i18n";
+import { getProps, isLang, type Lang } from "../../lib/i18n";
 import {
   normalizeWebsite,
   normalizePhone,
@@ -23,11 +23,13 @@ import {
   isDisposableDomainWithEnv,
   ContactValidationError,
 } from "@/lib/contact/schema";
-import { formatRateLimitDuration } from "@/lib/contact/form-contract";
+import {
+  buildContactResponse,
+  buildRateLimitReply,
+} from "@/lib/contact/response";
 import { handleContactMailFlow } from "@/lib/mail/mailer";
 import { verifyTurnstile } from "@/lib/contact/turnstile";
-import { readStringEnv } from "@/lib/contact/runtime-env";
-import { getContactState } from "@/lib/contact/state-types";
+import { getContactState, readStringEnv } from "@/lib/contact/runtime";
 import { parseBlocklist, isBlockedSubmission } from "@/lib/contact/blocklist";
 import {
   logContactDecision,
@@ -140,40 +142,12 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const accept = request.headers.get("accept") ?? "";
     const wantsHtml =
       accept.includes("text/html") && !accept.includes("application/json");
-    const htmlPage = (
-      status: number,
-      message: string,
-      extraHeaders: Record<string, string> = {},
-    ): Response => {
-      return new Response(
-        `<!doctype html><html lang="${parsedLang}" dir="${localeDir(parsedLang)}"><head><meta charset="utf-8">` +
-          `<meta name="viewport" content="width=device-width,initial-scale=1">` +
-          `<title>${contactCopy.fallbackTitle}</title></head><body style="font-family:system-ui,sans-serif;` +
-          `max-width:36rem;margin:4rem auto;padding:0 1rem;line-height:1.6">` +
-          `<p>${message}</p><p><a href="/">${contactCopy.backHome}</a></p></body></html>`,
-        {
-          status,
-          headers: {
-            "Content-Type": "text/html; charset=utf-8",
-            ...extraHeaders,
-          },
-        },
-      );
+    const responseContext = {
+      lang: parsedLang,
+      wantsHtml,
+      fallbackTitle: contactCopy.fallbackTitle,
+      backHome: contactCopy.backHome,
     };
-    const reply = (
-      status: number,
-      message: string,
-      json?: unknown,
-      extraHeaders: Record<string, string> = {},
-    ): Response =>
-      wantsHtml
-        ? htmlPage(status, message, extraHeaders)
-        : json === undefined
-          ? new Response(message, { status, headers: extraHeaders })
-          : new Response(JSON.stringify(json), {
-              status,
-              headers: { "Content-Type": "application/json", ...extraHeaders },
-            });
     const finish = (
       status: number,
       outcome: string,
@@ -182,18 +156,17 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       extraHeaders: Record<string, string> = {},
     ): Response => {
       recordDecision(status, outcome);
-      return reply(status, message, json, extraHeaders);
+      return buildContactResponse(
+        responseContext,
+        status,
+        message,
+        json,
+        extraHeaders,
+      );
     };
     const rateLimited = (outcome: string, retryAfter: number): Response => {
-      const seconds = Math.max(1, Math.ceil(retryAfter));
-      const message = formatRateLimitDuration(seconds, formI18n);
-      return finish(
-        429,
-        outcome,
-        message,
-        { ok: false, error: "rate_limit", message, retryAfter: seconds },
-        { "Retry-After": String(seconds) },
-      );
+      const limit = buildRateLimitReply(retryAfter, formI18n);
+      return finish(429, outcome, limit.message, limit.json, limit.headers);
     };
 
     // Stable per-caller keys are derived before they reach the Durable Object;

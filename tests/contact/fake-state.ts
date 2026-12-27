@@ -3,7 +3,7 @@ import type {
   ContactStateRpc,
   ContactStateAcceptance,
   ContactStateJobInput,
-} from "../../src/lib/contact/state-types";
+} from "../../src/lib/contact/runtime";
 
 export type FakeContactState = {
   state: ContactState;

@@ -1,5 +1,9 @@
 import type { CollectionEntry } from "astro:content";
-import { articleKey, readingMinutes, type ArticleEntry } from "./articles";
+import {
+  articleKey,
+  readingMinutes,
+  type ArticleEntry,
+} from "./content/articles";
 import { projectSlug } from "./content/projects";
 
 /**

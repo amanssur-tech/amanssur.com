@@ -4,7 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticlesRoot from '../../layouts/roots/ArticlesRoot.svelte';
 import { translations } from '../../lib/i18n';
 import { getCollection } from 'astro:content';
-import { publishedArticles } from '../../lib/articles';
+import { publishedArticles } from '../../lib/content/articles';
 import { articleSummary } from '../../lib/summaries';
 
 const lang = Astro.locals.lang;

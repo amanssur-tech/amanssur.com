@@ -36,6 +36,12 @@ test("validation trims required fields and rejects whitespace-only values", () =
   assert.equal(parsed.data.subjectOther, "Project inquiry");
 });
 
+test("contact validation accepts the canonical Persian locale only", () => {
+  assert.equal(parseAndValidate(contactForm({ lang: "fa-AF" })).lang, "fa-AF");
+  assert.throws(() => parseAndValidate(contactForm({ lang: "fa-IR" })));
+  assert.throws(() => parseAndValidate(contactForm({ lang: "prs" })));
+});
+
 test("phone normalization accepts common international separators", () => {
   assert.equal(normalizePhone("+49 (0) 171-1234567"), "+4901711234567");
   assert.equal(normalizePhone("+1 555 0100"), "+15550100");

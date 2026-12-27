@@ -1,12 +1,22 @@
 <script lang="ts">
   import {
     CONTACT_LIMITS,
+    CONTACT_REASONS,
     MESSAGE_COUNTER_THRESHOLD,
     type ContactFieldErrorCode,
     type ContactFieldErrors,
     type ContactFieldName,
+    type ContactReason,
   } from '../../../lib/contact/form-contract';
   import type { Lang, TranslationSchema } from '../../../lib/i18n';
+
+  const reasonLabelKeys: Record<ContactReason, keyof TranslationSchema['contact']['form']> = {
+    recruitment: 'reasonRecruitment',
+    collaboration: 'reasonCollaboration',
+    speaking: 'reasonEvent',
+    interview: 'reasonInterview',
+    other: 'reasonOther',
+  };
 
   export let form: TranslationSchema['contact']['form'];
   export let fieldErrors: ContactFieldErrors;
@@ -166,11 +176,9 @@
       required
     >
       <option value="" disabled selected hidden>{'\u00A0'}</option>
-      <option value="recruitment">{form.reasonRecruitment}</option>
-      <option value="collaboration">{form.reasonCollaboration}</option>
-      <option value="speaking">{form.reasonEvent}</option>
-      <option value="interview">{form.reasonInterview}</option>
-      <option value="other">{form.reasonOther}</option>
+      {#each CONTACT_REASONS as value}
+        <option value={value}>{form[reasonLabelKeys[value]]}</option>
+      {/each}
     </select>
     <svg
       class="pointer-events-none absolute inset-e-3 text-gray-500 dark:text-gray-400"

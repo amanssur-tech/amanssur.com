@@ -1,7 +1,9 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import { writable, type Writable } from 'svelte/store';
-  import Shell from './Shell.svelte';
+  import NavBar from '../components/layout/NavBar.svelte';
+  import Footer from '../components/layout/Footer.svelte';
+  import BackToTop from '../components/ui/BackToTop.svelte';
   import { localeDir, type Lang } from '../lib/i18n';
   import { setLanguageStore } from '../lib/i18n/lang-context';
 
@@ -24,6 +26,11 @@
   // the server language with navigator.language and cause a visible flip.
 </script>
 
-<Shell>
-  <slot />
-</Shell>
+<div class="min-h-screen">
+  <NavBar />
+  <main class="*:last:after:block *:last:after:h-16">
+    <slot />
+  </main>
+  <Footer />
+  <BackToTop />
+</div>

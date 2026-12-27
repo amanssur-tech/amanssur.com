@@ -163,6 +163,19 @@ test("rate-limited responses expose the actual retryAfter duration", async () =>
   };
   assert.equal(payload.retryAfter, headerSeconds);
   assert.match(payload.message ?? "", /(second|minute)/);
+
+  const htmlResponse = await postContact(
+    "203.0.113.18",
+    { firstName: "   ", lang: "fa-AF" },
+    { accept: "text/html" },
+  );
+  assert.equal(htmlResponse.status, 429);
+  assert.match(htmlResponse.headers.get("content-type") ?? "", /text\/html/);
+  assert.ok(Number(htmlResponse.headers.get("retry-after")) > 0);
+  const html = await htmlResponse.text();
+  assert.match(html, /^<!doctype html><html lang="fa-AF" dir="rtl">/);
+  assert.match(html, /<title>تماس<\/title>/);
+  assert.match(html, /بازگشت به صفحه/);
 });
 
 test("contact route returns structured field errors and generic abuse responses", async () => {

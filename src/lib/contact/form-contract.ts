@@ -16,6 +16,20 @@ export const MESSAGE_COUNTER_THRESHOLD = Math.floor(
   CONTACT_LIMITS.message * 0.8,
 );
 
+export const CONTACT_REASONS = [
+  "recruitment",
+  "collaboration",
+  "speaking",
+  "interview",
+  "other",
+] as const;
+
+export type ContactReason = (typeof CONTACT_REASONS)[number];
+
+export function isContactReason(value: string): value is ContactReason {
+  return (CONTACT_REASONS as readonly string[]).includes(value);
+}
+
 export const CONTACT_FIELD_NAMES = [
   "firstName",
   "lastName",

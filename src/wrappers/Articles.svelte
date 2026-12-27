@@ -1,7 +1,7 @@
 <script lang="ts">
   import { getProps } from '../lib/i18n';
   import ArticleCard from '../components/ArticleCard.svelte';
-  import { formatArticleDate, languageName } from '../lib/articles';
+  import { formatArticleDate, languageName } from '../lib/content/articles';
   import type { ArticleSummary } from '../lib/summaries';
   import { getLanguageStore } from '../lib/i18n/lang-context';
 

@@ -8,6 +8,7 @@
     CONTACT_FIELD_NAMES,
     formatRateLimitDuration,
     isContactFieldName,
+    isContactReason,
     type ContactFieldErrorCode,
     type ContactFieldErrors,
     type ContactFieldName,
@@ -146,8 +147,7 @@
     if (website.length > CONTACT_LIMITS.website) errors.website = 'tooLong';
 
     const reasonValue = formValue(formEl, 'reason');
-    const reasons = ['recruitment', 'collaboration', 'speaking', 'interview', 'other'];
-    if (!reasonValue || !reasons.includes(reasonValue)) {
+    if (!reasonValue || !isContactReason(reasonValue)) {
       errors.reason = 'invalidReason';
     } else if (reasonValue === 'other') {
       const subject = formValue(formEl, 'subject');

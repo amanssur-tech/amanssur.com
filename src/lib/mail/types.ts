@@ -1,9 +1,9 @@
 // Shared types for the mail templates, contact API and queue pipeline.
+import type { ContactReason } from "@/lib/contact/form-contract";
 import type { Lang } from "../i18n";
 
 // Form reasons used across email templates, API, and CRM mapping
-export type Reason =
-  "recruitment" | "collaboration" | "speaking" | "interview" | "other";
+export type Reason = ContactReason;
 
 // Minimal payload we accept from the contact form (API layer)
 export interface ContactFormSubmission {

@@ -30,14 +30,11 @@ test("contact code has no legacy relay queue or per-isolate limiter", () => {
     path.resolve("src/pages/api/contact.ts"),
     "utf8",
   );
-  const store = readFileSync(
-    path.resolve("src/lib/mail/queue-client.ts"),
-    "utf8",
-  );
+  const mailer = readFileSync(path.resolve("src/lib/mail/mailer.ts"), "utf8");
   const state = readFileSync(path.resolve("src/lib/contact/state.ts"), "utf8");
   assert.ok(!contact.includes("MAIL_QUEUE_URL"));
   assert.ok(!contact.includes("checkSubmissionLimits"));
-  assert.ok(!store.includes("MAIL_QUEUE_URL"));
+  assert.ok(!mailer.includes("MAIL_QUEUE_URL"));
   assert.match(state, /transactionSync/);
   assert.equal(existsSync(path.resolve("workers/mail-queue.ts")), false);
   const formSource = readFileSync(

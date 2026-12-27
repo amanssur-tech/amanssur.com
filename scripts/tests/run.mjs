@@ -3,12 +3,14 @@
 // execute it in its own process. The contact tests need the Worker env shim.
 import { build } from "esbuild";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, realpathSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..", "..");
-const outDir = mkdtempSync(path.join(os.tmpdir(), "amanssur-tests-"));
+const outDir = mkdtempSync(
+  path.join(realpathSync(os.tmpdir()), "amanssur-tests-"),
+);
 
 function discover(dir) {
   const found = [];
@@ -65,6 +67,9 @@ try {
       entryPoints: [entry],
       outfile,
       bundle: true,
+      // Keep imported script modules external so their CLI entry guards see the
+      // real source URL instead of the temporary test bundle URL.
+      external: [path.join(root, "scripts", "*")],
       platform: "node",
       format: "esm",
       target: "node24",

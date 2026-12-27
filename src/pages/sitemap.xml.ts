@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { projectSlug, publishedProjects } from "../lib/content/projects";
-import { articleKey, publishedArticles } from "../lib/articles";
+import { articleKey, publishedArticles } from "../lib/content/articles";
 
 export const prerender = true;
 

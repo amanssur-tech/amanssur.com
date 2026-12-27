@@ -6,13 +6,13 @@ import { sendStoredRelayBody } from "@/lib/mail";
 import { sendSlackMessage, postSlackWebhook } from "@/lib/slack";
 import type { SubmissionDigest } from "@/lib/mail/types";
 import { buildWeeklyDigestBatch, nextWeeklyDigestAt } from "./digest";
-import { readStringEnv } from "./runtime-env";
-import type {
-  ContactStateAcceptance,
-  ContactStateAttemptResult,
-  ContactStateJobInput,
-  ContactStateReserveResult,
-} from "./state-types";
+import {
+  readStringEnv,
+  type ContactStateAcceptance,
+  type ContactStateAttemptResult,
+  type ContactStateJobInput,
+  type ContactStateReserveResult,
+} from "./runtime";
 
 const SECOND = 1_000;
 const MINUTE = 60 * SECOND;

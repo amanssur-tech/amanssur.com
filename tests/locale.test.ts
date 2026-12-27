@@ -14,8 +14,7 @@ import {
   normalizeLang,
   resolveLang,
 } from "../src/lib/i18n/lang";
-import { formatArticleDate, languageName } from "../src/lib/articles";
-import { parseAndValidate } from "../src/lib/contact/schema";
+import { formatArticleDate, languageName } from "../src/lib/content/articles";
 
 type Dict = Record<string, unknown>;
 
@@ -26,26 +25,6 @@ function keyPaths(value: unknown, prefix = ""): string[] {
   return Object.entries(value as Dict).flatMap(([key, child]) =>
     keyPaths(child, prefix ? `${prefix}.${key}` : key),
   );
-}
-
-function formData(overrides: Record<string, string> = {}): FormData {
-  const body = new FormData();
-  const values: Record<string, string> = {
-    firstName: "Ada",
-    lastName: "Lovelace",
-    email: "ada@example.org",
-    phone: "",
-    company: "",
-    website: "",
-    message: "Hello there, I would like to talk about a project.",
-    reason: "collaboration",
-    lang: "en",
-    consent: "on",
-    contactGuard: "",
-    ...overrides,
-  };
-  for (const [key, value] of Object.entries(values)) body.set(key, value);
-  return body;
 }
 
 test("all locale dictionaries expose the same keys", () => {
@@ -188,10 +167,4 @@ test("an explicit language cookie beats browser preferences", () => {
     resolveLang({ cookies: cyrillic, acceptLanguage: "de-AT" }),
     "de",
   );
-});
-
-test("contact validation accepts the canonical Persian locale only", () => {
-  assert.equal(parseAndValidate(formData({ lang: "fa-AF" })).lang, "fa-AF");
-  assert.throws(() => parseAndValidate(formData({ lang: "fa-IR" })));
-  assert.throws(() => parseAndValidate(formData({ lang: "prs" })));
 });
