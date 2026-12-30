@@ -11,6 +11,10 @@ import {
   type ContactStateAcceptance,
   type ContactStateAttemptResult,
   type ContactStateJobInput,
+  type ContactStateOutboxInput,
+  type ContactStateOutboxJob,
+  type ContactStateOutboxResult,
+  type ContactStateDeliveryStatus,
   type ContactStateReserveResult,
 } from "./runtime";
 
@@ -30,6 +34,11 @@ const MAX_JOB_ATTEMPTS = 30;
 const RETRY_BASE_MS = MINUTE;
 const RETRY_MAX_MS = DAY;
 const JOB_LEASE_MS = 65 * SECOND;
+// A reservation only needs to outlive one normal request (bounded by the relay
+// and upstream request timeouts). Keeping it short also lets a crashed request
+// stop blocking the visitor eventually; retried relay calls carry the same
+// Idempotency-Key so the relay can deduplicate a late replay.
+const RESERVATION_LEASE_MS = 2 * MINUTE;
 
 const HEALTH_THRESHOLD = 10;
 const HEALTH_INTERVAL_MS = HOUR;
@@ -85,6 +94,15 @@ type StoredJob = {
   createdAt: number;
   leaseToken?: string;
   leaseUntil?: number;
+  lastError?: string;
+  lastFailedAt?: number;
+};
+
+type StoredReservation = {
+  id: string;
+  leaseToken: string;
+  leaseUntil: number;
+  createdAt: number;
 };
 
 function finiteTimes(value: unknown, now: number, windowMs: number): number[] {
@@ -147,6 +165,19 @@ export class ContactState extends DurableObject<Env> {
     return `submission:${id}`;
   }
 
+  private reservationKey(id: string): string {
+    return `reservation:${id}`;
+  }
+
+  private clearReservation(id: string, leaseToken?: string): void {
+    const key = this.reservationKey(id);
+    const current = this.kv().get<StoredReservation>(key);
+    if (!current) return;
+    // A stale request must not clear a lease another request has since claimed.
+    if (leaseToken && current.leaseToken !== leaseToken) return;
+    this.kv().delete(key);
+  }
+
   private jobKey(id: string): string {
     return `job:${id}`;
   }
@@ -160,12 +191,7 @@ export class ContactState extends DurableObject<Env> {
     return null;
   }
 
-  private acceptLocked(input: ContactStateAcceptance, now: number): boolean {
-    const existing = this.kv().get<StoredSubmission>(
-      this.submissionKey(input.submissionId),
-    );
-    if (existing) return true;
-
+  private acceptNewLocked(input: ContactStateAcceptance, now: number): boolean {
     const acceptedKey = `accepted:${input.key}`;
     const accepted = finiteTimes(
       this.kv().get<number[]>(acceptedKey),
@@ -190,6 +216,39 @@ export class ContactState extends DurableObject<Env> {
       this.kv().put("meta:nextDigestAt", nextWeeklyDigestAt(now));
     }
     return true;
+  }
+
+  private acceptLocked(input: ContactStateAcceptance, now: number): boolean {
+    const existing = this.kv().get<StoredSubmission>(
+      this.submissionKey(input.submissionId),
+    );
+    if (existing) {
+      this.clearReservation(input.submissionId, input.leaseToken);
+      return true;
+    }
+    if (!this.acceptNewLocked(input, now)) return false;
+    this.clearReservation(input.submissionId, input.leaseToken);
+    return true;
+  }
+
+  private storePendingJobLocked(
+    job: ContactStateOutboxJob,
+    submissionId: string | undefined,
+    now: number,
+  ): string {
+    const id = crypto.randomUUID();
+    const stored: StoredJob = {
+      id,
+      kind: job.kind,
+      relay: job.relay,
+      ...(submissionId ? { submissionId } : {}),
+      attempts: 0,
+      state: "pending",
+      nextAttemptAt: now,
+      createdAt: now,
+    };
+    this.kv().put(this.jobKey(id), stored);
+    return id;
   }
 
   async admitAttempt(key: string): Promise<ContactStateAttemptResult> {
@@ -221,7 +280,7 @@ export class ContactState extends DurableObject<Env> {
     submissionId?: string,
   ): Promise<ContactStateReserveResult> {
     const now = Date.now();
-    return this.mutate((): ContactStateReserveResult => {
+    const result = this.mutate((): ContactStateReserveResult => {
       // A browser retry carrying the same submission id is idempotent even
       // after the duplicate fingerprint window has elapsed.
       if (
@@ -229,6 +288,23 @@ export class ContactState extends DurableObject<Env> {
         this.kv().get<StoredSubmission>(this.submissionKey(submissionId))
       ) {
         return { status: "accepted" };
+      }
+      if (submissionId) {
+        const reservation = this.kv().get<StoredReservation>(
+          this.reservationKey(submissionId),
+        );
+        if (reservation) {
+          if (reservation.leaseUntil > now) {
+            return {
+              status: "in_progress",
+              retryAfter: Math.max(
+                1,
+                Math.ceil((reservation.leaseUntil - now) / SECOND),
+              ),
+            };
+          }
+          this.kv().delete(this.reservationKey(submissionId));
+        }
       }
       const accepted = finiteTimes(
         this.kv().get<number[]>(`accepted:${key}`),
@@ -265,8 +341,38 @@ export class ContactState extends DurableObject<Env> {
       rateGlobal.push(now);
       this.kv().put(keyKey, rateKey);
       this.kv().put(globalKey, rateGlobal);
-      return { status: "allowed" };
+      let leaseToken: string | undefined;
+      if (submissionId) {
+        leaseToken = crypto.randomUUID();
+        const reservation: StoredReservation = {
+          id: submissionId,
+          leaseToken,
+          leaseUntil: now + RESERVATION_LEASE_MS,
+          createdAt: now,
+        };
+        this.kv().put(this.reservationKey(submissionId), reservation);
+      }
+      return {
+        status: "allowed",
+        ...(leaseToken ? { leaseToken } : {}),
+      };
     });
+    if (result.status === "allowed" && result.leaseToken) {
+      await this.ensureAlarm(now);
+    }
+    return result;
+  }
+
+  async releaseSubmission(
+    submissionId: string,
+    leaseToken?: string,
+  ): Promise<void> {
+    if (!submissionId || typeof submissionId !== "string") return;
+    const now = Date.now();
+    this.mutate(() => {
+      this.clearReservation(submissionId, leaseToken);
+    });
+    await this.ensureAlarm(now);
   }
 
   async acceptSubmission(
@@ -276,6 +382,72 @@ export class ContactState extends DurableObject<Env> {
     const accepted = this.mutate(() => this.acceptLocked(input, now));
     if (accepted) await this.ensureAlarm(now);
     return { accepted };
+  }
+
+  async acceptSubmissionWithJobs(
+    input: ContactStateOutboxInput,
+  ): Promise<ContactStateOutboxResult> {
+    if (!Array.isArray(input.jobs) || input.jobs.length === 0) {
+      throw new Error("acceptSubmissionWithJobs: at least one job is required");
+    }
+    const jobs: ContactStateOutboxJob[] = [];
+    const kinds = new Set<ContactStateOutboxJob["kind"]>();
+    for (const job of input.jobs) {
+      if (job.kind !== "notification" && job.kind !== "autoreply") {
+        throw new Error("acceptSubmissionWithJobs: invalid job kind");
+      }
+      const relay = asRecord(job.relay);
+      if (!relay) {
+        throw new Error("acceptSubmissionWithJobs: invalid relay payload");
+      }
+      if (kinds.has(job.kind)) {
+        throw new Error("acceptSubmissionWithJobs: duplicate job kind");
+      }
+      kinds.add(job.kind);
+      jobs.push({ kind: job.kind, relay });
+    }
+
+    const now = Date.now();
+    const result = this.mutate((): ContactStateOutboxResult => {
+      const existing = this.kv().get<StoredSubmission>(
+        this.submissionKey(input.acceptance.submissionId),
+      );
+      if (existing) {
+        this.clearReservation(
+          input.acceptance.submissionId,
+          input.acceptance.leaseToken,
+        );
+        return { accepted: true, existing: true, jobCount: 0 };
+      }
+      if (!this.acceptNewLocked(input.acceptance, now)) {
+        return { accepted: false, existing: false, jobCount: 0 };
+      }
+      this.clearReservation(
+        input.acceptance.submissionId,
+        input.acceptance.leaseToken,
+      );
+      for (const job of jobs) {
+        this.storePendingJobLocked(job, input.acceptance.submissionId, now);
+      }
+      return { accepted: true, existing: false, jobCount: jobs.length };
+    });
+    if (result.accepted) await this.ensureAlarm(now);
+    return result;
+  }
+
+  async deliverOutboxNow(
+    submissionId: string,
+  ): Promise<ContactStateDeliveryStatus> {
+    await this.processDueJobs(Date.now());
+    await this.ensureAlarm(Date.now());
+    let notificationPending = false;
+    let autoReplyPending = false;
+    for (const [, job] of this.kv().list<StoredJob>({ prefix: "job:" })) {
+      if (!job || job.submissionId !== submissionId) continue;
+      if (job.kind === "notification") notificationPending = true;
+      else if (job.kind === "autoreply") autoReplyPending = true;
+    }
+    return { notificationPending, autoReplyPending };
   }
 
   async enqueueJob(input: ContactStateJobInput): Promise<{ queued: boolean }> {
@@ -290,18 +462,11 @@ export class ContactState extends DurableObject<Env> {
       if (input.acceptance && !this.acceptLocked(input.acceptance, now)) {
         return { queued: false };
       }
-      const id = crypto.randomUUID();
-      const job: StoredJob = {
-        id,
-        kind: input.kind,
-        relay,
-        ...(input.submissionId ? { submissionId: input.submissionId } : {}),
-        attempts: 0,
-        state: "pending",
-        nextAttemptAt: now,
-        createdAt: now,
-      };
-      this.kv().put(this.jobKey(id), job);
+      this.storePendingJobLocked(
+        { kind: input.kind, relay },
+        input.submissionId ?? input.acceptance?.submissionId,
+        now,
+      );
       return { queued: true };
     });
     if (result.queued) await this.ensureAlarm(now);
@@ -321,7 +486,12 @@ export class ContactState extends DurableObject<Env> {
         jobs.push(value);
       }
     }
-    return jobs;
+    // Owner notification gets the first delivery attempt when both jobs are due
+    // together; auto-reply jobs remain independent for partial delivery.
+    return jobs.sort((a, b) => {
+      if (a.kind !== b.kind) return a.kind === "notification" ? -1 : 1;
+      return a.createdAt - b.createdAt;
+    });
   }
 
   private pendingJobCount(): number {
@@ -354,18 +524,24 @@ export class ContactState extends DurableObject<Env> {
     const env = readStringEnv(this.env);
     for (const job of claimed) {
       let failed = false;
+      let errorMessage: string | undefined;
       try {
-        await sendStoredRelayBody(env, job.relay, job.kind);
-      } catch {
+        const idempotencyKey = job.submissionId
+          ? `${job.submissionId}:${job.kind}`
+          : `job:${job.id}:${job.kind}`;
+        await sendStoredRelayBody(env, job.relay, job.kind, idempotencyKey);
+      } catch (error) {
         failed = true;
+        errorMessage = error instanceof Error ? error.message : String(error);
       }
-      await this.finishJob(job, failed, env);
+      await this.finishJob(job, failed, errorMessage, env);
     }
   }
 
   private async finishJob(
     job: StoredJob,
     failed: boolean,
+    errorMessage: string | undefined,
     env: Record<string, string>,
   ): Promise<void> {
     const now = Date.now();
@@ -389,6 +565,9 @@ export class ContactState extends DurableObject<Env> {
         attempts,
         state: "pending",
         nextAttemptAt: now + retryDelayMs(attempts),
+        ...(errorMessage
+          ? { lastError: errorMessage.slice(0, 300), lastFailedAt: now }
+          : {}),
       };
       delete pending.leaseToken;
       delete pending.leaseUntil;
@@ -441,6 +620,7 @@ export class ContactState extends DurableObject<Env> {
             html: `<p>${count} queued mail job(s) are waiting for delivery.</p>`,
           },
           "queue-health",
+          `queue-health:${now}`,
         );
       } catch {
         console.error("[contact-state] queue-health email alert failed");
@@ -525,6 +705,16 @@ export class ContactState extends DurableObject<Env> {
     }
   }
 
+  private cleanupReservations(now: number): void {
+    this.mutate(() => {
+      for (const [key, value] of Array.from(
+        this.kv().list<StoredReservation>({ prefix: "reservation:" }),
+      )) {
+        if (!value || value.leaseUntil <= now) this.kv().delete(key);
+      }
+    });
+  }
+
   private cleanup(now: number): void {
     const last = this.kv().get<number>("meta:lastCleanupAt");
     if (typeof last === "number" && now - last < CLEANUP_INTERVAL_MS) return;
@@ -548,6 +738,11 @@ export class ContactState extends DurableObject<Env> {
         if (typeof value !== "number" || now - value >= DUP_WINDOW_MS) {
           this.kv().delete(key);
         }
+      }
+      for (const [key, value] of Array.from(
+        this.kv().list<StoredReservation>({ prefix: "reservation:" }),
+      )) {
+        if (!value || value.leaseUntil <= now) this.kv().delete(key);
       }
       let droppedPending = 0;
       for (const [key, value] of Array.from(
@@ -592,6 +787,11 @@ export class ContactState extends DurableObject<Env> {
     }
     const nextDigest = this.kv().get<number>("meta:nextDigestAt");
     if (typeof nextDigest === "number") consider(nextDigest);
+    for (const [, reservation] of this.kv().list<StoredReservation>({
+      prefix: "reservation:",
+    })) {
+      if (reservation) consider(reservation.leaseUntil);
+    }
     if (this.pendingJobCount() >= HEALTH_THRESHOLD) {
       const nextHealth = this.kv().get<number>("meta:nextHealthCheckAt");
       consider(typeof nextHealth === "number" ? nextHealth : now);
@@ -615,6 +815,11 @@ export class ContactState extends DurableObject<Env> {
   override async alarm(): Promise<void> {
     const now = Date.now();
     const env = readStringEnv(this.env);
+    try {
+      this.cleanupReservations(now);
+    } catch {
+      console.error("[contact-state] reservation cleanup pass failed");
+    }
     try {
       await this.processDueJobs(now);
     } catch {

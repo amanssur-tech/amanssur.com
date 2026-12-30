@@ -57,12 +57,14 @@ export function buildContactStateExport(sqlitePath, source = {}) {
     const rows = db.prepare("SELECT key, value FROM _cf_KV ORDER BY key").all();
     const submissions = [];
     const jobs = [];
+    const reservations = [];
     const other = [];
     const counts = {
       attemptBuckets: 0,
       acceptedBuckets: 0,
       rateBuckets: 0,
       duplicateEntries: 0,
+      reservationEntries: 0,
     };
     const meta = {
       nextDigestAt: null,
@@ -92,6 +94,8 @@ export function buildContactStateExport(sqlitePath, source = {}) {
           createdAt: asNumberOrNull(record.createdAt),
           nextAttemptAt: asNumberOrNull(record.nextAttemptAt),
           leaseUntil: asNumberOrNull(record.leaseUntil),
+          lastError: record.lastError ?? null,
+          lastFailedAt: asNumberOrNull(record.lastFailedAt),
           relay: record.relay ?? null,
         });
       } else if (key === "meta:nextDigestAt") {
@@ -100,6 +104,14 @@ export function buildContactStateExport(sqlitePath, source = {}) {
         meta.nextHealthCheckAt = asNumberOrNull(value);
       } else if (key === "meta:lastCleanupAt") {
         meta.lastCleanupAt = asNumberOrNull(value);
+      } else if (key.startsWith("reservation:")) {
+        counts.reservationEntries += 1;
+        const record = value && typeof value === "object" ? value : {};
+        reservations.push({
+          submissionId: record.id ?? key.slice("reservation:".length),
+          createdAt: asNumberOrNull(record.createdAt),
+          leaseUntil: asNumberOrNull(record.leaseUntil),
+        });
       } else if (key.startsWith("attempt:")) {
         counts.attemptBuckets += 1;
       } else if (key.startsWith("accepted:")) {
@@ -113,23 +125,48 @@ export function buildContactStateExport(sqlitePath, source = {}) {
       }
     }
 
+    const pendingDigestCount = submissions.filter(
+      (record) => record.digest !== null && record.digestPostedAt === null,
+    ).length;
+    const pendingJobs = jobs.filter((job) => job.state === "pending");
+    const sendingJobs = jobs.filter((job) => job.state === "sending");
+    const now = Date.now();
+    const activeReservations = reservations.filter(
+      (reservation) =>
+        typeof reservation.leaseUntil === "number" &&
+        reservation.leaseUntil > now,
+    ).length;
+    const oldestWaitingAt = pendingJobs.reduce((oldest, job) => {
+      if (typeof job.createdAt !== "number") return oldest;
+      return oldest === null || job.createdAt < oldest ? job.createdAt : oldest;
+    }, null);
     return {
-      generatedAt: new Date().toISOString(),
+      generatedAt: new Date(now).toISOString(),
       warning: WARNING,
       source,
       totals: {
         submissions: submissions.length,
-        pendingDigest: submissions.filter(
-          (record) => record.digest !== null && record.digestPostedAt === null,
-        ).length,
+        pendingDigest: pendingDigestCount,
         jobs: jobs.length,
-        pendingJobs: jobs.filter((job) => job.state === "pending").length,
-        sendingJobs: jobs.filter((job) => job.state === "sending").length,
+        pendingJobs: pendingJobs.length,
+        sendingJobs: sendingJobs.length,
+      },
+      health: {
+        pendingDigest: pendingDigestCount,
+        pendingJobs: pendingJobs.length,
+        sendingJobs: sendingJobs.length,
+        oldestPendingJobAgeMs:
+          oldestWaitingAt === null ? null : Math.max(0, now - oldestWaitingAt),
+        activeReservations,
+        nextDigestAt: meta.nextDigestAt,
+        nextHealthCheckAt: meta.nextHealthCheckAt,
+        lastCleanupAt: meta.lastCleanupAt,
       },
       counts,
       meta,
       submissions,
       jobs,
+      reservations,
       other,
     };
   } finally {

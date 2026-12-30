@@ -2,7 +2,6 @@ import { afterEach, beforeEach } from "node:test";
 import { env as workerEnv } from "./worker-env";
 import { createFakeContactState, type FakeContactState } from "./fake-state";
 import { POST } from "../../src/pages/api/contact";
-import { handleContactMailFlow } from "../../src/lib/mail/mailer";
 import type { SubmissionDigest } from "../../src/lib/mail/types";
 
 export type FetchCall = {
@@ -251,39 +250,6 @@ export function jobs(fake: FakeContactState): Array<Record<string, unknown>> {
 
 export function submissionKeys(fake: FakeContactState): string[] {
   return [...fake.kv.keys()].filter((key) => key.startsWith("submission:"));
-}
-
-export function mailFlowParams(
-  overrides: Partial<Parameters<typeof handleContactMailFlow>[0]> = {},
-): Parameters<typeof handleContactMailFlow>[0] {
-  const digest = digestRecord();
-  return {
-    firstName: "Ada",
-    lastName: "Lovelace",
-    email: "ada@example.org",
-    message: "Hello there, I would like to talk about a project.",
-    lang: "en",
-    ip: "203.0.113.20",
-    notifText: "Notification body",
-    notifHtml: "<p>Notification body</p>",
-    notifSubject: "New inquiry",
-    ar: {
-      subject: "Thanks",
-      text: "Auto-reply body",
-      html: "<p>Auto-reply body</p>",
-    },
-    slackCtx: "From: Ada Lovelace <ada@example.org>",
-    env: { ...BASE_ENV },
-    isProd: true,
-    state: getActive().binding.get("global"),
-    acceptance: {
-      submissionId: "test-submission-1234",
-      key: "rate-key-1234",
-      fingerprint: "fingerprint-1234",
-      digest,
-    },
-    ...overrides,
-  };
 }
 
 export function getCalls(): FetchCall[] {

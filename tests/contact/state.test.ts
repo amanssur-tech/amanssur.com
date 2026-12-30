@@ -13,6 +13,7 @@ import {
   digestCalls,
   digestRecord,
   installContactHarness,
+  jobs,
   mockFetch,
   slackText,
   submissionKeys,
@@ -112,6 +113,145 @@ test("Durable Object enforces accepted quota and duplicate window atomically", a
     (await duplicateState.reserveSubmission("dup-key", "other-fp")).status,
     "allowed",
   );
+});
+
+test("submission reservations block overlapping retries and expire", async () => {
+  const fake = createFakeContactState({ ...BASE_ENV });
+  const digest = digestRecord();
+  const id = "reserved-submission-1";
+  const first = await fake.state.reserveSubmission(
+    "reserved-key",
+    "reserved-fp",
+    id,
+  );
+  assert.equal(first.status, "allowed");
+  assert.ok(first.status === "allowed" && first.leaseToken);
+
+  const overlapping = await fake.state.reserveSubmission(
+    "reserved-key",
+    "reserved-fp",
+    id,
+  );
+  assert.equal(overlapping.status, "in_progress");
+  assert.ok(overlapping.status === "in_progress" && overlapping.retryAfter > 0);
+
+  await fake.state.releaseSubmission(id, "wrong-lease-token");
+  assert.equal(
+    (await fake.state.reserveSubmission("reserved-key", "reserved-fp", id))
+      .status,
+    "in_progress",
+  );
+  await fake.state.releaseSubmission(
+    id,
+    first.status === "allowed" ? first.leaseToken : undefined,
+  );
+  advanceTime(5_001);
+  const reclaimed = await fake.state.reserveSubmission(
+    "reserved-key",
+    "reserved-fp",
+    id,
+  );
+  assert.equal(reclaimed.status, "allowed");
+  assert.ok(
+    reclaimed.status === "allowed" &&
+      reclaimed.leaseToken &&
+      reclaimed.leaseToken !== first.leaseToken,
+  );
+
+  const accepted = await fake.state.acceptSubmission({
+    submissionId: id,
+    key: "reserved-key",
+    fingerprint: "reserved-fp",
+    digest,
+    ...(reclaimed.status === "allowed" && reclaimed.leaseToken
+      ? { leaseToken: reclaimed.leaseToken }
+      : {}),
+  });
+  assert.equal(accepted.accepted, true);
+  assert.equal(
+    [...fake.kv.keys()].some((key) => key.startsWith("reservation:")),
+    false,
+  );
+
+  const expiringId = "expiring-submission-1";
+  const expiring = await fake.state.reserveSubmission(
+    "expiring-key",
+    "expiring-fp",
+    expiringId,
+  );
+  assert.equal(expiring.status, "allowed");
+  advanceTime(120_001);
+  assert.equal(
+    (
+      await fake.state.reserveSubmission(
+        "expiring-key",
+        "expiring-fp",
+        expiringId,
+      )
+    ).status,
+    "allowed",
+  );
+});
+
+test("acceptance and outbox jobs commit atomically without duplicate work", async () => {
+  const fake = createFakeContactState({ ...BASE_ENV });
+  const acceptance = {
+    submissionId: "outbox-submission-1",
+    key: "outbox-key",
+    fingerprint: "outbox-fp",
+    digest: digestRecord({ subject: "Outbox" }),
+  };
+  const outboxJobs = [
+    {
+      kind: "notification" as const,
+      relay: { smtpAccount: "form", to: "owner@example.org", subject: "N" },
+    },
+    {
+      kind: "autoreply" as const,
+      relay: { smtpAccount: "autoreply", to: "ada@example.org", subject: "A" },
+    },
+  ];
+  const first = await fake.state.acceptSubmissionWithJobs({
+    acceptance,
+    jobs: outboxJobs,
+  });
+  assert.deepEqual(first, { accepted: true, existing: false, jobCount: 2 });
+  assert.equal(submissionKeys(fake).length, 1);
+  assert.equal(jobs(fake).length, 2);
+  assert.ok(
+    jobs(fake).every((job) => job.submissionId === "outbox-submission-1"),
+  );
+
+  const duplicate = await fake.state.acceptSubmissionWithJobs({
+    acceptance,
+    jobs: outboxJobs,
+  });
+  assert.deepEqual(duplicate, { accepted: true, existing: true, jobCount: 0 });
+  assert.equal(jobs(fake).length, 2);
+  assert.equal(submissionKeys(fake).length, 1);
+
+  const quotaState = createFakeContactState({ ...BASE_ENV });
+  const now = Date.now();
+  quotaState.kv.set("accepted:outbox-quota-key", [
+    now - 30_000,
+    now - 20_000,
+    now - 10_000,
+  ]);
+  const quotaRefused = await quotaState.state.acceptSubmissionWithJobs({
+    acceptance: {
+      ...acceptance,
+      submissionId: "outbox-quota-refused-1",
+      key: "outbox-quota-key",
+    },
+    jobs: outboxJobs,
+  });
+  assert.deepEqual(quotaRefused, {
+    accepted: false,
+    existing: false,
+    jobCount: 0,
+  });
+  assert.equal(submissionKeys(quotaState).length, 0);
+  assert.equal(jobs(quotaState).length, 0);
 });
 
 test("same submission id is idempotent after the duplicate window", async () => {

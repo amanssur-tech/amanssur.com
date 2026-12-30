@@ -3,6 +3,7 @@ import type {
   ContactStateRpc,
   ContactStateAcceptance,
   ContactStateJobInput,
+  ContactStateOutboxInput,
 } from "../../src/lib/contact/runtime";
 
 export type FakeContactState = {
@@ -72,8 +73,14 @@ export function createFakeContactState(
       fingerprint: string,
       submissionId?: string,
     ) => state.reserveSubmission(key, fingerprint, submissionId),
+    releaseSubmission: (submissionId: string, leaseToken?: string) =>
+      state.releaseSubmission(submissionId, leaseToken),
     acceptSubmission: (input: ContactStateAcceptance) =>
       state.acceptSubmission(input),
+    acceptSubmissionWithJobs: (input: ContactStateOutboxInput) =>
+      state.acceptSubmissionWithJobs(input),
+    deliverOutboxNow: (submissionId: string) =>
+      state.deliverOutboxNow(submissionId),
     enqueueJob: (input: ContactStateJobInput) => state.enqueueJob(input),
   };
   const binding = {

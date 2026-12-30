@@ -1,6 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -95,11 +102,31 @@ test("contact-state export decodes a Durable Object SQLite export locally", () =
         submissionId: "one",
         createdAt: 200,
         nextAttemptAt: 300,
+        lastError: "relay down",
+        lastFailedAt: 250,
         relay: { to: "owner@example.com", subject: "Notice" },
       }),
     );
     put.run("meta:nextDigestAt", serialize(12345));
     put.run("attempt:abc", serialize([1, 2]));
+    put.run(
+      "reservation:active",
+      serialize({
+        id: "active-reservation",
+        leaseToken: "private-lease-token",
+        createdAt: 100,
+        leaseUntil: Date.now() + 60_000,
+      }),
+    );
+    put.run(
+      "reservation:expired",
+      serialize({
+        id: "expired-reservation",
+        leaseToken: "private-lease-token",
+        createdAt: 100,
+        leaseUntil: Date.now() - 1_000,
+      }),
+    );
     db.close();
 
     const report = buildContactStateExport(sqlitePath, {
@@ -113,10 +140,97 @@ test("contact-state export decodes a Durable Object SQLite export locally", () =
     assert.equal(report.totals.jobs, 1);
     assert.equal(report.totals.pendingJobs, 1);
     assert.equal(report.counts.attemptBuckets, 1);
+    assert.equal(report.counts.reservationEntries, 2);
     assert.equal(report.meta.nextDigestAt, 12345);
+    assert.equal(report.health?.activeReservations, 1);
+    assert.equal(report.health?.pendingJobs, 1);
+    assert.equal(report.health?.pendingDigest, 1);
+    assert.ok(
+      typeof report.health?.oldestPendingJobAgeMs === "number" &&
+        report.health.oldestPendingJobAgeMs >= 0,
+    );
+    assert.deepEqual(
+      report.reservations?.map((reservation) => reservation.submissionId),
+      ["active-reservation", "expired-reservation"],
+    );
+    assert.equal(JSON.stringify(report).includes("private-lease-token"), false);
     assert.equal(report.submissions[0]?.digest?.subject, "Local export test");
     assert.equal(report.jobs[0]?.attempts, 2);
+    assert.equal(report.jobs[0]?.lastError, "relay down");
+    assert.equal(report.jobs[0]?.lastFailedAt, 250);
     assert.equal(report.jobs[0]?.relay?.subject, "Notice");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("contact-state export CLI writes private reports and rejects unusable inputs", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "contact-export-cli-"));
+  try {
+    const sqlitePath = path.join(dir, "input.sqlite");
+    const db = new DatabaseSync(sqlitePath);
+    db.exec(
+      "CREATE TABLE _cf_KV (key TEXT PRIMARY KEY, value BLOB NOT NULL) WITHOUT ROWID",
+    );
+    db.prepare("INSERT INTO _cf_KV (key, value) VALUES (?, ?)").run(
+      "meta:lastCleanupAt",
+      serialize(123),
+    );
+    db.close();
+    const script = path.resolve("scripts/contact/export-state.mjs");
+    const outputPath = path.join(dir, "private", "nested", "report.json");
+    let result = spawnSync(
+      process.execPath,
+      [script, "--input", sqlitePath, "--output", outputPath],
+      { encoding: "utf8" },
+    );
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(existsSync(outputPath));
+    assert.equal(statSync(outputPath).mode & 0o077, 0);
+    assert.equal(statSync(path.dirname(outputPath)).mode & 0o077, 0);
+    const report = JSON.parse(readFileSync(outputPath, "utf8")) as {
+      meta?: { lastCleanupAt?: number };
+      warning?: string;
+      health?: { activeReservations?: number; pendingJobs?: number };
+    };
+    assert.equal(report.meta?.lastCleanupAt, 123);
+    assert.match(report.warning ?? "", /personal data/i);
+    assert.equal(report.health?.activeReservations, 0);
+    assert.equal(report.health?.pendingJobs, 0);
+
+    result = spawnSync(
+      process.execPath,
+      [
+        script,
+        "--input",
+        path.join(dir, "missing.sqlite"),
+        "--output",
+        outputPath,
+      ],
+      { encoding: "utf8" },
+    );
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Input file not found/);
+
+    result = spawnSync(process.execPath, [script, "--unknown"], {
+      encoding: "utf8",
+    });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Unknown option/);
+
+    const invalidPath = path.join(dir, "invalid.sqlite");
+    const invalidDb = new DatabaseSync(invalidPath);
+    invalidDb.exec("CREATE TABLE other (key TEXT PRIMARY KEY)");
+    invalidDb.close();
+    const invalidOutput = path.join(dir, "invalid.json");
+    result = spawnSync(
+      process.execPath,
+      [script, "--input", invalidPath, "--output", invalidOutput],
+      { encoding: "utf8" },
+    );
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /missing the _cf_KV table/);
+    assert.equal(existsSync(invalidOutput), false);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

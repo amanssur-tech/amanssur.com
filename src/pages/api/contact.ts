@@ -1,5 +1,6 @@
 // Contact endpoint: validates and rate-limits submissions, verifies Turnstile,
-// sends or queues the notification and auto-reply, and answers JSON or no-JS HTML.
+// commits the accepted submission and delivery outbox atomically, and answers
+// JSON or no-JS HTML after draining due jobs through the Durable Object.
 export const prerender = false;
 
 const SUBMISSION_ID_PATTERN = /^[A-Za-z0-9_-]{8,80}$/;
@@ -27,15 +28,25 @@ import {
   buildContactResponse,
   buildRateLimitReply,
 } from "@/lib/contact/response";
-import { handleContactMailFlow } from "@/lib/mail/mailer";
+import { buildContactOutbox, alertContactMailIssue } from "@/lib/mail/mailer";
 import { verifyTurnstile } from "@/lib/contact/turnstile";
-import { getContactState, readStringEnv } from "@/lib/contact/runtime";
+import {
+  getContactState,
+  readStringEnv,
+  type ContactStateDeliveryStatus,
+  type ContactStateOutboxResult,
+} from "@/lib/contact/runtime";
 import { parseBlocklist, isBlockedSubmission } from "@/lib/contact/blocklist";
 import {
   logContactDecision,
+  contactDecisionCategory,
   senderDomainFrom,
   type ContactDecision,
 } from "@/lib/contact/telemetry";
+import {
+  ContactRequestTooLargeError,
+  limitContactRequest,
+} from "@/lib/contact/request";
 
 export const POST: APIRoute = async ({ request, clientAddress }) => {
   const telemetry: ContactDecision = {
@@ -45,6 +56,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     turnstile: "not_checked",
     rateLimit: "not_checked",
     outcome: "error",
+    category: "internal",
     status: 500,
   };
   let decisionLogged = false;
@@ -52,6 +64,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const recordDecision = (status: number, outcome: string): void => {
     telemetry.status = status;
     telemetry.outcome = outcome;
+    telemetry.category = contactDecisionCategory(outcome);
     decisionLogged = true;
     logContactDecision(telemetry);
   };
@@ -113,8 +126,13 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
     let formData: FormData;
     try {
-      formData = await request.formData();
-    } catch {
+      const limitedRequest = await limitContactRequest(request);
+      formData = await limitedRequest.formData();
+    } catch (error) {
+      if (error instanceof ContactRequestTooLargeError) {
+        recordDecision(413, "payload_too_large");
+        return new Response("Payload Too Large", { status: 413 });
+      }
       recordDecision(400, "invalid_body");
       return new Response("Bad Request", { status: 400 });
     }
@@ -268,6 +286,10 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       telemetry.rateLimit = "already_accepted";
       return finish(200, "accepted_duplicate", formI18n.success, { ok: true });
     }
+    if (reservation.status === "in_progress") {
+      telemetry.rateLimit = "in_progress";
+      return rateLimited("rate_limited", reservation.retryAfter);
+    }
     if (reservation.status === "duplicate") {
       telemetry.rateLimit = "duplicate";
       return rateLimited("rate_limited", reservation.retryAfter);
@@ -277,6 +299,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       return rateLimited("rate_limited", reservation.retryAfter);
     }
     telemetry.rateLimit = "shared_allowed";
+    const leaseToken = reservation.leaseToken;
 
     const {
       firstName,
@@ -350,53 +373,109 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       key: rateKey,
       fingerprint,
       digest: submission.digest,
+      ...(leaseToken ? { leaseToken } : {}),
+    };
+    const mode = isProd ? "PROD" : "DEV";
+    const releaseReservation = async (): Promise<void> => {
+      if (!leaseToken) return;
+      try {
+        await contactState.releaseSubmission(submissionId, leaseToken);
+      } catch (err) {
+        console.error(
+          "[contact] failed to release submission reservation",
+          err,
+        );
+      }
     };
 
-    const result = await handleContactMailFlow({
-      firstName,
-      lastName,
-      email,
-      message,
-      lang,
-      ip,
-      notifText,
-      notifHtml,
-      notifSubject,
-      ar,
-      slackCtx,
-      env,
-      isProd,
-      state: contactState,
-      acceptance,
-    });
-
-    t2 = result.t2;
-
-    // Nothing was delivered and nothing was stored: say so instead of claiming
-    // the message went through. The form shows this text as its error message.
-    if (!result.ok) {
+    let outbox: ReturnType<typeof buildContactOutbox>;
+    try {
+      outbox = buildContactOutbox({
+        firstName,
+        lastName,
+        email,
+        message,
+        lang,
+        notifSubject,
+        notifText,
+        notifHtml,
+        ar,
+        env,
+      });
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : String(err);
+      await alertContactMailIssue(
+        env,
+        `[MAIL-LOST][${mode}] notification failed and could not be queued — nothing was captured\nReason: ${reason}\n${slackCtx}`,
+      );
+      await releaseReservation();
       return finish(502, "mail_failed", formI18n.errorUnavailable);
     }
 
-    // Idempotent when the notification fallback already committed acceptance in
-    // the enqueue transaction; otherwise this records the accepted submission.
-    const accepted = await contactState.acceptSubmission(acceptance);
-    if (!accepted.accepted) {
-      console.error("[contact] acceptance was not recorded after delivery");
+    // The accepted submission, digest and pending delivery jobs are one
+    // transaction. Nothing is sent to the relay until that write commits.
+    let accepted: ContactStateOutboxResult;
+    try {
+      accepted = await contactState.acceptSubmissionWithJobs({
+        acceptance,
+        jobs: outbox.jobs,
+      });
+    } catch (err) {
+      console.error("[contact] durable acceptance failed before delivery", err);
+      await releaseReservation();
       return finish(502, "accept_failed", formI18n.errorUnavailable);
     }
+    if (!accepted.accepted) {
+      console.error("[contact] durable acceptance was refused");
+      await releaseReservation();
+      return finish(502, "accept_failed", formI18n.errorUnavailable);
+    }
+    if (accepted.existing) {
+      telemetry.rateLimit = "already_accepted";
+      return finish(200, "accepted_duplicate", formI18n.success, { ok: true });
+    }
 
-    if (result.queued) {
+    t2 = Date.now();
+    let delivery: ContactStateDeliveryStatus = {
+      notificationPending: true,
+      autoReplyPending: true,
+    };
+    try {
+      delivery = await contactState.deliverOutboxNow(submissionId);
+    } catch (err) {
+      // Acceptance already committed; the alarm will keep draining the jobs.
+      console.error("[contact] immediate outbox delivery attempt failed", err);
+    }
+
+    if (delivery.notificationPending) {
+      const autoReplyDetail = outbox.autoReplyError
+        ? `\nAuto-reply: auto-reply could not be queued (${outbox.autoReplyError})`
+        : "";
+      await alertContactMailIssue(
+        env,
+        `[MAIL-QUEUED][${mode}] notification is retained in the delivery outbox; retries continue${autoReplyDetail}\n${slackCtx}`,
+      );
       return finish(200, "accepted_queued", formI18n.success, {
         ok: true,
         queued: true,
       });
     }
+    if (outbox.autoReplyError) {
+      await alertContactMailIssue(
+        env,
+        `[MAIL-FAIL][${mode}] auto-reply could not be queued — the visitor gets no confirmation\nReason: ${outbox.autoReplyError}\n${slackCtx}`,
+      );
+    } else if (delivery.autoReplyPending) {
+      await alertContactMailIssue(
+        env,
+        `[MAIL-QUEUED][${mode}] auto-reply is retained in the delivery outbox; retries continue\n${slackCtx}`,
+      );
+    }
 
     const t3 = Date.now();
     if (!isProd) {
       console.log(
-        `[contact] validate=${t1 - t0}ms notif=${t2 - t1}ms total=${t3 - t0}ms`,
+        `[contact] validate=${t1 - t0}ms outbox=${t2 - t1}ms total=${t3 - t0}ms`,
       );
     }
 
@@ -406,6 +485,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     console.error("Contact form error:", err);
     if (!decisionLogged) {
       telemetry.outcome = "error";
+      telemetry.category = contactDecisionCategory("error");
       telemetry.status = 500;
       logContactDecision(telemetry);
     }

@@ -18,6 +18,29 @@ export type ContactStateAcceptance = {
   key: string;
   fingerprint: string;
   digest: SubmissionDigest;
+  /** Binds the acceptance to the in-progress reservation held by this request. */
+  leaseToken?: string;
+};
+
+export type ContactStateOutboxJob = {
+  kind: "notification" | "autoreply";
+  relay: Record<string, unknown>;
+};
+
+export type ContactStateOutboxInput = {
+  acceptance: ContactStateAcceptance;
+  jobs: ContactStateOutboxJob[];
+};
+
+export type ContactStateOutboxResult = {
+  accepted: boolean;
+  existing: boolean;
+  jobCount: number;
+};
+
+export type ContactStateDeliveryStatus = {
+  notificationPending: boolean;
+  autoReplyPending: boolean;
 };
 
 export type ContactStateJobInput = {
@@ -31,8 +54,9 @@ export type ContactStateAttemptResult =
   { allowed: true } | { allowed: false; retryAfter: number };
 
 export type ContactStateReserveResult =
-  | { status: "allowed" }
+  | { status: "allowed"; leaseToken?: string }
   | { status: "accepted" }
+  | { status: "in_progress"; retryAfter: number }
   | { status: "duplicate"; retryAfter: number }
   | { status: "limited"; retryAfter: number };
 
@@ -43,9 +67,14 @@ export type ContactStateRpc = {
     fingerprint: string,
     submissionId?: string,
   ): Promise<ContactStateReserveResult>;
+  releaseSubmission(submissionId: string, leaseToken?: string): Promise<void>;
   acceptSubmission(
     input: ContactStateAcceptance,
   ): Promise<{ accepted: boolean }>;
+  acceptSubmissionWithJobs(
+    input: ContactStateOutboxInput,
+  ): Promise<ContactStateOutboxResult>;
+  deliverOutboxNow(submissionId: string): Promise<ContactStateDeliveryStatus>;
   enqueueJob(input: ContactStateJobInput): Promise<{ queued: boolean }>;
 };
 

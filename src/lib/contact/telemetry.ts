@@ -4,6 +4,38 @@
 
 export type ContactHoneypotState = "missing" | "blank" | "filled" | "unknown";
 
+export type ContactDecisionCategory =
+  | "accepted"
+  | "request"
+  | "validation"
+  | "abuse"
+  | "rate_limit"
+  | "delivery"
+  | "internal";
+
+const OUTCOME_CATEGORIES: Record<string, ContactDecisionCategory> = {
+  accepted: "accepted",
+  accepted_queued: "accepted",
+  accepted_duplicate: "accepted",
+  unsupported_media_type: "request",
+  forbidden_origin: "request",
+  invalid_body: "request",
+  payload_too_large: "request",
+  invalid: "validation",
+  blocked: "abuse",
+  turnstile_failed: "abuse",
+  rate_limited: "rate_limit",
+  mail_failed: "delivery",
+  accept_failed: "delivery",
+  error: "internal",
+};
+
+export function contactDecisionCategory(
+  outcome: string,
+): ContactDecisionCategory {
+  return OUTCOME_CATEGORIES[outcome] ?? "internal";
+}
+
 export type ContactDecision = {
   rayId: string | null;
   senderDomain: string | null;
@@ -11,6 +43,7 @@ export type ContactDecision = {
   turnstile: string;
   rateLimit: string;
   outcome: string;
+  category: ContactDecisionCategory;
   status: number;
 };
 

@@ -49,12 +49,14 @@ export interface QueuedNotification {
   type: "notification";
   queuedAt: string; // ISO timestamp when queued
   relay: Record<string, unknown>;
+  submissionId?: string;
 }
 
 export interface QueuedAutoResponder {
   type: "autoresponder";
   queuedAt: string; // ISO timestamp when queued
   relay: Record<string, unknown>;
+  submissionId?: string;
 }
 
 export type QueueItem = QueuedNotification | QueuedAutoResponder;
@@ -74,6 +76,7 @@ export interface NotificationMailOptions {
   reasonLabel?: string | undefined;
   subjectEsc?: string | undefined;
   subject: string;
+  submissionId?: string | undefined;
 }
 
 // Options for sending an auto-reply email to the user
@@ -85,6 +88,7 @@ export interface AutoReplyMailOptions {
   reason?: string | undefined;
   reasonLabel?: string | undefined; // same for consistency
   subjectEsc?: string | undefined; // same for consistency
+  submissionId?: string | undefined;
 }
 
 export interface MailSendOptions {

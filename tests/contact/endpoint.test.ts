@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   advanceTime,
+  contactValues,
   decisions,
   getCalls,
   getConsoleEvents,
@@ -14,6 +15,7 @@ import {
   setWorkerEnv,
   submissionKeys,
 } from "./test-harness";
+import { POST } from "../../src/pages/api/contact";
 
 installContactHarness();
 
@@ -40,7 +42,16 @@ test("contact route accepts browser id, subject without JS, and stays private in
   assert.equal(notification.json?.submissionId, undefined);
   assert.equal(notification.json?.digest, undefined);
   assert.equal(notification.json?.subject !== undefined, true);
+  assert.deepEqual(
+    relay
+      .map((call) => new Headers(call.init?.headers).get("idempotency-key"))
+      .sort(),
+    ["browser-key-12345678:autoreply", "browser-key-12345678:notification"],
+  );
   assert.ok(relay.every((call) => call.init?.signal instanceof AbortSignal));
+  assert.ok(
+    getCalls().every((call) => call.init?.signal instanceof AbortSignal),
+  );
 
   const stored = fake.kv.get(`submission:browser-key-12345678`) as
     { digest?: { subject?: string }; id?: string } | undefined;
@@ -209,6 +220,74 @@ test("contact route returns structured field errors and generic abuse responses"
   assert.equal(getCalls().length, 0);
 });
 
+test("contact route rejects unsupported content types, foreign origins and malformed forms before work", async () => {
+  setWorkerEnv();
+  routeFetch();
+  let response = await postContact(
+    "203.0.113.70",
+    {},
+    { "content-type": "application/json" },
+  );
+  assert.equal(response.status, 415);
+  assert.equal(getCalls().length, 0);
+  assert.equal(decisions().at(-1)?.outcome, "unsupported_media_type");
+  assert.equal(decisions().at(-1)?.category, "request");
+
+  response = await postContact(
+    "203.0.113.70",
+    {},
+    { origin: "https://foreign.example" },
+  );
+  assert.equal(response.status, 403);
+  assert.equal(getCalls().length, 0);
+  assert.equal(decisions().at(-1)?.outcome, "forbidden_origin");
+  assert.equal(decisions().at(-1)?.category, "request");
+
+  response = await postContact(
+    "203.0.113.70",
+    {},
+    { "content-type": "multipart/form-data; boundary=broken" },
+  );
+  assert.equal(response.status, 400);
+  assert.equal(getCalls().length, 0);
+  assert.equal(decisions().at(-1)?.outcome, "invalid_body");
+  assert.equal(decisions().at(-1)?.category, "request");
+});
+
+test("contact route enforces the request body limit before parsing", async () => {
+  setWorkerEnv();
+  routeFetch();
+  let response = await postContact("203.0.113.71", {
+    submissionId: "oversized-body-1",
+    message: "x".repeat(40_000),
+  });
+  assert.equal(response.status, 413);
+  assert.equal(getCalls().length, 0);
+  assert.equal(decisions().at(-1)?.outcome, "payload_too_large");
+  assert.equal(decisions().at(-1)?.category, "request");
+
+  const body = new URLSearchParams(
+    contactValues({ submissionId: "oversized-body-2" }),
+  ).toString();
+  const request = new Request("https://amanssur.com/api/contact", {
+    method: "POST",
+    headers: {
+      "content-type": "application/x-www-form-urlencoded",
+      accept: "application/json",
+      origin: "https://amanssur.com",
+      "content-length": String(40_000),
+    },
+    body,
+  });
+  response = await POST({
+    request,
+    clientAddress: "203.0.113.72",
+  } as unknown as Parameters<typeof POST>[0]);
+  assert.equal(response.status, 413);
+  assert.equal(getCalls().length, 0);
+  assert.equal(decisions().at(-1)?.outcome, "payload_too_large");
+});
+
 test("contact route accepts formatted international phone input and normalizes it", async () => {
   setWorkerEnv();
   routeFetch();
@@ -298,6 +377,102 @@ test("route idempotent retry returns success without a second mail flow", async 
   assert.equal(relayCalls().length, 2);
   assert.equal(submissionKeys(fake).length, 1);
   assert.equal(decisions().at(-1)?.outcome, "accepted_duplicate");
+});
+
+test("overlapping same-id retry returns accepted without duplicate delivery", async () => {
+  const fake = setWorkerEnv();
+  let releaseAutoReply: (() => void) | undefined;
+  let autoReplyStarted: (() => void) | undefined;
+  const gate = new Promise<void>((resolve) => {
+    releaseAutoReply = resolve;
+  });
+  const started = new Promise<void>((resolve) => {
+    autoReplyStarted = resolve;
+  });
+  routeFetch({
+    relay: async (call) => {
+      if (call.json?.smtpAccount === "autoreply") {
+        autoReplyStarted?.();
+        await gate;
+      }
+      return new Response("OK", { status: 200 });
+    },
+  });
+  const ip = "198.51.100.60";
+  const submissionId = "overlap-browser-1";
+  const firstPromise = postContact(ip, { submissionId });
+  await started;
+  advanceTime(5_001);
+  const retry = await postContact(ip, { submissionId });
+  assert.equal(retry.status, 200);
+  assert.equal(relayCalls().length, 2);
+  assert.deepEqual(
+    relayCalls()
+      .map((call) => new Headers(call.init?.headers).get("idempotency-key"))
+      .sort(),
+    [`${submissionId}:autoreply`, `${submissionId}:notification`],
+  );
+  releaseAutoReply?.();
+  const first = await firstPromise;
+  assert.equal(first.status, 200);
+  assert.equal(relayCalls().length, 2);
+  assert.equal(submissionKeys(fake).length, 1);
+  assert.ok(
+    decisions().some((decision) => decision.outcome === "accepted_duplicate"),
+  );
+  assert.equal(decisions().at(-1)?.outcome, "accepted");
+});
+
+test("acceptance persistence failure returns 502 with no relay send and no duplicate on retry", async () => {
+  const fake = setWorkerEnv();
+  routeFetch();
+  const original = fake.state.acceptSubmissionWithJobs.bind(fake.state);
+  let fail = true;
+  fake.state.acceptSubmissionWithJobs = async (input) => {
+    if (fail) {
+      fail = false;
+      throw new Error("state persistence failed");
+    }
+    return original(input);
+  };
+  const ip = "198.51.100.61";
+  const submissionId = "accept-failure-1";
+  let response = await postContact(ip, { submissionId });
+  assert.equal(response.status, 502);
+  assert.equal(relayCalls().length, 0);
+  assert.equal(submissionKeys(fake).length, 0);
+
+  advanceTime(5_001);
+  response = await postContact(ip, { submissionId });
+  assert.equal(response.status, 200);
+  assert.equal(relayCalls().length, 2);
+  assert.equal(submissionKeys(fake).length, 1);
+});
+
+test("refused acceptance returns 502 without delivery and allows one retry", async () => {
+  const fake = setWorkerEnv();
+  routeFetch();
+  const original = fake.state.acceptSubmissionWithJobs.bind(fake.state);
+  let refuse = true;
+  fake.state.acceptSubmissionWithJobs = async (input) => {
+    if (refuse) {
+      refuse = false;
+      return { accepted: false, existing: false, jobCount: 0 };
+    }
+    return original(input);
+  };
+  const ip = "198.51.100.62";
+  const submissionId = "accept-refused-1";
+  let response = await postContact(ip, { submissionId });
+  assert.equal(response.status, 502);
+  assert.equal(relayCalls().length, 0);
+  assert.equal(submissionKeys(fake).length, 0);
+
+  advanceTime(5_001);
+  response = await postContact(ip, { submissionId });
+  assert.equal(response.status, 200);
+  assert.equal(relayCalls().length, 2);
+  assert.equal(submissionKeys(fake).length, 1);
 });
 
 test("route refused fourth accepted submission within five minutes", async () => {

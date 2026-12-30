@@ -56,6 +56,7 @@ async function postToRelay(
   cfEnv: Record<string, string>,
   body: Record<string, unknown>,
   label: string,
+  idempotencyKey?: string,
 ): Promise<void> {
   const relayUrl = env("STELLAR_RELAY_URL", cfEnv);
   const relayToken = env("STELLAR_RELAY_TOKEN", cfEnv);
@@ -82,6 +83,7 @@ async function postToRelay(
         "Content-Type": "application/json",
         "X-Relay-Token": relayToken,
         "X-Signature": signature,
+        ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
       },
       body: bodyString,
       signal: AbortSignal.timeout(RELAY_TIMEOUT_MS),
@@ -149,31 +151,12 @@ export function buildAutoReplyRelayBody(
   };
 }
 
-/** Send the notification email to you (MAIL_TO) using the form@ account. */
-export async function sendFormNotificationMail(
-  opts: NotificationMailOptions,
-  cfEnv: Record<string, string>,
-): Promise<void> {
-  await postToRelay(
-    cfEnv,
-    buildNotificationRelayBody(opts, cfEnv),
-    "notification",
-  );
-}
-
-/** Replay a relay body that was stored at enqueue time, without rebuilding it. */
+// Replay a stored relay body with its stable per-mail Idempotency-Key.
 export async function sendStoredRelayBody(
   cfEnv: Record<string, string>,
   body: Record<string, unknown>,
   label = "queued mail",
+  idempotencyKey?: string,
 ): Promise<void> {
-  await postToRelay(cfEnv, body, label);
-}
-
-/** Send the auto‑reply to the client using the autoreply@ account. */
-export async function sendAutoReplyMail(
-  opts: AutoReplyMailOptions,
-  cfEnv: Record<string, string>,
-): Promise<void> {
-  await postToRelay(cfEnv, buildAutoReplyRelayBody(opts, cfEnv), "auto-reply");
+  await postToRelay(cfEnv, body, label, idempotencyKey);
 }
