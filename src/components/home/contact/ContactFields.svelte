@@ -3,9 +3,7 @@
     CONTACT_LIMITS,
     CONTACT_REASONS,
     MESSAGE_COUNTER_THRESHOLD,
-    type ContactFieldErrorCode,
     type ContactFieldErrors,
-    type ContactFieldName,
     type ContactReason,
   } from '../../../lib/contact/form-contract';
   import type { Lang, TranslationSchema } from '../../../lib/i18n';
@@ -25,13 +23,8 @@
 
   let reason = '';
 
-  function fieldErrorText(field: ContactFieldName): string {
-    const code: ContactFieldErrorCode | undefined = fieldErrors[field];
-    return code ? form.fieldErrors[code] : '';
-  }
-
-  function formatCount(value: number): string {
-    return new Intl.NumberFormat(lang === 'fa-AF' ? 'fa-AF' : lang).format(value);
+  function formatCount(value: number, locale: Lang): string {
+    return new Intl.NumberFormat(locale).format(value);
   }
 </script>
 
@@ -52,7 +45,7 @@
       required
     />
     {#if fieldErrors.firstName}
-      <p id="firstName-error" class="mt-1 text-start text-xs text-red-500">{fieldErrorText('firstName')}</p>
+      <p id="firstName-error" class="mt-1 text-start text-xs text-red-500">{form.fieldErrors[fieldErrors.firstName]}</p>
     {/if}
   </div>
   <div class="contact-field relative text-start">
@@ -71,7 +64,7 @@
       required
     />
     {#if fieldErrors.lastName}
-      <p id="lastName-error" class="mt-1 text-start text-xs text-red-500">{fieldErrorText('lastName')}</p>
+      <p id="lastName-error" class="mt-1 text-start text-xs text-red-500">{form.fieldErrors[fieldErrors.lastName]}</p>
     {/if}
   </div>
 </div>
@@ -94,7 +87,7 @@
       required
     />
     {#if fieldErrors.email}
-      <p id="email-error" class="mt-1 text-start text-xs text-red-500">{fieldErrorText('email')}</p>
+      <p id="email-error" class="mt-1 text-start text-xs text-red-500">{form.fieldErrors[fieldErrors.email]}</p>
     {/if}
   </div>
   <div class="contact-field relative text-start">
@@ -113,7 +106,7 @@
       aria-describedby={fieldErrors.phone ? 'phone-error' : undefined}
     />
     {#if fieldErrors.phone}
-      <p id="phone-error" class="mt-1 text-start text-xs text-red-500">{fieldErrorText('phone')}</p>
+      <p id="phone-error" class="mt-1 text-start text-xs text-red-500">{form.fieldErrors[fieldErrors.phone]}</p>
     {/if}
   </div>
 </div>
@@ -133,7 +126,7 @@
       aria-describedby={fieldErrors.company ? 'company-error' : undefined}
     />
     {#if fieldErrors.company}
-      <p id="company-error" class="mt-1 text-start text-xs text-red-500">{fieldErrorText('company')}</p>
+      <p id="company-error" class="mt-1 text-start text-xs text-red-500">{form.fieldErrors[fieldErrors.company]}</p>
     {/if}
   </div>
   <div class="contact-field relative text-start">
@@ -158,7 +151,7 @@
       }}
     />
     {#if fieldErrors.website}
-      <p id="website-error" class="mt-1 text-start text-xs text-red-500">{fieldErrorText('website')}</p>
+      <p id="website-error" class="mt-1 text-start text-xs text-red-500">{form.fieldErrors[fieldErrors.website]}</p>
     {/if}
   </div>
 </div>
@@ -197,7 +190,7 @@
       <polyline points="6 9 12 15 18 9" />
     </svg>
     {#if fieldErrors.reason}
-      <p id="reason-error" class="mt-1 text-start text-xs text-red-500">{fieldErrorText('reason')}</p>
+      <p id="reason-error" class="mt-1 text-start text-xs text-red-500">{form.fieldErrors[fieldErrors.reason]}</p>
     {/if}
   </div>
   {#if reason === 'other'}
@@ -216,7 +209,7 @@
         required
       />
       {#if fieldErrors.subject}
-        <p id="subject-error" class="mt-1 text-start text-xs text-red-500">{fieldErrorText('subject')}</p>
+        <p id="subject-error" class="mt-1 text-start text-xs text-red-500">{form.fieldErrors[fieldErrors.subject]}</p>
       {/if}
     </div>
   {:else}
@@ -253,9 +246,9 @@
     required
   ></textarea>
   {#if fieldErrors.message}
-    <p id="message-error" class="mt-1 text-start text-xs text-red-500">{fieldErrorText('message')}</p>
+    <p id="message-error" class="mt-1 text-start text-xs text-red-500">{form.fieldErrors[fieldErrors.message]}</p>
   {/if}
   {#if messageLength >= MESSAGE_COUNTER_THRESHOLD}
-    <p id="message-counter" class="absolute top-full inset-e-0 leading-4 text-xs tabular-nums text-gray-500 dark:text-gray-400">{formatCount(messageLength)} / {formatCount(CONTACT_LIMITS.message)}</p>
+    <p id="message-counter" class="absolute top-full inset-e-0 leading-4 text-xs tabular-nums text-gray-500 dark:text-gray-400">{formatCount(messageLength, lang)} / {formatCount(CONTACT_LIMITS.message, lang)}</p>
   {/if}
 </div>

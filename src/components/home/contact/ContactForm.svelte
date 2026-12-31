@@ -9,7 +9,6 @@
     formatRateLimitDuration,
     isContactFieldName,
     isContactReason,
-    type ContactFieldErrorCode,
     type ContactFieldErrors,
     type ContactFieldName,
   } from '../../../lib/contact/form-contract';
@@ -81,11 +80,6 @@
     // keyboard open for the next input. Any other tap resigns the field.
     if (isFormField(target)) return;
     active.blur();
-  }
-
-  function fieldErrorText(field: ContactFieldName): string {
-    const code: ContactFieldErrorCode | undefined = fieldErrors[field];
-    return code ? form.fieldErrors[code] : '';
   }
 
   function clearFieldError(field: ContactFieldName): void {
@@ -386,7 +380,7 @@
             </label>
           </div>
           {#if fieldErrors.consent}
-            <p id="consent-error" class="mt-1 text-xs text-red-500">{fieldErrorText('consent')}</p>
+            <p id="consent-error" class="mt-1 text-xs text-red-500">{form.fieldErrors[fieldErrors.consent]}</p>
           {/if}
         </div>
 
