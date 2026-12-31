@@ -447,29 +447,19 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       console.error("[contact] immediate outbox delivery attempt failed", err);
     }
 
-    if (delivery.notificationPending) {
-      const autoReplyDetail = outbox.autoReplyError
-        ? `\nAuto-reply: auto-reply could not be queued (${outbox.autoReplyError})`
-        : "";
-      await alertContactMailIssue(
-        env,
-        `[MAIL-QUEUED][${mode}] notification is retained in the delivery outbox; retries continue${autoReplyDetail}\n${slackCtx}`,
-      );
-      return finish(200, "accepted_queued", formI18n.success, {
-        ok: true,
-        queued: true,
-      });
-    }
+    // Pending also includes normal first-attempt processing by the alarm.
+    // Actual failed attempts are reported by the Durable Object.
     if (outbox.autoReplyError) {
       await alertContactMailIssue(
         env,
         `[MAIL-FAIL][${mode}] auto-reply could not be queued — the visitor gets no confirmation\nReason: ${outbox.autoReplyError}\n${slackCtx}`,
       );
-    } else if (delivery.autoReplyPending) {
-      await alertContactMailIssue(
-        env,
-        `[MAIL-QUEUED][${mode}] auto-reply is retained in the delivery outbox; retries continue\n${slackCtx}`,
-      );
+    }
+    if (delivery.notificationPending) {
+      return finish(200, "accepted_queued", formI18n.success, {
+        ok: true,
+        queued: true,
+      });
     }
 
     const t3 = Date.now();

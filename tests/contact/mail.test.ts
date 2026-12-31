@@ -46,7 +46,23 @@ test("queued notification and auto-reply jobs are stored and retried", async () 
       .sort(),
     ["queued-submission-1:autoreply", "queued-submission-1:notification"],
   );
-  assert.match(slackText(slackCalls()[0]), /^\[MAIL-QUEUED\]\[PROD\]/);
+  assert.equal(slackCalls().length, 2);
+  const firstAlert = slackText(slackCalls()[0]);
+  assert.match(
+    firstAlert,
+    /^\[MAIL-QUEUED\]\[PROD\] notification delivery attempt failed; retry scheduled/,
+  );
+  assert.match(firstAlert, /Submission: queued-submission-1/);
+  assert.match(firstAlert, /From: Ada Lovelace <queued@example.org>/);
+  assert.match(firstAlert, /Reason: Collaboration/);
+  assert.match(firstAlert, /Lang: en/);
+  assert.match(firstAlert, /Msg: Notification should be queued for retry\./);
+  const secondAlert = slackText(slackCalls()[1]);
+  assert.match(
+    secondAlert,
+    /^\[MAIL-QUEUED\]\[PROD\] auto-reply delivery attempt failed; retry scheduled/,
+  );
+  assert.match(secondAlert, /Submission: queued-submission-1/);
 
   const next = fake.alarmAt();
   assert.ok(next !== null);
@@ -54,6 +70,7 @@ test("queued notification and auto-reply jobs are stored and retried", async () 
   advanceTime(Math.max(1, next - Date.now()) + 1);
   await fake.state.alarm();
   assert.equal(jobs(fake).length, 0);
+  assert.equal(slackCalls().length, 0);
   const retries = relayCalls();
   assert.equal(retries.length, 2);
   assert.ok(retries.some((call) => call.json?.smtpAccount === "form"));
@@ -149,8 +166,19 @@ test("missing auto-reply config does not block notification queue fallback", asy
   assert.equal(jobs(fake).length, 1);
   assert.equal(jobs(fake)[0]?.kind, "notification");
   assert.equal(submissionKeys(fake).length, 1);
-  assert.match(slackText(slackCalls()[0]), /^\[MAIL-QUEUED\]\[PROD\]/);
-  assert.match(slackText(slackCalls()[0]), /auto-reply could not be queued/);
+  assert.equal(slackCalls().length, 2);
+  assert.match(
+    slackText(slackCalls()[0]),
+    /^\[MAIL-QUEUED\]\[PROD\] notification delivery attempt failed/,
+  );
+  assert.match(
+    slackText(slackCalls()[0]),
+    /Submission: missing-autoreply-queued-1/,
+  );
+  assert.match(
+    slackText(slackCalls()[1]),
+    /^\[MAIL-FAIL\]\[PROD\] auto-reply could not be queued/,
+  );
 });
 
 test("notification timeout keeps acceptance and relay bodies for retry", async () => {
@@ -260,6 +288,7 @@ test("accepted outbox survives failed immediate drain and retries once", async (
   assert.equal(relayCalls().length, 0);
   assert.equal(jobs(fake).length, 2);
   assert.equal(submissionKeys(fake).length, 1);
+  assert.equal(slackCalls().length, 0);
 
   advanceTime(5_001);
   response = await postContact(ip, {
@@ -282,6 +311,35 @@ test("accepted outbox survives failed immediate drain and retries once", async (
       .sort(),
     [`${submissionId}:autoreply`, `${submissionId}:notification`],
   );
+  assert.equal(slackCalls().length, 0);
+});
+
+test("Slack webhook failure cannot block a durable retry or later recovery", async () => {
+  const fake = setWorkerEnv();
+  routeFetch({
+    relay: () => new Response("relay down", { status: 500 }),
+    slack: () => new Response("webhook down", { status: 500 }),
+  });
+  const response = await postContact("198.51.100.49", {
+    email: "retry-alert-down@example.org",
+    submissionId: "retry-alert-down-1",
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true, queued: true });
+  assert.equal(slackCalls().length, 2);
+  assert.equal(jobs(fake).length, 2);
+  assert.ok(
+    jobs(fake).every((job) => job.state === "pending" && job.attempts === 1),
+  );
+  const next = fake.alarmAt();
+  assert.ok(next !== null);
+  routeFetch();
+  advanceTime(Math.max(1, next - Date.now()) + 1);
+  await fake.state.alarm();
+  assert.equal(jobs(fake).length, 0);
+  assert.equal(relayCalls().length, 2);
+  assert.equal(slackCalls().length, 0);
+  assert.equal(submissionKeys(fake).length, 1);
 });
 
 test("relay, queue and Slack fetches carry abort deadlines", async () => {

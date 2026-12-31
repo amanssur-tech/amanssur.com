@@ -538,6 +538,33 @@ export class ContactState extends DurableObject<Env> {
     }
   }
 
+  private retryAlertContext(job: StoredJob, submissionId: string): string {
+    const lines = [`Submission: ${submissionId}`];
+    const submission = this.kv().get<StoredSubmission>(
+      this.submissionKey(submissionId),
+    );
+    const digest = submission?.digest;
+    if (digest) {
+      lines.push(
+        `From: ${digest.firstName} ${digest.lastName} <${digest.email}>`,
+      );
+      lines.push(
+        `Reason: ${digest.reason || "-"}${digest.subject ? ` (${digest.subject})` : ""}`,
+      );
+      lines.push(`Lang: ${digest.lang}`);
+      const preview = digest.message.replace(/\s+/g, " ").slice(0, 300);
+      if (preview) lines.push(`Msg: ${preview}`);
+      return lines.join("\n");
+    }
+    if (typeof job.relay.from === "string" && job.relay.from) {
+      lines.push(`From: ${job.relay.from}`);
+    }
+    if (typeof job.relay.subject === "string" && job.relay.subject) {
+      lines.push(`Subject: ${job.relay.subject}`);
+    }
+    return lines.join("\n");
+  }
+
   private async finishJob(
     job: StoredJob,
     failed: boolean,
@@ -546,6 +573,7 @@ export class ContactState extends DurableObject<Env> {
   ): Promise<void> {
     const now = Date.now();
     let terminalKind: StoredJob["kind"] | null = null;
+    let firstRetrySubmissionId: string | undefined;
     this.mutate(() => {
       const key = this.jobKey(job.id);
       const current = this.kv().get<StoredJob>(key);
@@ -572,7 +600,24 @@ export class ContactState extends DurableObject<Env> {
       delete pending.leaseToken;
       delete pending.leaseUntil;
       this.kv().put(key, pending);
+      // Report a retry only after an owned attempt actually failed and its
+      // retry is durably scheduled. Legacy jobs without a submission keep
+      // their existing queue-health and terminal alert behavior.
+      if (attempts === 1) firstRetrySubmissionId = current.submissionId;
     });
+
+    if (firstRetrySubmissionId) {
+      const mode = import.meta.env.PROD ? "PROD" : "DEV";
+      const kind = job.kind === "notification" ? "notification" : "auto-reply";
+      try {
+        await sendSlackMessage(
+          `[MAIL-QUEUED][${mode}] ${kind} delivery attempt failed; retry scheduled\n${this.retryAlertContext(job, firstRetrySubmissionId)}`,
+          env,
+        );
+      } catch {
+        console.error("[contact-state] failed to send first retry alert");
+      }
+    }
 
     if (terminalKind) {
       const message =

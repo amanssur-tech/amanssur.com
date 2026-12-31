@@ -54,6 +54,10 @@ let outboundCalls: OutboundCall[] = [];
 let digestPayloads: string[] = [];
 let relayMode: "ok" | "fail" = "ok";
 let autoReplyHold: AutoReplyHold | null = null;
+let notificationHold: AutoReplyHold | null = null;
+let simulateLostRelayAck = false;
+let simulatedSent = new Map<string, string>();
+let simulatedSends = new Map<string, number>();
 
 function deferred(): Deferred {
   let resolve: () => void = () => undefined;
@@ -107,6 +111,29 @@ async function outboundService(request: Request): Promise<Response> {
       bodyKeys: Object.keys(body),
       text: "",
     });
+    if (simulateLostRelayAck) {
+      const key = request.headers.get("idempotency-key");
+      assert.ok(key);
+      const payload = JSON.stringify(body);
+      if (simulatedSent.has(key)) {
+        assert.equal(
+          simulatedSent.get(key),
+          payload,
+          "retry changes relay payload",
+        );
+        return new Response("OK", { status: 200 });
+      }
+      simulatedSent.set(key, payload);
+      simulatedSends.set(key, (simulatedSends.get(key) ?? 0) + 1);
+      return new Response("simulated lost acknowledgement after send", {
+        status: 502,
+      });
+    }
+    if (account === "form" && notificationHold) {
+      const hold = notificationHold;
+      hold.started();
+      await hold.released;
+    }
     if (account === "autoreply" && autoReplyHold) {
       const hold = autoReplyHold;
       hold.started();
@@ -129,13 +156,56 @@ import { POST as contactPOST } from ${JSON.stringify(routePath)};
 import { ContactState as BaseContactState } from ${JSON.stringify(statePath)};
 
 export class ContactState extends BaseContactState {
+  failMidAccept = false;
+
   async acceptSubmissionWithJobs(input) {
     const fail = this.ctx.storage.kv.get("test:failAccept");
     if (fail === 1 || fail === true) {
       this.ctx.storage.kv.put("test:failAccept", false);
       throw new Error("synthetic outbox acceptance persistence failure");
     }
-    return super.acceptSubmissionWithJobs(input);
+    const mid = this.ctx.storage.kv.get("test:failMidAccept");
+    const ack = this.ctx.storage.kv.get("test:loseAcceptAck");
+    const waitForAlarmClaim = this.ctx.storage.kv.get("test:waitForAlarmClaim");
+    this.failMidAccept = Boolean(mid);
+    if (mid) this.ctx.storage.kv.delete("test:failMidAccept");
+    if (ack) this.ctx.storage.kv.delete("test:loseAcceptAck");
+    try {
+      const result = await super.acceptSubmissionWithJobs(input);
+      if (ack) throw new Error("synthetic lost DO acceptance acknowledgement");
+      if (waitForAlarmClaim) {
+        this.ctx.storage.kv.delete("test:waitForAlarmClaim");
+        // Test-only delay at the acceptance RPC handoff; the alarm can claim
+        // the accepted jobs before the route's immediate delivery pass.
+        for (let n = 0; n < 100; n++) {
+          const jobs = [...this.ctx.storage.kv.list({ prefix: "job:" })].map(
+            ([, value]) => value,
+          );
+          if (
+            jobs.some(
+              (job) =>
+                job.submissionId === input.acceptance.submissionId &&
+                job.state === "sending",
+            )
+          ) {
+            return result;
+          }
+          await new Promise((resolve) => setTimeout(resolve, 20));
+        }
+        throw new Error("alarm did not claim job within test deadline");
+      }
+      return result;
+    } finally {
+      this.failMidAccept = false;
+    }
+  }
+
+  storePendingJobLocked(job, submissionId, now) {
+    const id = super.storePendingJobLocked(job, submissionId, now);
+    if (this.failMidAccept) {
+      throw new Error("synthetic failure after first outbox job write");
+    }
+    return id;
   }
 
   async runAlarm() {
@@ -376,6 +446,10 @@ beforeEach(() => {
   digestPayloads = [];
   relayMode = "ok";
   autoReplyHold = null;
+  notificationHold = null;
+  simulateLostRelayAck = false;
+  simulatedSent = new Map();
+  simulatedSends = new Map();
 });
 
 test("real Durable Object serializes concurrent reservations and accepted quota", async () => {
@@ -812,4 +886,320 @@ test("real Durable Object export decodes and restores SQLite state across restar
     await instance.dispose();
     await rm(restoreBase, { recursive: true, force: true });
   }
+});
+
+test("local outbox: lost relay acknowledgement and process restart preserve both keys and exact payloads", async () => {
+  const persistence = path.join(workDir, "ack-loss-storage");
+  const submissionId = "real-ack-loss-1";
+  const overrides = {
+    submissionId,
+    email: "ack-loss@example.org",
+    message: "Synthetic lost acknowledgement test.",
+  };
+  simulateLostRelayAck = true;
+  simulatedSent = new Map();
+  simulatedSends = new Map();
+  let instance = await startWorker(workDir, workerFile, persistence);
+  const keys = [submissionId + ":autoreply", submissionId + ":notification"];
+  try {
+    let response = await postRoute(instance, "203.0.113.222", overrides);
+    assert.equal(response.status, 200);
+    assert.equal(
+      ((await response.json()) as { queued?: boolean }).queued,
+      true,
+    );
+    assert.equal(
+      (await readKv(instance, "submission:" + submissionId)).length,
+      1,
+    );
+    let queued = await readKv(instance, "job:");
+    assert.equal(queued.length, 2);
+    assert.deepEqual([...simulatedSends.keys()].sort(), keys);
+    response = await postRoute(instance, "203.0.113.222", overrides);
+    assert.equal(response.status, 200);
+    assert.equal(outboundCalls.filter((c) => c.account !== null).length, 2);
+    await instance.dispose();
+    instance = await startWorker(workDir, workerFile, persistence);
+    queued = await readKv(instance, "job:");
+    assert.equal(queued.length, 2);
+    await seed(
+      instance,
+      queued.map(([key, job]) => [
+        key,
+        { ...(job as object), nextAttemptAt: Date.now() - 1 },
+      ]),
+    );
+    await rpc(instance, "run-alarm");
+    assert.equal((await readKv(instance, "job:")).length, 0);
+    assert.equal(
+      (await readKv(instance, "submission:" + submissionId)).length,
+      1,
+    );
+    assert.deepEqual([...simulatedSends.values()], [1, 1]);
+    assert.deepEqual(
+      outboundCalls
+        .filter((c) => c.account !== null)
+        .map((c) => c.idempotencyKey)
+        .sort(),
+      [keys[0], keys[0], keys[1], keys[1]],
+    );
+    console.log(
+      "Simulated deduplicating relay: 4 HTTP calls, exactly 2 logical sends; restart restored both jobs.",
+    );
+  } finally {
+    simulateLostRelayAck = false;
+    await instance.dispose();
+  }
+});
+
+test("local outbox: mid-transaction failure rolls back submission, quota, fingerprint and first job", async () => {
+  const instance = await startWorker(
+    workDir,
+    workerFile,
+    path.join(workDir, "mid-failure-storage"),
+  );
+  const submissionId = "real-mid-transaction-1";
+  const overrides = {
+    submissionId,
+    email: "mid-tx@example.org",
+    message: "Synthetic transaction rollback test.",
+  };
+  try {
+    await rpc(instance, "set-kv", { key: "test:failMidAccept", value: true });
+    const response = await postRoute(instance, "203.0.113.223", overrides);
+    assert.equal(response.status, 502);
+    for (const prefix of [
+      "submission:",
+      "job:",
+      "accepted:",
+      "dup:",
+      "reservation:",
+    ]) {
+      assert.deepEqual(await readKv(instance, prefix), [], prefix);
+    }
+    assert.equal(outboundCalls.filter((c) => c.account !== null).length, 0);
+    // Expire only the attempt/reserve cooldown on the synthetic local state.
+    const allRates = await readKv(instance, "rate:");
+    await seed(
+      instance,
+      allRates.map(([key]) => [key, [Date.now() - 120_001]]),
+    );
+    const retry = await postRoute(instance, "203.0.113.223", overrides);
+    assert.equal(retry.status, 200);
+    assert.equal(
+      (await readKv(instance, "submission:" + submissionId)).length,
+      1,
+    );
+    assert.deepEqual(
+      outboundCalls
+        .filter((c) => c.account !== null)
+        .map((c) => c.idempotencyKey)
+        .sort(),
+      [submissionId + ":autoreply", submissionId + ":notification"],
+    );
+  } finally {
+    await instance.dispose();
+  }
+});
+
+test("local outbox: committed acceptance with a lost DO acknowledgement is not reaccepted", async () => {
+  const instance = await startWorker(
+    workDir,
+    workerFile,
+    path.join(workDir, "do-ack-loss-storage"),
+  );
+  const submissionId = "real-do-ack-loss-1";
+  const overrides = {
+    submissionId,
+    email: "do-ack-loss@example.org",
+    message: "Synthetic lost acceptance acknowledgement test.",
+  };
+  try {
+    await rpc(instance, "set-kv", { key: "test:loseAcceptAck", value: true });
+    let response = await postRoute(instance, "203.0.113.224", overrides);
+    assert.equal(response.status, 502);
+    assert.equal(
+      (await readKv(instance, "submission:" + submissionId)).length,
+      1,
+    );
+    response = await postRoute(instance, "203.0.113.224", overrides);
+    assert.equal(response.status, 200);
+    await rpc(instance, "run-alarm");
+    for (let i = 0; i < 30 && (await readKv(instance, "job:")).length; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    assert.equal((await readKv(instance, "job:")).length, 0);
+    assert.equal(
+      (await readKv(instance, "submission:" + submissionId)).length,
+      1,
+    );
+    assert.deepEqual(
+      outboundCalls
+        .filter((c) => c.account !== null)
+        .map((c) => c.idempotencyKey)
+        .sort(),
+      [submissionId + ":autoreply", submissionId + ":notification"],
+    );
+  } finally {
+    await instance.dispose();
+  }
+});
+
+test("first-attempt alarm claim does not alert when delivery succeeds", async () => {
+  const submissionId = "real-alert-race-1";
+  const released = deferred();
+  const started = deferred();
+  notificationHold = { started: started.resolve, released: released.promise };
+  await rpc(sharedInstance, "set-kv", {
+    key: "test:waitForAlarmClaim",
+    value: true,
+  });
+  const responsePromise = postRoute(sharedInstance, "203.0.113.220", {
+    submissionId,
+    email: "alarm-race@example.org",
+    message: "Synthetic successful mail alarm race test.",
+  });
+  try {
+    const response = await responsePromise;
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { ok: true, queued: true });
+    await started.promise;
+    const jobs = (await readKv(sharedInstance, "job:"))
+      .map(
+        ([, value]) =>
+          value as { submissionId?: string; attempts: number; state: string },
+      )
+      .filter((j) => j.submissionId === submissionId);
+    assert.equal(jobs.length, 2);
+    assert.ok(jobs.every((j) => j.state === "sending" && j.attempts === 0));
+    assert.equal(
+      outboundCalls.filter((c) => c.text.includes("[MAIL-QUEUED]")).length,
+      0,
+    );
+  } finally {
+    released.resolve();
+    notificationHold = null;
+  }
+  for (let n = 0; n < 100; n++) {
+    const jobs = (await readKv(sharedInstance, "job:"))
+      .map(([, v]) => v as { submissionId?: string })
+      .filter((j) => j.submissionId === submissionId);
+    if (jobs.length === 0) break;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  const finalJobs = (await readKv(sharedInstance, "job:"))
+    .map(([, v]) => v as { submissionId?: string })
+    .filter((j) => j.submissionId === submissionId);
+  assert.equal(finalJobs.length, 0);
+  const calls = outboundCalls.filter((c) =>
+    c.idempotencyKey?.startsWith(submissionId + ":"),
+  );
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls.map((c) => c.account).sort(), ["autoreply", "form"]);
+  assert.equal(
+    outboundCalls.filter((c) => c.text.includes("[MAIL-QUEUED]")).length,
+    0,
+  );
+});
+
+test("alarm reports first real relay failure once per message and retries silently", async () => {
+  const submissionId = "real-alert-failure-1";
+  const released = deferred();
+  const started = deferred();
+  notificationHold = { started: started.resolve, released: released.promise };
+  relayMode = "fail";
+  await rpc(sharedInstance, "set-kv", {
+    key: "test:waitForAlarmClaim",
+    value: true,
+  });
+  const responsePromise = postRoute(sharedInstance, "203.0.113.221", {
+    submissionId,
+    email: "alarm-failure@example.org",
+    message: "Synthetic alarm failure notification test.",
+  });
+  const alerts = () =>
+    outboundCalls.filter(
+      (c) => c.text.includes("[MAIL-QUEUED]") && c.text.includes(submissionId),
+    );
+  try {
+    const response = await responsePromise;
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { ok: true, queued: true });
+    await started.promise;
+    assert.equal(alerts().length, 0);
+  } finally {
+    released.resolve();
+    notificationHold = null;
+  }
+  for (let n = 0; n < 100 && alerts().length < 2; n++)
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(alerts().length, 2);
+  assert.ok(
+    alerts().some((c) =>
+      c.text.includes("notification delivery attempt failed"),
+    ),
+  );
+  assert.ok(
+    alerts().some((c) => c.text.includes("auto-reply delivery attempt failed")),
+  );
+  assert.ok(
+    alerts().every((c) =>
+      c.text.includes("From: Ada Lovelace <alarm-failure@example.org>"),
+    ),
+  );
+  assert.ok(
+    alerts().every((c) => c.text.includes("Submission: " + submissionId)),
+  );
+  assert.ok(alerts().every((c) => c.text.includes("Reason: Collaboration")));
+  assert.ok(alerts().every((c) => c.text.includes("Lang: en")));
+  assert.ok(
+    alerts().every((c) =>
+      c.text.includes("Msg: Synthetic alarm failure notification test."),
+    ),
+  );
+  assert.ok(alerts().every((c) => !c.text.includes("IP:")));
+  const entries = (await readKv(sharedInstance, "job:")).filter(
+    ([, v]) => (v as { submissionId?: string }).submissionId === submissionId,
+  );
+  assert.equal(entries.length, 2);
+  assert.ok(
+    entries.every(
+      ([, v]) =>
+        (v as { attempts: number; state: string }).attempts === 1 &&
+        (v as { state: string }).state === "pending",
+    ),
+  );
+  const due = (entries: Array<[string, unknown]>) =>
+    entries.map(
+      ([key, v]) =>
+        [key, { ...(v as object), nextAttemptAt: Date.now() - 1 }] as [
+          string,
+          unknown,
+        ],
+    );
+  await seed(sharedInstance, due(entries));
+  await rpc(sharedInstance, "run-alarm");
+  assert.equal(alerts().length, 2);
+  const failedAgain = (await readKv(sharedInstance, "job:")).filter(
+    ([, v]) => (v as { submissionId?: string }).submissionId === submissionId,
+  );
+  assert.equal(failedAgain.length, 2);
+  assert.ok(
+    failedAgain.every(([, v]) => (v as { attempts: number }).attempts === 2),
+  );
+  relayMode = "ok";
+  await seed(sharedInstance, due(failedAgain));
+  await rpc(sharedInstance, "run-alarm");
+  assert.equal(
+    (await readKv(sharedInstance, "job:")).filter(
+      ([, v]) => (v as { submissionId?: string }).submissionId === submissionId,
+    ).length,
+    0,
+  );
+  assert.equal(alerts().length, 2);
+  const calls = outboundCalls.filter((c) =>
+    c.idempotencyKey?.startsWith(submissionId + ":"),
+  );
+  assert.equal(calls.length, 6);
+  assert.equal(new Set(calls.map((c) => c.idempotencyKey)).size, 2);
 });
