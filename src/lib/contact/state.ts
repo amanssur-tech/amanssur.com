@@ -1,15 +1,18 @@
 // Shared contact state lives in one SQLite-backed Durable Object. It owns
 // rate limits, duplicate fingerprints, accepted submissions, retry jobs,
-// queue-health alerts and the weekly digest; the mail relay only sends messages.
+// queue-health alerts, the weekly digest and the disposable-domain snapshot;
+// the mail relay only sends messages.
 import { DurableObject } from "cloudflare:workers";
 import { sendStoredRelayBody } from "@/lib/mail";
 import { sendSlackMessage, postSlackWebhook } from "@/lib/slack";
+import { DisposableSnapshotStore } from "@/lib/antispam/snapshot";
 import type { SubmissionDigest } from "@/lib/mail/types";
 import { buildWeeklyDigestBatch, nextWeeklyDigestAt } from "./digest";
 import {
   readStringEnv,
   type ContactStateAcceptance,
   type ContactStateAttemptResult,
+  type ContactStateDisposableRefreshResult,
   type ContactStateJobInput,
   type ContactStateOutboxInput,
   type ContactStateOutboxJob,
@@ -153,12 +156,81 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 }
 
 export class ContactState extends DurableObject<Env> {
+  private disposableSnapshotStore: DisposableSnapshotStore | null = null;
+
   private kv() {
     return this.ctx.storage.kv;
   }
 
   private mutate<T>(callback: () => T): T {
     return this.ctx.storage.transactionSync(callback);
+  }
+
+  private get disposableSnapshot(): DisposableSnapshotStore {
+    if (!this.disposableSnapshotStore) {
+      this.disposableSnapshotStore = new DisposableSnapshotStore({
+        get: (key) => this.kv().get<unknown>(key),
+        put: (key, value) => {
+          this.kv().put(key, value);
+        },
+        delete: (key) => {
+          this.kv().delete(key);
+        },
+        transaction: (callback) => this.mutate(callback),
+      });
+    }
+    return this.disposableSnapshotStore;
+  }
+
+  private async ensureDisposableSnapshot(
+    now: number,
+  ): Promise<Set<string> | null> {
+    return this.disposableSnapshot.ensure(now);
+  }
+
+  async refreshDisposableDomains(): Promise<ContactStateDisposableRefreshResult> {
+    const now = Date.now();
+    const result = await this.disposableSnapshot.refresh(now);
+    await this.ensureAlarm(now);
+    return result;
+  }
+
+  async admitAttempt(
+    key: string,
+    disposableDomain?: string,
+  ): Promise<ContactStateAttemptResult> {
+    const now = Date.now();
+    const checkDisposable =
+      typeof disposableDomain === "string" && disposableDomain.trim() !== "";
+    const disposableBlocked = checkDisposable
+      ? await this.disposableSnapshot.matches(
+          disposableDomain,
+          readStringEnv(this.env).DISPOSABLE_EXTRA,
+          now,
+        )
+      : false;
+    const result = this.mutate((): ContactStateAttemptResult => {
+      const storageKey = `attempt:${key}`;
+      const attempts = finiteTimes(
+        this.kv().get<number[]>(storageKey),
+        now,
+        ATTEMPT_WINDOW_MS,
+      );
+      if (attempts.length >= ATTEMPT_LIMIT) {
+        const oldestBlocking = attempts[attempts.length - ATTEMPT_LIMIT] ?? now;
+        const retryAfter = Math.max(
+          1,
+          Math.ceil((oldestBlocking + ATTEMPT_WINDOW_MS - now) / SECOND),
+        );
+        return { allowed: false, retryAfter };
+      }
+      attempts.push(now);
+      this.kv().put(storageKey, attempts);
+      if (disposableBlocked) return { allowed: false, disposable: true };
+      return { allowed: true };
+    });
+    if (checkDisposable) await this.ensureAlarm(now);
+    return result;
   }
 
   private submissionKey(id: string): string {
@@ -249,29 +321,6 @@ export class ContactState extends DurableObject<Env> {
     };
     this.kv().put(this.jobKey(id), stored);
     return id;
-  }
-
-  async admitAttempt(key: string): Promise<ContactStateAttemptResult> {
-    const now = Date.now();
-    return this.mutate(() => {
-      const storageKey = `attempt:${key}`;
-      const attempts = finiteTimes(
-        this.kv().get<number[]>(storageKey),
-        now,
-        ATTEMPT_WINDOW_MS,
-      );
-      if (attempts.length >= ATTEMPT_LIMIT) {
-        const oldestBlocking = attempts[attempts.length - ATTEMPT_LIMIT] ?? now;
-        const retryAfter = Math.max(
-          1,
-          Math.ceil((oldestBlocking + ATTEMPT_WINDOW_MS - now) / SECOND),
-        );
-        return { allowed: false, retryAfter };
-      }
-      attempts.push(now);
-      this.kv().put(storageKey, attempts);
-      return { allowed: true };
-    });
   }
 
   async reserveSubmission(
@@ -832,6 +881,8 @@ export class ContactState extends DurableObject<Env> {
     }
     const nextDigest = this.kv().get<number>("meta:nextDigestAt");
     if (typeof nextDigest === "number") consider(nextDigest);
+    const disposableNextRefreshAt = this.disposableSnapshot.nextRefreshAt();
+    if (disposableNextRefreshAt !== null) consider(disposableNextRefreshAt);
     for (const [, reservation] of this.kv().list<StoredReservation>({
       prefix: "reservation:",
     })) {
@@ -864,6 +915,11 @@ export class ContactState extends DurableObject<Env> {
       this.cleanupReservations(now);
     } catch {
       console.error("[contact-state] reservation cleanup pass failed");
+    }
+    try {
+      await this.ensureDisposableSnapshot(now);
+    } catch {
+      console.error("[contact-state] disposable snapshot refresh pass failed");
     }
     try {
       await this.processDueJobs(now);

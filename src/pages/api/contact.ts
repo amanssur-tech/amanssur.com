@@ -21,7 +21,6 @@ import {
   parseAndValidate,
   submissionFingerprint,
   parseDomain,
-  isDisposableDomainWithEnv,
   ContactValidationError,
 } from "@/lib/contact/schema";
 import {
@@ -192,8 +191,26 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const keySecret = env.STELLAR_HMAC_SECRET ?? "contact-key-fallback";
     const attemptKey = await hmacSHA256(keySecret, `contact-attempt:${ip}`);
     const rateKey = await hmacSHA256(keySecret, `contact-rate-limit:${ip}`);
-    const attempt = await contactState.admitAttempt(attemptKey);
+    const allowCsv = env.EMAIL_ALLOWLIST ?? "";
+    const allow = allowCsv
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+    const rawEmail = typeof data.email === "string" ? data.email.trim() : "";
+    const isAllowlisted =
+      allow.length > 0 && allow.includes(rawEmail.toLowerCase());
+    const rawDomain = isAllowlisted ? null : parseDomain(rawEmail);
+    // Shared attempt accounting and the throwaway-domain check share one DO
+    // call; the snapshot itself is stored inside ContactState.
+    const attempt = await contactState.admitAttempt(
+      attemptKey,
+      rawDomain ?? undefined,
+    );
     if (!attempt.allowed) {
+      if ("disposable" in attempt) {
+        telemetry.rateLimit = "disposable_blocked";
+        return finish(400, "invalid", formI18n.invalid);
+      }
       telemetry.rateLimit = "shared_attempt_limited";
       return rateLimited("rate_limited", attempt.retryAfter);
     }
@@ -228,27 +245,6 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const submissionId = requestedSubmissionId || crypto.randomUUID();
     const t1 = Date.now();
     let t2 = t1;
-
-    // Allowlist bypass: if EMAIL_ALLOWLIST contains this exact email, skip disposable checks
-    const allowCsv = env.EMAIL_ALLOWLIST ?? "";
-    const allow = allowCsv
-      .split(",")
-      .map((s) => s.trim().toLowerCase())
-      .filter(Boolean);
-    const isAllowlisted =
-      allow.length > 0 && allow.includes(parsedData.email.toLowerCase());
-
-    if (!isAllowlisted) {
-      const domain = parseDomain(parsedData.email);
-      if (!domain || isDisposableDomainWithEnv(domain, env)) {
-        if (!isProd) {
-          console.warn(
-            `[DISPOSABLE-EMAIL] Blocked submission from ${parsedData.email} (domain: ${domain || "n/a"}, ip: ${ip})`,
-          );
-        }
-        return finish(400, "invalid", formI18n.invalid);
-      }
-    }
 
     // Private blocklist rules are checked after validation and before
     // Turnstile or any delivery call, so blocked senders consume no quota.

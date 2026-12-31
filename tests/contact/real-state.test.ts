@@ -10,6 +10,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { buildContactStateExport } from "../../scripts/contact/export-state.mjs";
+import {
+  DISPOSABLE_REFRESH_INTERVAL_MS,
+  DISPOSABLE_RETRY_INTERVAL_MS,
+  DISPOSABLE_SOURCE_URL,
+} from "../../src/lib/antispam/disposable";
 
 const root = process.cwd();
 const repoRequire = createRequire(path.join(root, "package.json"));
@@ -58,6 +63,19 @@ let notificationHold: AutoReplyHold | null = null;
 let simulateLostRelayAck = false;
 let simulatedSent = new Map<string, string>();
 let simulatedSends = new Map<string, number>();
+let disposableFetchCount = 0;
+let disposableFetchMode: "ok" | "http500" | "invalid" = "ok";
+let disposableFetchBody: string | null = null;
+
+function syntheticDisposableSnapshot(count = 120): string {
+  return [
+    "mailinator.com",
+    ...Array.from(
+      { length: count },
+      (_, index) => `synthetic-${index}.example`,
+    ),
+  ].join("\n");
+}
 
 function deferred(): Deferred {
   let resolve: () => void = () => undefined;
@@ -69,6 +87,19 @@ function deferred(): Deferred {
 
 async function outboundService(request: Request): Promise<Response> {
   const url = new URL(request.url);
+  if (url.href === DISPOSABLE_SOURCE_URL) {
+    disposableFetchCount += 1;
+    if (disposableFetchMode === "http500") {
+      return new Response("snapshot source unavailable", { status: 500 });
+    }
+    if (disposableFetchMode === "invalid") {
+      return new Response("not a valid domain", { status: 200 });
+    }
+    return new Response(disposableFetchBody ?? syntheticDisposableSnapshot(), {
+      status: 200,
+      headers: { "content-type": "text/plain" },
+    });
+  }
   if (
     url.hostname === "challenges.cloudflare.com" &&
     url.pathname === "/turnstile/v0/siteverify"
@@ -255,6 +286,10 @@ export default {
               body.submissionId,
             ),
           );
+        case "admit-attempt":
+          return Response.json(await stub.admitAttempt(body.key, body.domain));
+        case "refresh-disposable":
+          return Response.json(await stub.refreshDisposableDomains());
         case "release":
           await stub.releaseSubmission(body.submissionId, body.leaseToken);
           return Response.json({ ok: true });
@@ -450,6 +485,9 @@ beforeEach(() => {
   simulateLostRelayAck = false;
   simulatedSent = new Map();
   simulatedSends = new Map();
+  disposableFetchCount = 0;
+  disposableFetchMode = "ok";
+  disposableFetchBody = null;
 });
 
 test("real Durable Object serializes concurrent reservations and accepted quota", async () => {
@@ -1202,4 +1240,206 @@ test("alarm reports first real relay failure once per message and retries silent
   );
   assert.equal(calls.length, 6);
   assert.equal(new Set(calls.map((c) => c.idempotencyKey)).size, 2);
+});
+
+type DisposableRefreshResult = {
+  ok: boolean;
+  count: number;
+  updatedAt: number | null;
+  nextRefreshAt: number;
+  error?: string;
+};
+
+type DisposableMeta = {
+  version: number;
+  source: string;
+  count: number;
+  updatedAt: number;
+  nextRefreshAt: number;
+  lastAttemptAt: number;
+  lastError: string | null;
+};
+
+async function readDisposableMeta(
+  instance: MiniflareInstance,
+): Promise<DisposableMeta> {
+  const entries = await readKv(instance, "disposable:meta");
+  assert.equal(entries.length, 1);
+  return entries[0]?.[1] as DisposableMeta;
+}
+
+test("real Durable Object provisions, refreshes, blocks and restores the disposable snapshot", async () => {
+  const persistence = path.join(workDir, "disposable-lifecycle");
+  let instance = await startWorker(workDir, workerFile, persistence);
+  try {
+    const initial = await rpc<DisposableRefreshResult>(
+      instance,
+      "refresh-disposable",
+    );
+    assert.equal(initial.ok, true);
+    assert.equal(initial.count, 121);
+    assert.equal(disposableFetchCount, 1);
+    const initialMeta = await readDisposableMeta(instance);
+    assert.equal(initialMeta.count, 121);
+    assert.equal(initialMeta.source, DISPOSABLE_SOURCE_URL);
+    assert.equal(initialMeta.lastError, null);
+    assert.equal(
+      initialMeta.nextRefreshAt - initialMeta.updatedAt,
+      DISPOSABLE_REFRESH_INTERVAL_MS,
+    );
+    const initialAlarm = await rpc<{ at: number | null }>(instance, "alarm-at");
+    assert.equal(initialAlarm.at, initialMeta.nextRefreshAt);
+
+    const blocked = await postRoute(instance, "203.0.113.240", {
+      submissionId: "snapshot-block-1",
+      email: "person@sub.mailinator.com",
+      message: "Synthetic disposable-domain block with stored snapshot.",
+    });
+    assert.equal(blocked.status, 400);
+    assert.equal(disposableFetchCount, 1);
+    assert.equal(
+      (await readKv(instance, "submission:snapshot-block-1")).length,
+      0,
+    );
+
+    disposableFetchBody = syntheticDisposableSnapshot(130);
+    const refreshed = await rpc<DisposableRefreshResult>(
+      instance,
+      "refresh-disposable",
+    );
+    assert.equal(refreshed.ok, true);
+    assert.equal(refreshed.count, 131);
+    assert.equal(disposableFetchCount, 2);
+    const refreshedMeta = await readDisposableMeta(instance);
+    assert.equal(refreshedMeta.count, 131);
+    assert.equal(refreshedMeta.updatedAt, refreshed.updatedAt);
+    assert.equal(
+      refreshedMeta.nextRefreshAt - refreshedMeta.updatedAt,
+      DISPOSABLE_REFRESH_INTERVAL_MS,
+    );
+    const storedDomains = (
+      await readKv(instance, "disposable:domains")
+    )[0]?.[1];
+    assert.ok(
+      typeof storedDomains === "string" &&
+        storedDomains.includes("synthetic-129.example"),
+    );
+
+    await instance.dispose();
+    instance = await startWorker(workDir, workerFile, persistence);
+    disposableFetchCount = 0;
+    const blockedAfterRestart = await postRoute(instance, "203.0.113.241", {
+      submissionId: "snapshot-block-restart-1",
+      email: "person@sub.mailinator.com",
+      message: "Synthetic disposable-domain block after restart.",
+    });
+    assert.equal(blockedAfterRestart.status, 400);
+    assert.equal(disposableFetchCount, 0);
+    assert.equal(
+      (await readKv(instance, "submission:snapshot-block-restart-1")).length,
+      0,
+    );
+  } finally {
+    await instance.dispose();
+  }
+});
+
+test("real Durable Object alarm provisions, preserves on failure, retries and recovers", async () => {
+  disposableFetchBody = syntheticDisposableSnapshot(120);
+  const persistence = path.join(workDir, "disposable-alarm");
+  let instance = await startWorker(workDir, workerFile, persistence);
+  try {
+    await rpc(instance, "run-alarm");
+    assert.equal(disposableFetchCount, 1);
+    const initialMeta = await readDisposableMeta(instance);
+    assert.equal(initialMeta.count, 121);
+    const initialDomains = (
+      await readKv(instance, "disposable:domains")
+    )[0]?.[1];
+    assert.ok(typeof initialDomains === "string");
+
+    disposableFetchMode = "http500";
+    await seed(instance, [
+      [
+        "disposable:meta",
+        {
+          ...initialMeta,
+          nextRefreshAt: Date.now() - 1_000,
+        },
+      ],
+      ["meta:nextDigestAt", Date.now() + 100 * DAY_MS],
+    ]);
+    await rpc(instance, "run-alarm");
+    assert.equal(disposableFetchCount, 4);
+    const failedMeta = await readDisposableMeta(instance);
+    assert.equal(failedMeta.count, 121);
+    assert.match(failedMeta.lastError ?? "", /500/);
+    assert.equal(
+      failedMeta.nextRefreshAt - failedMeta.lastAttemptAt,
+      DISPOSABLE_RETRY_INTERVAL_MS,
+    );
+    assert.equal(
+      (await readKv(instance, "disposable:domains"))[0]?.[1],
+      initialDomains,
+    );
+    const retryAlarm = await rpc<{ at: number | null }>(instance, "alarm-at");
+    assert.equal(retryAlarm.at, failedMeta.nextRefreshAt);
+
+    const preserved = await rpc<{
+      allowed: boolean;
+      disposable?: boolean;
+      retryAfter?: number;
+    }>(instance, "admit-attempt", {
+      key: "snapshot-preserved-check",
+      domain: "mailinator.com",
+    });
+    assert.deepEqual(preserved, { allowed: false, disposable: true });
+    assert.equal(disposableFetchCount, 4);
+
+    disposableFetchMode = "ok";
+    await seed(instance, [
+      [
+        "disposable:meta",
+        {
+          ...failedMeta,
+          nextRefreshAt: Date.now() - 1_000,
+        },
+      ],
+    ]);
+    await rpc(instance, "run-alarm");
+    assert.equal(disposableFetchCount, 5);
+    const recoveredMeta = await readDisposableMeta(instance);
+    assert.equal(recoveredMeta.count, 121);
+    assert.equal(recoveredMeta.lastError, null);
+    assert.equal(
+      recoveredMeta.nextRefreshAt - recoveredMeta.updatedAt,
+      DISPOSABLE_REFRESH_INTERVAL_MS,
+    );
+
+    await rpc(instance, "set-kv", {
+      key: "disposable:domains",
+      value: "not a valid stored snapshot",
+    });
+    await instance.dispose();
+    instance = await startWorker(workDir, workerFile, persistence);
+    disposableFetchCount = 0;
+    disposableFetchBody = syntheticDisposableSnapshot(130);
+    const recovered = await rpc<DisposableRefreshResult>(
+      instance,
+      "refresh-disposable",
+    );
+    assert.equal(recovered.ok, true);
+    assert.equal(recovered.count, 131);
+    assert.equal(disposableFetchCount, 1);
+    const recoveredAfterCorruption = await readDisposableMeta(instance);
+    assert.equal(recoveredAfterCorruption.count, 131);
+    assert.equal(recoveredAfterCorruption.lastError, null);
+    const validDomains = (await readKv(instance, "disposable:domains"))[0]?.[1];
+    assert.ok(
+      typeof validDomains === "string" &&
+        validDomains.includes("synthetic-129.example"),
+    );
+  } finally {
+    await instance.dispose();
+  }
 });

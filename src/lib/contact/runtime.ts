@@ -51,7 +51,17 @@ export type ContactStateJobInput = {
 };
 
 export type ContactStateAttemptResult =
-  { allowed: true } | { allowed: false; retryAfter: number };
+  | { allowed: true }
+  | { allowed: false; retryAfter: number }
+  | { allowed: false; disposable: true };
+
+export type ContactStateDisposableRefreshResult = {
+  ok: boolean;
+  count: number;
+  updatedAt: number | null;
+  nextRefreshAt: number;
+  error?: string;
+};
 
 export type ContactStateReserveResult =
   | { status: "allowed"; leaseToken?: string }
@@ -61,7 +71,11 @@ export type ContactStateReserveResult =
   | { status: "limited"; retryAfter: number };
 
 export type ContactStateRpc = {
-  admitAttempt(key: string): Promise<ContactStateAttemptResult>;
+  admitAttempt(
+    key: string,
+    disposableDomain?: string,
+  ): Promise<ContactStateAttemptResult>;
+  refreshDisposableDomains(): Promise<ContactStateDisposableRefreshResult>;
   reserveSubmission(
     key: string,
     fingerprint: string,

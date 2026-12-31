@@ -89,5 +89,3 @@ project-tree.md
 src/content/test-*.md
 src/pages/test-*.astro
 src/wrappers/Test-*.svelte
-
-/src/lib/antispam/disposable-domains.ts

@@ -253,3 +253,29 @@ test("blocklist tooling uses the tracked private-folder commands", () => {
   );
   assert.ok(existsSync(path.resolve("scripts/contact/blocklist.mjs")));
 });
+
+test("disposable snapshot management is not part of build, test or CI setup", () => {
+  const pkg = JSON.parse(
+    readFileSync(path.resolve("package.json"), "utf8"),
+  ) as { scripts?: Record<string, string> };
+  assert.equal(pkg.scripts?.build, "astro build");
+  assert.equal(pkg.scripts?.["disposable:update"], undefined);
+  assert.equal(
+    existsSync(path.resolve("scripts/contact/update-disposable-domains.mjs")),
+    false,
+  );
+  assert.equal(
+    existsSync(path.resolve("src/lib/antispam/disposable-domains.ts")),
+    false,
+  );
+  assert.ok(
+    !readFileSync(path.resolve(".github/workflows/ci.yml"), "utf8").includes(
+      "disposable:update",
+    ),
+  );
+  assert.ok(
+    !readFileSync(path.resolve(".gitignore"), "utf8").includes(
+      "disposable-domains",
+    ),
+  );
+});

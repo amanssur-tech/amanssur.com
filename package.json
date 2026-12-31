@@ -9,7 +9,7 @@
   "scripts": {
     "disable:toolbar": "astro preferences disable devToolbar",
     "dev": "astro dev",
-    "build": "pnpm disposable:update && astro build",
+    "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
     "deploy": "pnpm build && wrangler deploy -c dist/server/wrangler.json",
@@ -20,7 +20,6 @@
     "fix:cv-pdf": "python3 scripts/cv/fix-cv-pdf.py",
     "blocklist": "node scripts/contact/blocklist.mjs",
     "blocklist:push": "node scripts/contact/blocklist.mjs --push",
-    "disposable:update": "node scripts/contact/update-disposable-domains.mjs",
     "export:contact-state": "node scripts/contact/export-state.mjs",
     "lint": "eslint . --max-warnings=0",
     "tsc": "tsc --noEmit",

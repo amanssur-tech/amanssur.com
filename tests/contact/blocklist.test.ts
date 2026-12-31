@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isDisposableDomain } from "../../src/lib/antispam/disposable";
-import { isDisposableDomainWithEnv } from "../../src/lib/contact/schema";
+import {
+  isDisposableDomain,
+  isDisposableDomainWithExtra,
+} from "../../src/lib/antispam/disposable";
 import {
   isBlockedSubmission,
   parseBlocklist,
@@ -206,15 +208,29 @@ test("legacy website rules merge into the single domain bucket", () => {
   );
 });
 
+test("DISPOSABLE_EXTRA remains an optional private route override", async () => {
+  const fake = setWorkerEnv({ DISPOSABLE_EXTRA: "blocked.example" });
+  routeFetch();
+  const response = await postContact("203.0.113.43", {
+    email: "person@sub.blocked.example",
+  });
+  assert.equal(response.status, 400);
+  assert.equal(getCalls().length, 0);
+  assert.equal(submissionKeys(fake).length, 0);
+});
+
 test("disposable snapshot blocks subdomains while EMAIL_ALLOWLIST overrides it before manual rules", async () => {
-  assert.equal(isDisposableDomain("mailinator.com"), true);
-  assert.equal(isDisposableDomain("mail.mailinator.com"), true);
-  assert.equal(isDisposableDomain("example.com"), false);
-  assert.equal(isDisposableDomain("mailinator.com.evil.example"), false);
+  const rules = new Set(["mailinator.com"]);
+  assert.equal(isDisposableDomain("mailinator.com", rules), true);
+  assert.equal(isDisposableDomain("mail.mailinator.com", rules), true);
+  assert.equal(isDisposableDomain("example.com", rules), false);
+  assert.equal(isDisposableDomain("mailinator.com.evil.example", rules), false);
   assert.equal(
-    isDisposableDomainWithEnv("sub.blocked.example", {
-      DISPOSABLE_EXTRA: "blocked.example",
-    }),
+    isDisposableDomainWithExtra(
+      "sub.blocked.example",
+      new Set(),
+      "blocked.example",
+    ),
     true,
   );
 

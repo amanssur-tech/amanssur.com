@@ -104,7 +104,6 @@ OUT="project_contents.txt"
     ! -name ".*" \
     ! -name "package-lock.json" \
     ! -name "pnpm-lock.yaml" \
-    ! -name "disposable-domains.ts" \
     ! -name "*.svg" \
     ! -name "*.jpg" \
     ! -name "*.webp" \

@@ -23,8 +23,22 @@ function clone<T>(value: T): T {
 
 export function createFakeContactState(
   env: Record<string, string>,
+  options: { seedDisposableSnapshot?: boolean } = {},
 ): FakeContactState {
   const kvMap = new Map<string, unknown>();
+  if (options.seedDisposableSnapshot !== false) {
+    const now = Date.now();
+    kvMap.set("disposable:domains", "mailinator.com\nmaildrop.cc");
+    kvMap.set("disposable:meta", {
+      version: 1,
+      source: "https://example.invalid/test-snapshot",
+      count: 2,
+      updatedAt: now,
+      nextRefreshAt: now + 365 * 24 * 60 * 60 * 1_000,
+      lastAttemptAt: now,
+      lastError: null,
+    });
+  }
   const kv = {
     get<T = unknown>(key: string): T | undefined {
       return clone(kvMap.get(key)) as T | undefined;
@@ -67,7 +81,9 @@ export function createFakeContactState(
 
   const state = new ContactState({ storage } as never, { ...env } as never);
   const rpc: ContactStateRpc = {
-    admitAttempt: (key: string) => state.admitAttempt(key),
+    admitAttempt: (key: string, disposableDomain?: string) =>
+      state.admitAttempt(key, disposableDomain),
+    refreshDisposableDomains: () => state.refreshDisposableDomains(),
     reserveSubmission: (
       key: string,
       fingerprint: string,

@@ -77,10 +77,7 @@ Use the Node.js and pnpm versions declared by the repository, then install depen
 
 ```sh
 pnpm install
-pnpm disposable:update
 ```
-
-`pnpm disposable:update` generates the ignored disposable-domain snapshot that type checks, tests and local development need before the first build.
 
 Common commands:
 

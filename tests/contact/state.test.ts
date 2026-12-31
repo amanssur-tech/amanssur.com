@@ -12,12 +12,18 @@ import {
   advanceTime,
   digestCalls,
   digestRecord,
+  getCalls,
   installContactHarness,
   jobs,
   mockFetch,
   slackText,
   submissionKeys,
 } from "./test-harness";
+import {
+  DISPOSABLE_REFRESH_INTERVAL_MS,
+  DISPOSABLE_RETRY_INTERVAL_MS,
+  DISPOSABLE_SOURCE_URL,
+} from "../../src/lib/antispam/disposable";
 
 installContactHarness();
 
@@ -391,4 +397,111 @@ test("failed overflow post keeps unsent records for the next alarm", async () =>
   const texts = digestCalls().map(slackText);
   assert.equal(texts[1], texts[2]);
   assert.match(texts[2] ?? "", /Retry item 40\./);
+});
+
+function disposableBody(count = 120): string {
+  return [
+    "mailinator.com",
+    ...Array.from({ length: count }, (_, index) => `snapshot-${index}.example`),
+  ].join("\n");
+}
+
+test("ContactState provisions disposable domains once and schedules its refresh", async () => {
+  const fake = createFakeContactState(
+    { ...BASE_ENV },
+    { seedDisposableSnapshot: false },
+  );
+  mockFetch(() => new Response(disposableBody(), { status: 200 }));
+  const blocked = await fake.state.admitAttempt(
+    "provision-1",
+    "sub.mailinator.com",
+  );
+  assert.deepEqual(blocked, { allowed: false, disposable: true });
+  assert.equal(
+    (await fake.state.admitAttempt("provision-2", "example.org")).allowed,
+    true,
+  );
+  const calls = getCalls();
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0]?.url, DISPOSABLE_SOURCE_URL);
+  const meta = fake.kv.get("disposable:meta") as {
+    count: number;
+    updatedAt: number;
+    nextRefreshAt: number;
+    lastError: string | null;
+  };
+  assert.equal(meta.count, 121);
+  assert.equal(meta.lastError, null);
+  assert.equal(
+    meta.nextRefreshAt - meta.updatedAt,
+    DISPOSABLE_REFRESH_INTERVAL_MS,
+  );
+  assert.equal(fake.alarmAt(), meta.nextRefreshAt);
+});
+
+test("failed disposable refreshes preserve the last valid snapshot and retry after a day", async () => {
+  const fake = createFakeContactState({ ...BASE_ENV });
+  const meta = fake.kv.get("disposable:meta") as Record<string, unknown>;
+  fake.kv.set("disposable:meta", {
+    ...meta,
+    nextRefreshAt: Date.now() - 1,
+  });
+  mockFetch(() => new Response("snapshot down", { status: 503 }));
+  const blocked = await fake.state.admitAttempt("preserve-1", "mailinator.com");
+  assert.deepEqual(blocked, { allowed: false, disposable: true });
+  assert.equal(getCalls().length, 3);
+  assert.equal(
+    fake.kv.get("disposable:domains"),
+    "mailinator.com\nmaildrop.cc",
+  );
+  const failed = fake.kv.get("disposable:meta") as {
+    count: number;
+    lastError: string | null;
+    lastAttemptAt: number;
+    nextRefreshAt: number;
+  };
+  assert.equal(failed.count, 2);
+  assert.match(failed.lastError ?? "", /503/);
+  assert.equal(
+    failed.nextRefreshAt - failed.lastAttemptAt,
+    DISPOSABLE_RETRY_INTERVAL_MS,
+  );
+
+  mockFetch(() => new Response(disposableBody(), { status: 200 }));
+  advanceTime(DISPOSABLE_RETRY_INTERVAL_MS + 1);
+  await fake.state.alarm();
+  const refreshed = fake.kv.get("disposable:meta") as {
+    count: number;
+    lastError: string | null;
+    nextRefreshAt: number;
+  };
+  assert.equal(refreshed.count, 121);
+  assert.equal(refreshed.lastError, null);
+  assert.ok(refreshed.nextRefreshAt > Date.now());
+});
+
+test("manual disposal refresh bypasses the schedule and admits no shared rate limit", async () => {
+  const fake = createFakeContactState({ ...BASE_ENV });
+  mockFetch(() => new Response(disposableBody(), { status: 200 }));
+  const result = await fake.state.refreshDisposableDomains();
+  assert.equal(result.ok, true);
+  assert.equal(result.count, 121);
+  assert.equal(
+    result.updatedAt,
+    result.nextRefreshAt - DISPOSABLE_REFRESH_INTERVAL_MS,
+  );
+  assert.ok(result.updatedAt <= Date.now());
+  assert.equal(
+    result.nextRefreshAt - result.updatedAt,
+    DISPOSABLE_REFRESH_INTERVAL_MS,
+  );
+  for (let i = 0; i < 5; i += 1) {
+    assert.equal(
+      (await fake.state.admitAttempt("rate-limit", "example.org")).allowed,
+      true,
+    );
+  }
+  const limited = await fake.state.admitAttempt("rate-limit", "example.org");
+  assert.equal(limited.allowed, false);
+  assert.ok("retryAfter" in limited && limited.retryAfter > 0);
 });

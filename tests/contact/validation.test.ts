@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { isDisposableDomainWithExtra } from "../../src/lib/antispam/disposable";
 import {
-  isDisposableDomainWithEnv,
   parseAndValidate,
   submissionFingerprint,
 } from "../../src/lib/contact/schema";
@@ -51,11 +51,13 @@ test("phone normalization accepts common international separators", () => {
 });
 
 test("optional disposable-domain lookup does not warn", () => {
-  assert.equal(isDisposableDomainWithEnv("example.com", {}), false);
+  assert.equal(isDisposableDomainWithExtra("example.com", new Set()), false);
   assert.equal(
-    isDisposableDomainWithEnv("blocked.example", {
-      DISPOSABLE_EXTRA: "blocked.example",
-    }),
+    isDisposableDomainWithExtra(
+      "sub.blocked.example",
+      new Set(),
+      "blocked.example",
+    ),
     true,
   );
   assert.ok(

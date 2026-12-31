@@ -1,7 +1,6 @@
 // Contact validation, email-domain policy and submission fingerprinting.
 
 import { z } from "zod";
-import { isDisposableDomain } from "@/lib/antispam/disposable";
 import type { ContactFormSubmission } from "@/lib/mail/types";
 import { LANGUAGE_CODES, type Lang } from "@/lib/i18n/locale";
 import { normalizePhone, normalizeWebsite } from "@/lib/contact/transform";
@@ -29,39 +28,6 @@ export class ContactValidationError extends Error {
 export function parseDomain(addr: string): string | null {
   const match = /@([^@>\s]+)$/.exec(String(addr).trim());
   return match?.[1]?.toLowerCase() ?? null;
-}
-
-/** Allow list / block list logic can be extended later. For now: reject disposable domains. */
-export function isDisposableDomainWithEnv(
-  domain: string,
-  runtimeEnv?: Record<string, string>,
-): boolean {
-  if (!domain) return false;
-  // Base disposable snapshot, including subdomains of listed domains.
-  if (isDisposableDomain(domain)) return true;
-  // Optional extra comma-separated list from env (e.g., "yopmail.com,trashmail.com")
-  const extra = runtimeEnv?.DISPOSABLE_EXTRA;
-  if (!extra) return false;
-  const set = new Set(
-    extra
-      .split(",")
-      .map((s) => s.trim().toLowerCase().replace(/\.+$/, ""))
-      .filter(Boolean),
-  );
-  let host = domain.trim().toLowerCase().replace(/\.+$/, "");
-  while (host.includes(".")) {
-    if (set.has(host)) return true;
-    host = host.slice(host.indexOf(".") + 1);
-  }
-  return false;
-}
-
-/** True when the address parses and its domain is not on the disposable list. */
-export function isAllowedEmail(email: string): boolean {
-  const domain = parseDomain(email);
-  if (!domain) return false;
-  if (isDisposableDomainWithEnv(domain)) return false;
-  return true;
 }
 
 function collapseWhitespace(value: string | undefined): string {
