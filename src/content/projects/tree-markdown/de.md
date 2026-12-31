@@ -14,6 +14,8 @@ Der HTML-Renderer macht aus Ordnern native `<details>`- und `<summary>`-Elemente
 
 Das CLI bedient Pandoc: `tmd notes.md --to pdf -o notes.pdf` bereitet die Datei auf, legt zwei Stylesheets an und übergibt das Ergebnis an Pandoc und WeasyPrint.
 
+<figure class="diagram"><a href="/images/projects/tree-markdown/architecture.svg"><img class="adapts" src="/images/projects/tree-markdown/architecture.svg" alt="Architekturdiagramm: Ein umzäunter tree-Block geht in den Parser und ergibt einen AST; getrennte Renderer machen daraus natives einklappbares HTML, Mermaid, Klartext und eine PDF-Pipeline mit Pandoc/WeasyPrint." /></a><figcaption>Einmal parsen: Ein AST versorgt jeden Renderer, von einklappbarem HTML bis PDF.</figcaption></figure>
+
 <a href="/images/projects/tree-markdown/render.webp"><img src="/images/projects/tree-markdown/render.webp" alt="Ein gerenderter Baum: Ordner in Blau mit Aufklapp-Pfeilen, Dateien darunter, gestrichelte Einrückungslinien" /></a>
 
 _Der Parser stellt seinen eigenen Quellbaum dar. Ordner sind `<details>`-Elemente: Sie öffnen und schließen sich ohne JavaScript._

@@ -46,6 +46,14 @@ export default {
       live: "Launch live demo",
       repo: "View source on GitHub",
       back: "← Back to all projects",
+      summary: "Executive summary",
+      challenge: "Challenge",
+      role: "Role",
+      solution: "Solution",
+      outcome: "Outcome",
+      related: "Related work",
+      relatedProjects: "More projects",
+      relatedArticles: "Related article",
     },
   },
   articles: {
@@ -158,6 +166,10 @@ export default {
     cv: { name: "CV", href: "/cv" },
   },
   cv: {
+    metaTitle: "CV | Amanullah Manssur",
+    metaDescription:
+      "CV of Amanullah Manssur: experience in solutions engineering, enterprise SaaS, technical consulting, systems integration and automation.",
+    readingView: "Reading view",
     photoUnselected: "Include Photo",
     photoSelected: "Photo Included",
     download: "Download CV (PDF)",
@@ -189,6 +201,7 @@ export default {
     viewProject: "View project",
     imagePreview: "preview",
     heroImage: "hero",
+    skipToContent: "Skip to main content",
   },
   seo: {
     home: "Home",

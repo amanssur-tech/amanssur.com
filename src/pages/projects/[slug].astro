@@ -7,6 +7,8 @@ import { SIZES } from '../../lib/responsive';
 import { translations } from '../../lib/i18n';
 import { getCollection } from 'astro:content';
 import { getProjectMeta, projectEntriesFor } from '../../lib/content/projects';
+import { articleKey } from '../../lib/content/articles';
+import { relatedArticleSummary } from '../../lib/summaries';
 import type { Lang } from '../../lib/i18n';
 import ImageLightbox from '../../components/ui/ImageLightbox.astro';
 
@@ -42,6 +44,16 @@ const localizedTitle = meta.copy[lang].title;
 const localizedDescription = meta.copy[lang].description;
 const workMeta = translations[lang].work;
 const metaTitle = `${localizedTitle} | ${workMeta.metaTitle}`;
+const relatedProjectSlugs = meta.related?.projects ?? [];
+const relatedArticleSlugs = meta.related?.articles ?? [];
+const relatedArticles = relatedArticleSlugs.length
+  ? (await getCollection('articles'))
+      .filter(
+        (entry) =>
+          entry.data.published && relatedArticleSlugs.includes(articleKey(entry)),
+      )
+      .map(relatedArticleSummary)
+  : [];
 ---
 <BaseLayout
   lang={lang}
@@ -52,6 +64,13 @@ const metaTitle = `${localizedTitle} | ${workMeta.metaTitle}`;
   ogImage={meta.heroImage}
   ogImageAlt={localizedTitle}
 >
-  <ProjectDetailRoot client:load lang={lang} projectMeta={meta} {bodyHtmlByLang} />
+  <ProjectDetailRoot
+    client:load
+    lang={lang}
+    projectMeta={meta}
+    {bodyHtmlByLang}
+    {relatedProjectSlugs}
+    {relatedArticles}
+  />
   <ImageLightbox />
 </BaseLayout>

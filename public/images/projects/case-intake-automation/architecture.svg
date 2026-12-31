@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 320" width="100%" role="img" aria-labelledby="title desc">
+  <title id="title">Case intake and follow-up architecture</title>
+  <desc id="desc">A private intake form feeds an n8n intake workflow that applies routing rules and writes a case to Google Sheets and a card to Slack. A separate daily n8n workflow reads open cases and sends reminders or escalations to Slack.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10Z" class="arrowhead"/>
+    </marker>
+  </defs>
+  <style>
+    .font { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .canvas { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #b3c2d0; stroke-width: 1; }
+    .box-muted { fill: #f1f5f9; stroke: #b3c2d0; stroke-width: 1; }
+    .box-accent { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1; }
+    .title { fill: #243548; font-size: 13px; font-weight: 600; }
+    .sub { fill: #526578; font-size: 10px; }
+    .arrow { fill: none; stroke: #60768a; stroke-width: 1.5; marker-end: url(#arrow); }
+    .arrowhead { fill: #60768a; }
+    @media (prefers-color-scheme: dark) {
+      .canvas { fill: #1b1b1b; }
+      .box { fill: #1f2226; stroke: #64748b; }
+      .box-muted { fill: #25272a; stroke: #64748b; }
+      .box-accent { fill: #1f2937; stroke: #60a5fa; }
+      .title { fill: #e8e9ea; }
+      .sub { fill: #8da5bd; }
+      .arrow { stroke: #8da5bd; }
+      .arrowhead { fill: #8da5bd; }
+    }
+  </style>
+  <rect class="canvas" width="560" height="320" rx="6"/>
+  <g class="font" text-anchor="middle">
+    <rect class="box" x="14" y="24" width="120" height="62" rx="8"/>
+    <text class="title" x="74" y="47">Private</text>
+    <text class="title" x="74" y="63">intake form</text>
+    <text class="sub" x="74" y="78">one consistent shape</text>
+
+    <rect class="box" x="164" y="24" width="142" height="62" rx="8"/>
+    <text class="title" x="235" y="47">n8n intake</text>
+    <text class="title" x="235" y="63">workflow</text>
+    <text class="sub" x="235" y="78">normalise + classify</text>
+
+    <rect class="box-accent" x="340" y="24" width="206" height="62" rx="8"/>
+    <text class="title" x="443" y="47">Routing rules</text>
+    <text class="sub" x="443" y="64">category · priority · owner</text>
+    <text class="sub" x="443" y="77">one written reason</text>
+
+    <path class="arrow" d="M134 55 H160"/>
+    <path class="arrow" d="M306 55 H336"/>
+    <path class="arrow" d="M400 86 V116 H235 V142"/>
+    <text class="sub" x="300" y="109">writes</text>
+    <path class="arrow" d="M443 86 V142"/>
+    <text class="sub" x="452" y="116">posts</text>
+
+    <rect class="box-muted" x="164" y="146" width="142" height="58" rx="8"/>
+    <text class="title" x="235" y="170">Google Sheets</text>
+    <text class="sub" x="235" y="188">one case row</text>
+
+    <rect class="box" x="340" y="146" width="206" height="58" rx="8"/>
+    <text class="title" x="443" y="170">Slack card</text>
+    <text class="sub" x="443" y="188">owner · priority · status · reason</text>
+
+    <rect class="box" x="14" y="244" width="200" height="56" rx="8"/>
+    <text class="title" x="114" y="268">Daily n8n follow-up</text>
+    <text class="sub" x="114" y="286">reads open cases, applies cooldown</text>
+
+    <rect class="box" x="340" y="244" width="206" height="56" rx="8"/>
+    <text class="title" x="443" y="268">Slack reminder / escalation</text>
+    <text class="sub" x="443" y="286">one nudge, then hand back</text>
+
+    <path class="arrow" d="M114 244 V226 H235 V208"/>
+    <text class="sub" x="142" y="220">reads + updates cases</text>
+    <path class="arrow" d="M214 272 H336"/>
+    <text class="sub" x="278" y="264">follows up</text>
+  </g>
+</svg>

@@ -24,6 +24,8 @@ tmd notes.md --to pdf -o notes.pdf
 
 ابزار `tmd` ابتدا محتوای فایل را آماده می‌کند و دو فایل CSS را برای تنظیم ظاهر سند به کار می‌برد. سپس با استفاده از Pandoc و WeasyPrint فایل `notes.pdf` را می‌سازد.
 
+<figure class="diagram"><a href="/images/projects/tree-markdown/architecture.svg"><img class="adapts" src="/images/projects/tree-markdown/architecture.svg" alt="نمودار معماری: یک بلوک درختی وارد پارسر می‌شود و یک AST می‌سازد؛ رندرکننده‌های جداگانه همان AST را به HTML بازشوندهٔ بومی، Mermaid، متن ساده و مسیر PDF با Pandoc و WeasyPrint تبدیل می‌کنند." /></a><figcaption>یک بار تجزیه، یک AST: همهٔ رندرکننده‌ها از HTML بازشونده تا PDF از همین ساختار استفاده می‌کنند.</figcaption></figure>
+
 <a href="/images/projects/tree-markdown/render.webp"><img src="/images/projects/tree-markdown/render.webp" alt="ساختار پروژه با فولدرهای آبی، علامت باز و بسته کردن هر فولدر و خط‌های نقطه‌چین که جای فایل‌ها را در هر سطح نشان می‌دهند" /></a>
 
 _برای این نمونه، فهرست فایل‌ها و فولدرهای خود پروژه را به برنامه دادم. در نسخهٔ HTML می‌توان هر فولدر را جداگانه باز و بسته کرد._

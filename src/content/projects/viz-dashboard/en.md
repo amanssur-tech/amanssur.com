@@ -26,6 +26,8 @@ D3 draws, React owns the page. The seam is one hook, `useD3`, which takes a rend
 
 Underneath sit nine renderers in `src/charts`, each a plain function that takes a container and data and owns its SVG. A new chart is a renderer plus a route. The build splits D3 into its own chunk, so the landing page never downloads the charting code.
 
+<figure class="diagram"><a href="/images/projects/viz-dashboard/architecture.svg"><img class="adapts" src="/images/projects/viz-dashboard/architecture.svg" alt="Architecture diagram: a React route renders the case-study shell, calls the useD3 hook, and passes the container and data to one of nine D3 renderers that owns the SVG; bundled JSON datasets feed the renderer." /></a><figcaption>React owns the page and its lifecycle; one D3 renderer owns each SVG.</figcaption></figure>
+
 ## Decisions and tradeoffs
 
 **A hand-written hook instead of a chart library.** Recharts or visx would remove the lifecycle work and put their API between me and the SVG — and the SVG is what this project exists to show. The cost is real: I own cleanup, resize and that delay.

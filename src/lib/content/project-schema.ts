@@ -2,10 +2,18 @@ import { z } from "zod";
 
 import { projectMeta } from "../../content/projects/metadata";
 
+const Summary = z.object({
+  challenge: z.string().min(1),
+  role: z.string().min(1),
+  solution: z.string().min(1),
+  outcome: z.string().min(1),
+});
+
 const Copy = z.object({
   title: z.string(),
   description: z.string(),
   features: z.array(z.string()),
+  summary: Summary,
 });
 
 const Project = z.object({
@@ -19,6 +27,12 @@ const Project = z.object({
   hideLiveUrl: z.boolean().optional(),
   hideRepoUrl: z.boolean().optional(),
   published: z.boolean(),
+  related: z
+    .object({
+      projects: z.array(z.string()).optional(),
+      articles: z.array(z.string()).optional(),
+    })
+    .optional(),
   copy: z.object({
     en: Copy,
     de: Copy,

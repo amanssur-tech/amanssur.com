@@ -46,6 +46,14 @@ export default {
       live: "اجرای نسخهٔ نمایشی",
       repo: "مشاهدهٔ کد منبع در GitHub",
       back: "→ بازگشت به همهٔ پروژه‌ها",
+      summary: "خلاصهٔ اجرایی",
+      challenge: "چالش",
+      role: "نقش",
+      solution: "راه‌حل",
+      outcome: "نتیجه",
+      related: "کارهای مرتبط",
+      relatedProjects: "پروژه‌های دیگر",
+      relatedArticles: "مقالهٔ مرتبط",
     },
   },
   articles: {
@@ -158,6 +166,10 @@ export default {
     cv: { name: "سی‌وی", href: "/cv" },
   },
   cv: {
+    metaTitle: "سوابق حرفه‌ای | امان‌الله منصور",
+    metaDescription:
+      "سوابق حرفه‌ای امان‌الله منصور: تجربه در انجنیری راه‌حل‌ها، خدمات نرم‌افزاری سازمانی (SaaS)، مشاورهٔ تخنیکی، یکپارچه‌سازی سیستم‌ها و خودکارسازی.",
+    readingView: "نمای مطالعه",
     photoUnselected: "افزودن عکس",
     photoSelected: "همراه با عکس",
     download: "دانلود سی‌وی (PDF)",
@@ -189,6 +201,7 @@ export default {
     viewProject: "مشاهدهٔ پروژه",
     imagePreview: "پیش‌نمایش",
     heroImage: "تصویر اصلی",
+    skipToContent: "رفتن به محتوای اصلی",
   },
   seo: {
     home: "خانه",

@@ -10,23 +10,15 @@ const SITE_URL = "https://amanssur.com";
 type SitemapEntry = {
   path: string;
   lastmod?: string;
-  changefreq?: string;
-  priority?: string;
 };
 
-// Section indexes keep their publishing cadence; no lastmod is emitted for
-// pages without a reliable content date.
+// No lastmod is emitted for pages without a reliable content date.
 const STATIC_ENTRIES: SitemapEntry[] = [
-  { path: "/", changefreq: "weekly", priority: "1.0" },
-  { path: "/cv", changefreq: "monthly", priority: "0.3" },
-  { path: "/projects", changefreq: "weekly", priority: "0.8" },
-  { path: "/articles", changefreq: "monthly", priority: "0.8" },
+  { path: "/" },
+  { path: "/cv" },
+  { path: "/projects" },
+  { path: "/articles" },
 ];
-
-const CONTENT_DEFAULTS = {
-  changefreq: "monthly",
-  priority: "0.7",
-};
 
 const formatDate = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -54,9 +46,6 @@ const renderEntry = (entry: SitemapEntry) => {
     `    <loc>${escapeXml(`${SITE_URL}${entry.path}`)}</loc>`,
   ];
   if (entry.lastmod) lines.push(`    <lastmod>${entry.lastmod}</lastmod>`);
-  if (entry.changefreq)
-    lines.push(`    <changefreq>${entry.changefreq}</changefreq>`);
-  if (entry.priority) lines.push(`    <priority>${entry.priority}</priority>`);
   lines.push("  </url>");
   return lines.join("\n");
 };
@@ -70,11 +59,9 @@ export const GET: APIRoute = async () => {
     ...articles.map((entry) => ({
       path: `/articles/${articleKey(entry)}`,
       lastmod: formatDate(entry.data.updatedAt ?? entry.data.publishedAt),
-      ...CONTENT_DEFAULTS,
     })),
     ...projects.map((entry) => ({
       path: `/projects/${projectSlug(entry)}`,
-      ...CONTENT_DEFAULTS,
     })),
   ];
 

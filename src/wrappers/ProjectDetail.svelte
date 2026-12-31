@@ -1,12 +1,16 @@
 <script lang="ts">
   import { getProps, type Lang } from '../lib/i18n';
   import type { ProjectMeta } from '../content/projects/metadata';
+  import { getProjectMeta } from '../lib/content/projects';
+  import type { RelatedArticleSummary } from '../lib/summaries';
   import { SIZES, dimensionsFor, srcsetFor } from '../lib/responsive';
   import SectionNavigator from '../components/ui/SectionNavigator.svelte';
   import { getLanguageStore } from '../lib/i18n/lang-context';
 
   export let projectMeta: ProjectMeta | undefined = undefined;
   export let bodyHtmlByLang: Record<Lang, string> = { en: '', de: '', 'fa-AF': '' };
+  export let relatedProjectSlugs: string[] = [];
+  export let relatedArticles: RelatedArticleSummary[] = [];
 
   const lang = getLanguageStore();
   let workCopy = getProps('en', 'work');
@@ -20,6 +24,13 @@
   $: title = entryMeta ? entryMeta.copy[$lang].title : '';
   $: description = entryMeta ? entryMeta.copy[$lang].description : '';
   $: features = entryMeta ? entryMeta.copy[$lang].features : [];
+  $: summary = entryMeta ? entryMeta.copy[$lang].summary : null;
+  $: relatedProjects = relatedProjectSlugs.flatMap((relatedSlug) => {
+    const meta = getProjectMeta(relatedSlug);
+    if (!meta?.published) return [];
+    const copy = meta.copy[$lang];
+    return [{ slug: relatedSlug, title: copy.title, description: copy.description }];
+  });
   $: tech = entryMeta?.tech ?? [];
   $: bodyHtml = bodyHtmlByLang[$lang] || bodyHtmlByLang.en;
   const fallbackImage = '/images/og-banner.jpg';
@@ -54,7 +65,39 @@
       <div class="rounded-3xl border border-black/10 bg-white/90 p-8 shadow-xl shadow-black/5 dark:border-white/10 dark:bg-zinc-900/70 dark:shadow-black/60">
         <p class="text-sm font-semibold uppercase tracking-[0.3em] text-gray-600 dark:text-gray-400">{workCopy.detail.label}</p>
         <h1 class="mt-4 text-4xl font-bold text-gray-900 dark:text-white">{title}</h1>
-        <p class="mt-4 text-lg text-gray-700 dark:text-gray-200">{description}</p>
+        <p class="mt-4 text-lg text-gray-700 dark:text-gray-200 hyphens-none">{description}</p>
+
+        {#if summary}
+          <section
+            class="mt-6 rounded-2xl border border-black/10 bg-slate-50/80 p-5 dark:border-white/10 dark:bg-zinc-800/50"
+            aria-labelledby="executive-summary-heading"
+          >
+            <h2
+              id="executive-summary-heading"
+              class="text-xs font-semibold uppercase tracking-[0.2em] text-gray-600 dark:text-gray-400"
+            >
+              {workCopy.detail.summary}
+            </h2>
+            <dl class="mt-4 grid gap-4 sm:grid-cols-2">
+              <div>
+                <dt class="text-sm font-semibold text-gray-900 dark:text-white">{workCopy.detail.challenge}</dt>
+                <dd class="mt-1 text-sm leading-relaxed text-gray-700 dark:text-gray-300 hyphens-none">{summary.challenge}</dd>
+              </div>
+              <div>
+                <dt class="text-sm font-semibold text-gray-900 dark:text-white">{workCopy.detail.role}</dt>
+                <dd class="mt-1 text-sm leading-relaxed text-gray-700 dark:text-gray-300 hyphens-none">{summary.role}</dd>
+              </div>
+              <div>
+                <dt class="text-sm font-semibold text-gray-900 dark:text-white">{workCopy.detail.solution}</dt>
+                <dd class="mt-1 text-sm leading-relaxed text-gray-700 dark:text-gray-300 hyphens-none">{summary.solution}</dd>
+              </div>
+              <div>
+                <dt class="text-sm font-semibold text-gray-900 dark:text-white">{workCopy.detail.outcome}</dt>
+                <dd class="mt-1 text-sm leading-relaxed text-gray-700 dark:text-gray-300 hyphens-none">{summary.outcome}</dd>
+              </div>
+            </dl>
+          </section>
+        {/if}
 
         <div class="mt-10 grid gap-8 lg:grid-cols-[2fr,1fr]">
           <div>
@@ -136,6 +179,67 @@
         <article class="prose mx-auto mt-0 max-w-4xl space-y-6 text-[1.1rem] text-start text-gray-800 dark:text-gray-200 lg:hyphens-none">
           {@html bodyHtml}
         </article>
+      {/if}
+
+      {#if relatedProjects.length || relatedArticles.length}
+        <aside
+          class="rounded-3xl border border-black/10 bg-white/90 p-6 shadow-xl shadow-black/5 dark:border-white/10 dark:bg-zinc-900/70 dark:shadow-black/60 sm:p-8"
+          aria-labelledby="related-work-heading"
+        >
+          <h2 id="related-work-heading" class="text-2xl font-bold text-gray-900 dark:text-white">
+            {workCopy.detail.related}
+          </h2>
+
+          {#if relatedProjects.length}
+            <h3 class="mt-6 text-xs font-semibold uppercase tracking-[0.3em] text-gray-600 dark:text-gray-400">
+              {workCopy.detail.relatedProjects}
+            </h3>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+              {#each relatedProjects as item (item.slug)}
+                <a
+                  href={`/projects/${item.slug}`}
+                  class="group block rounded-2xl border border-black/10 bg-white/80 p-5 text-start transition hover:-translate-y-0.5 hover:shadow-lg dark:border-white/10 dark:bg-zinc-900/80"
+                >
+                  <span class="block text-lg font-semibold text-gray-900 group-hover:underline dark:text-white">
+                    {item.title}
+                  </span>
+                  <span class="mt-2 block line-clamp-3 text-sm leading-relaxed text-gray-600 dark:text-gray-300 hyphens-none">
+                    {item.description}
+                  </span>
+                </a>
+              {/each}
+            </div>
+          {/if}
+
+          {#if relatedArticles.length}
+            <h3 class="mt-6 text-xs font-semibold uppercase tracking-[0.3em] text-gray-600 dark:text-gray-400">
+              {workCopy.detail.relatedArticles}
+            </h3>
+            <div class="mt-4 grid gap-4">
+              {#each relatedArticles as article (article.slug)}
+                <a
+                  href={`/articles/${article.slug}`}
+                  class="group block rounded-2xl border border-black/10 bg-white/80 p-5 text-start transition hover:-translate-y-0.5 hover:shadow-lg dark:border-white/10 dark:bg-zinc-900/80"
+                >
+                  <span
+                    class="block text-lg font-semibold text-gray-900 group-hover:underline dark:text-white"
+                    dir="auto"
+                    lang={article.lang}
+                  >
+                    {article.title}
+                  </span>
+                  <span
+                    class="mt-2 block line-clamp-3 text-sm leading-relaxed text-gray-600 dark:text-gray-300 hyphens-none"
+                    dir="auto"
+                    lang={article.lang}
+                  >
+                    {article.description}
+                  </span>
+                </a>
+              {/each}
+            </div>
+          {/if}
+        </aside>
       {/if}
     {:else}
       <p class="text-base text-gray-600 dark:text-gray-300">{workCopy.empty}</p>

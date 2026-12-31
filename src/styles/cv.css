@@ -32,6 +32,11 @@
   body.cv .cv-scale-wrapper {
     @apply w-[1055px];
     margin: 0;
+    display: flex !important;
+  }
+
+  body.cv .cv-reading {
+    display: none !important;
   }
 
   body.cv .cv-container {
@@ -376,4 +381,127 @@
    Persian face does not cover. The sheet layout mirrors through direction. */
 :dir(rtl) .cv-fonts {
   font-family: "Vazirmatn", "CvTilde", Syne, Tahoma, sans-serif;
+}
+
+/* ---------------------------
+   Optional mobile reading view
+   The A4 sheet stays the default; this is a single-column, normal-size reading
+   surface that reuses the same rendered CV HTML. Visibility is controlled by
+   Tailwind utilities in CV.svelte so desktop and print never depend on state.
+--------------------------- */
+
+@layer components {
+  .cv-reading {
+    @apply mx-auto w-full max-w-3xl px-4 pb-16 pt-6 sm:px-6;
+  }
+
+  .cv-reading-card {
+    @apply rounded-3xl border border-black/10 bg-white/90 p-5 shadow-lg shadow-black/5 dark:border-white/10 dark:bg-zinc-900/70 dark:shadow-black/60 sm:p-10;
+  }
+
+  .cv-reading-photo {
+    @apply mb-6 h-24 w-24 rounded-2xl border border-black/10 object-cover dark:border-white/10;
+  }
+
+  .cv-reading .cv-fonts {
+    transform: none;
+    font-size: 1rem;
+    @apply hyphens-none wrap-break-word text-start text-gray-800 dark:text-gray-200;
+  }
+
+  .cv-reading .cv-fonts h1 {
+    @apply mt-0 mb-2 text-3xl font-bold leading-tight text-cvblue dark:text-cvbluelight sm:text-4xl;
+  }
+
+  .cv-reading .cv-fonts h2 {
+    @apply mt-8 mb-3 text-xl font-bold uppercase tracking-wide text-gray-900 dark:text-white;
+  }
+
+  .cv-reading .cv-fonts h3 {
+    @apply mt-6 mb-1 text-lg font-bold normal-case text-cvblue dark:text-cvbluelight;
+  }
+
+  .cv-reading .cv-fonts p {
+    @apply my-3 text-base font-normal leading-relaxed text-gray-700 dark:text-gray-300;
+  }
+
+  .cv-reading .cv-fonts a {
+    @apply underline decoration-black/30 underline-offset-2 hover:text-blue-900 dark:decoration-white/30;
+  }
+
+  .cv-reading .cv-fonts strong {
+    @apply font-semibold;
+    text-transform: none;
+  }
+
+  .cv-reading .cv-fonts .cv-icon {
+    @apply inline-block me-2 h-4 w-4 translate-y-0 align-middle;
+    transform: none;
+  }
+
+  .cv-reading .cv-fonts .cv-reading-intro h2 {
+    @apply mt-0 mb-6 text-base font-medium normal-case tracking-normal text-gray-600 dark:text-gray-300 sm:text-lg;
+  }
+
+  .cv-reading .cv-fonts .cv-reading-main ul {
+    @apply mx-0 my-2 grid list-none gap-2 p-0;
+    display: block;
+    grid-template-columns: none;
+    font-size: inherit;
+  }
+
+  .cv-reading .cv-fonts .cv-reading-main li {
+    @apply block whitespace-normal bg-transparent p-0 text-base font-normal leading-relaxed text-gray-700 dark:text-gray-300;
+    margin: 0;
+    padding-inline-start: 1.25em;
+    text-indent: -1.25em;
+  }
+
+  .cv-reading .cv-fonts .cv-reading-main li + li {
+    @apply mt-2;
+  }
+
+  .cv-reading .cv-fonts .cv-reading-main li .bdot,
+  .cv-reading .cv-fonts .cv-reading-main li .btxt {
+    @apply inline;
+  }
+
+  .cv-reading .cv-fonts .cv-reading-main .role-head {
+    @apply mb-2 flex h-auto flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-base font-medium leading-normal;
+  }
+
+  .cv-reading .cv-fonts .cv-reading-main .role-head strong {
+    @apply font-semibold;
+  }
+
+  .cv-reading .cv-fonts .cv-reading-main .role-head em {
+    @apply float-none text-end text-sm not-italic text-gray-600 dark:text-gray-400;
+    word-spacing: normal;
+  }
+
+  .cv-reading .cv-fonts .cv-reading-main > *:last-child {
+    margin-bottom: 0;
+  }
+
+  .cv-reading-aside {
+    @apply mt-10 border-t border-black/10 pt-8 dark:border-white/10;
+  }
+
+  .cv-reading .cv-fonts .cv-reading-aside h2:first-child {
+    @apply mt-0;
+  }
+
+  .cv-reading .cv-fonts .cv-reading-aside p {
+    @apply mb-4;
+  }
+
+  .cv-reading .cv-fonts .cv-reading-aside ul {
+    @apply mx-0 my-2 flex flex-wrap gap-2 p-0;
+    display: flex;
+    grid-template-columns: none;
+  }
+
+  .cv-reading .cv-fonts .cv-reading-aside li {
+    @apply whitespace-normal rounded-full border border-black/10 bg-slate-50 px-3 py-1 text-sm font-medium leading-normal text-gray-700 dark:border-white/10 dark:bg-zinc-800 dark:text-gray-300;
+  }
 }

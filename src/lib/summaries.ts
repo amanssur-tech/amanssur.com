@@ -41,6 +41,20 @@ export const articleSummary = (entry: ArticleEntry): ArticleSummary => ({
   minutes: readingMinutes(entry.body),
 });
 
+export type RelatedArticleSummary = Pick<
+  ArticleSummary,
+  "slug" | "title" | "description" | "lang"
+>;
+
+export const relatedArticleSummary = (
+  entry: ArticleEntry,
+): RelatedArticleSummary => ({
+  slug: articleKey(entry),
+  title: entry.data.title,
+  description: entry.data.description,
+  lang: entry.data.lang,
+});
+
 export type ProjectSummary = {
   slug: string;
 };

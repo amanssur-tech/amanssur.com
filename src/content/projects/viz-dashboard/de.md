@@ -26,6 +26,8 @@ D3 zeichnet, React besitzt die Seite. Die Naht ist ein Hook, `useD3`: Er nimmt e
 
 Darunter liegen neun Renderer in `src/charts`, jeder eine schlichte Funktion, die Container und Daten nimmt und ihr eigenes SVG besitzt. Ein neuer Diagrammtyp ist ein Renderer plus eine Route. Der Build trennt D3 in einen eigenen Chunk, damit die Startseite den Diagramm-Code nie lädt.
 
+<figure class="diagram"><a href="/images/projects/viz-dashboard/architecture.svg"><img class="adapts" src="/images/projects/viz-dashboard/architecture.svg" alt="Architekturdiagramm: Eine React-Route rendert die Fallstudien-Hülle, ruft den useD3-Hook auf und übergibt Container und Daten an einen von neun D3-Renderern, der das SVG besitzt; gebündelte JSON-Daten versorgen den Renderer." /></a><figcaption>React besitzt die Seite und ihren Lebenszyklus; ein D3-Renderer besitzt jeweils das SVG.</figcaption></figure>
+
 ## Entscheidungen und Kompromisse
 
 **Ein eigener Hook statt einer Diagramm-Bibliothek.** Recharts oder visx hätten die Arbeit am Lebenszyklus abgenommen und ihre API zwischen mich und das SVG gelegt — und das SVG ist der Punkt dieser Arbeit. Der Preis ist real: Aufräumen, Größenänderung und die Verzögerung liegen bei mir.

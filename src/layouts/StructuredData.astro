@@ -178,6 +178,26 @@ const organizationLd = {
   description: copy.organizationDescription,
 };
 
+const personRef = {
+  "@type": "Person",
+  "@id": "https://amanssur.com/#person",
+  name: "Amanullah Manssur",
+};
+
+const pageLd = {
+  "@context": "https://schema.org",
+  "@type": page === "cv" ? "ProfilePage" : "WebPage",
+  name: title,
+  url: `https://amanssur.com${pathname}`,
+  inLanguage: lang,
+  isPartOf: {
+    "@type": "WebSite",
+    "@id": "https://amanssur.com/#website",
+    url: "https://amanssur.com",
+  },
+  mainEntity: personRef,
+};
+
 const siteNavigationLd = {
   '@context': 'https://schema.org',
   '@type': 'SiteNavigationElement',
@@ -198,6 +218,7 @@ const siteNavigationLd = {
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": "https://amanssur.com/#website",
     "name": "amanssur.com",
     "url": "https://amanssur.com"
   }
@@ -229,19 +250,7 @@ const siteNavigationLd = {
 <script
   is:inline
   type="application/ld+json"
-  set:html={JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    name: title,
-    url: `https://amanssur.com${pathname}`,
-    inLanguage: lang,
-    isPartOf: { "@type": "WebSite", url: "https://amanssur.com" },
-    primaryEntity: {
-      "@type": "Person",
-      name: "Amanullah Manssur",
-      url: "https://amanssur.com",
-    },
-  })}
+  set:html={JSON.stringify(pageLd)}
 />
 
 {blogPostingLd && (

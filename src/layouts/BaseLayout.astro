@@ -4,6 +4,7 @@ import { LANGUAGE_CODES, getProps, LOCALE_DIR, OG_LOCALE, type Lang } from '../l
 import StructuredData from './StructuredData.astro';
 import type { CollectionEntry } from 'astro:content';
 import type { ProjectSummary } from '../lib/summaries';
+import { getProjectMeta, projectSlug } from '../lib/content/projects';
 
 type LayoutLang = Lang;
 
@@ -31,11 +32,47 @@ const {
   ogImageAlt?: string;
 };
 
-const copy = getProps(lang, 'seo');
-const defaultMeta = getProps(lang, 'meta');
-const title = metaTitle ?? defaultMeta.title;
+type PageMeta = { title: string; description: string; imageAlt: string };
+const buildMetaFor = (targetLang: Lang): PageMeta => {
+  const seo = getProps(targetLang, 'seo');
+  const fallback = getProps(targetLang, 'meta');
+  let title = fallback.title;
+  let description = fallback.description;
+  let imageAlt = seo.imageAlt;
+  if (page === 'projects') {
+    const work = getProps(targetLang, 'work');
+    title = work.metaTitle;
+    description = work.metaDescription;
+  } else if (page === 'articles') {
+    const articles = getProps(targetLang, 'articles');
+    title = articles.metaTitle;
+    description = articles.metaDescription;
+  } else if (page === 'cv') {
+    const cv = getProps(targetLang, 'cv');
+    title = cv.metaTitle;
+    description = cv.metaDescription;
+  } else if (page === 'projectdetail' && projectEntry) {
+    const meta = getProjectMeta(projectSlug(projectEntry));
+    if (meta) {
+      const copy = meta.copy[targetLang];
+      title = `${copy.title} | ${getProps(targetLang, 'work').metaTitle}`;
+      description = copy.description;
+      imageAlt = copy.title;
+    }
+  } else if (page === 'articledetail' && articleEntry) {
+    title = `${articleEntry.data.title} | ${getProps(targetLang, 'articles').metaTitle}`;
+    description = articleEntry.data.description;
+    imageAlt = articleEntry.data.title;
+  }
+  return { title, description, imageAlt };
+};
+const metaByLang = Object.fromEntries(
+  LANGUAGE_CODES.map((code) => [code, buildMetaFor(code)]),
+) as Record<Lang, PageMeta>;
+const activeMeta = metaByLang[lang];
+const title = metaTitle ?? activeMeta.title;
+const description = metaDescription ?? activeMeta.description;
 const usesCvSheet = page === 'cv' || page.startsWith('test');
-const description = metaDescription ?? defaultMeta.description;
 // Link previews always get the JPEG twin, never the WebP: og:image is decoded by
 // whatever the crawler is, and several of them still refuse WebP. An image with
 // no twin falls back to the site banner rather than advertising a 404.
@@ -45,7 +82,9 @@ const ogImageUrl = ogImagePath
   : 'https://amanssur.com/images/og-banner.jpg';
 const ogImageIsDefault = !ogImagePath;
 const ogImageSize = ogImageIsDefault ? { width: 1200, height: 628 } : dimensionsFor(ogImage);
-const ogImageAltText = ogImageAlt ?? copy.imageAlt;
+const ogImageAltText = ogImageAlt ?? activeMeta.imageAlt;
+const localizedMetaJson = JSON.stringify(metaByLang).replace(/</g, "\\u003c");
+const skipLabel = getProps(lang, 'ui').skipToContent;
 const alternativeLocales = LANGUAGE_CODES
   .filter((code) => code !== lang)
   .map((code) => OG_LOCALE[code]);
@@ -133,8 +172,19 @@ const htmlDir = LOCALE_DIR[lang];
       projectEntry={projectEntry}
       articleEntry={articleEntry}
     />
+    <script
+      is:inline
+      type="application/json"
+      id="localized-meta"
+      set:html={localizedMetaJson}
+    ></script>
   </head>
   <body class={`${page}`}>
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[100] focus:rounded-xl focus:border focus:border-black/10 focus:bg-white focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-gray-900 focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-blue-600 dark:focus:border-white/20 dark:focus:bg-zinc-900 dark:focus:text-white"
+      >{skipLabel}</a
+    >
     <slot />
   </body>
 </html>

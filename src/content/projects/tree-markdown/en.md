@@ -14,6 +14,8 @@ The HTML renderer turns folders into native `<details>` and `<summary>` elements
 
 The CLI drives Pandoc: `tmd notes.md --to pdf -o notes.pdf` preprocesses the file, applies two stylesheets, and hands the result to Pandoc and WeasyPrint.
 
+<figure class="diagram"><a href="/images/projects/tree-markdown/architecture.svg"><img class="adapts" src="/images/projects/tree-markdown/architecture.svg" alt="Architecture diagram: a fenced tree block enters the parser, which produces one AST; separate renderers turn that AST into native collapsible HTML, Mermaid, plain text and a Pandoc/WeasyPrint PDF pipeline." /></a><figcaption>Parse once: one AST feeds every renderer, from collapsible HTML to PDF.</figcaption></figure>
+
 <a href="/images/projects/tree-markdown/render.webp"><img src="/images/projects/tree-markdown/render.webp" alt="A rendered tree: folders in blue with disclosure arrows, files underneath, dashed indentation guides" /></a>
 
 _The parser rendering its own source tree. Folders are `<details>` elements: they open and close without a line of JavaScript._

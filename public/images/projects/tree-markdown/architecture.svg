@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 250" width="100%" role="img" aria-labelledby="title desc">
+  <title id="title">Tree Markdown parser architecture</title>
+  <desc id="desc">A fenced tree block enters the parser, which produces one AST. Separate renderers turn that AST into native collapsible HTML, Mermaid, plain text and a PDF pipeline.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10Z" class="arrowhead"/>
+    </marker>
+  </defs>
+  <style>
+    .font { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .canvas { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #b3c2d0; stroke-width: 1; }
+    .box-muted { fill: #f1f5f9; stroke: #b3c2d0; stroke-width: 1; }
+    .box-accent { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1; }
+    .title { fill: #243548; font-size: 13px; font-weight: 600; }
+    .sub { fill: #526578; font-size: 10px; }
+    .arrow { fill: none; stroke: #60768a; stroke-width: 1.5; marker-end: url(#arrow); }
+    .trunk { fill: none; stroke: #60768a; stroke-width: 1.5; }
+    .arrowhead { fill: #60768a; }
+    @media (prefers-color-scheme: dark) {
+      .canvas { fill: #1b1b1b; }
+      .box { fill: #1f2226; stroke: #64748b; }
+      .box-muted { fill: #25272a; stroke: #64748b; }
+      .box-accent { fill: #1f2937; stroke: #60a5fa; }
+      .title { fill: #e8e9ea; }
+      .sub { fill: #8da5bd; }
+      .arrow { stroke: #8da5bd; }
+      .trunk { stroke: #8da5bd; }
+      .arrowhead { fill: #8da5bd; }
+    }
+  </style>
+  <rect class="canvas" width="560" height="250" rx="6"/>
+  <g class="font" text-anchor="middle">
+    <rect class="box-muted" x="12" y="82" width="112" height="68" rx="8"/>
+    <text class="title" x="68" y="109">Fenced tree</text>
+    <text class="title" x="68" y="125">block</text>
+    <text class="sub" x="68" y="140">markdown input</text>
+
+    <path class="arrow" d="M124 116 H150"/>
+    <rect class="box" x="154" y="82" width="116" height="68" rx="8"/>
+    <text class="title" x="212" y="109">Parser</text>
+    <text class="sub" x="212" y="127">tolerant / strict</text>
+    <text class="sub" x="212" y="140">indentation rules</text>
+
+    <path class="arrow" d="M270 116 H296"/>
+    <rect class="box-accent" x="300" y="82" width="100" height="68" rx="8"/>
+    <text class="title" x="350" y="109">AST</text>
+    <text class="sub" x="350" y="127">name, type</text>
+    <text class="sub" x="350" y="140">and children</text>
+
+    <path class="trunk" d="M400 116 H418 M418 35 V203"/>
+    <path class="arrow" d="M418 35 H434"/>
+    <path class="arrow" d="M418 91 H434"/>
+    <path class="arrow" d="M418 147 H434"/>
+    <path class="arrow" d="M418 203 H434"/>
+
+    <rect class="box" x="438" y="16" width="110" height="38" rx="7"/>
+    <text class="title" x="493" y="39" font-size="12">HTML details</text>
+
+    <rect class="box" x="438" y="72" width="110" height="38" rx="7"/>
+    <text class="title" x="493" y="95" font-size="12">Mermaid</text>
+
+    <rect class="box" x="438" y="128" width="110" height="38" rx="7"/>
+    <text class="title" x="493" y="151" font-size="12">Plain text</text>
+
+    <rect class="box" x="438" y="184" width="110" height="38" rx="7"/>
+    <text class="title" x="493" y="207" font-size="12">PDF via CLI</text>
+  </g>
+</svg>

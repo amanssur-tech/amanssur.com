@@ -12,6 +12,8 @@ A private n8n form is the only way in, so every request arrives in the same shap
 
 A second workflow runs once a day, reads every open case, and sends a reminder when one has stalled.
 
+<figure class="diagram"><a href="/images/projects/case-intake-automation/architecture.svg"><img class="adapts" src="/images/projects/case-intake-automation/architecture.svg" alt="Architecture diagram: a private intake form feeds an n8n intake workflow that applies routing rules and writes a case to Google Sheets and a card to Slack; a separate daily n8n workflow reads open cases and sends reminders or escalations to Slack." /></a><figcaption>One private intake path creates the case and Slack card; a separate daily workflow reads those cases back to follow up.</figcaption></figure>
+
 <a href="/images/projects/case-intake-automation/form.webp"><img src="/images/projects/case-intake-automation/form.webp" alt="The private intake form: requester name, email, source, summary, details, requested-by date, category hint and attachment URL" class="form-shot" /></a>
 
 _Eight fields, four required. That was the minimum I needed to classify and route a request. Anything missing gets flagged instead of guessed._

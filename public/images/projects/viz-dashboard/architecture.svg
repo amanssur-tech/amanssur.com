@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 240" width="100%" role="img" aria-labelledby="title desc">
+  <title id="title">D3 Visualizations Dashboard architecture</title>
+  <desc id="desc">A React route renders the case-study shell, calls the useD3 hook, and passes the container and data to one of nine D3 renderers that owns the SVG. Bundled JSON datasets feed the renderer.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10Z" class="arrowhead"/>
+    </marker>
+  </defs>
+  <style>
+    .font { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .canvas { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #b3c2d0; stroke-width: 1; }
+    .box-muted { fill: #f1f5f9; stroke: #b3c2d0; stroke-width: 1; }
+    .box-accent { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1; }
+    .title { fill: #243548; font-size: 13px; font-weight: 600; }
+    .sub { fill: #526578; font-size: 10px; }
+    .arrow { fill: none; stroke: #60768a; stroke-width: 1.5; marker-end: url(#arrow); }
+    .arrowhead { fill: #60768a; }
+    @media (prefers-color-scheme: dark) {
+      .canvas { fill: #1b1b1b; }
+      .box { fill: #1f2226; stroke: #64748b; }
+      .box-muted { fill: #25272a; stroke: #64748b; }
+      .box-accent { fill: #1f2937; stroke: #60a5fa; }
+      .title { fill: #e8e9ea; }
+      .sub { fill: #8da5bd; }
+      .arrow { stroke: #8da5bd; }
+      .arrowhead { fill: #8da5bd; }
+    }
+  </style>
+  <rect class="canvas" width="560" height="240" rx="6"/>
+  <g class="font" text-anchor="middle">
+    <rect class="box-muted" x="12" y="40" width="122" height="64" rx="8"/>
+    <text class="title" x="73" y="65">React route</text>
+    <text class="sub" x="73" y="82">shared shell</text>
+    <text class="sub" x="73" y="95">language · theme</text>
+
+    <path class="arrow" d="M134 72 H156"/>
+    <rect class="box" x="160" y="40" width="128" height="64" rx="8"/>
+    <text class="title" x="224" y="65">useD3 hook</text>
+    <text class="sub" x="224" y="82">10 ms wait</text>
+    <text class="sub" x="224" y="95">render + cleanup</text>
+
+    <path class="arrow" d="M288 72 H310"/>
+    <rect class="box-accent" x="314" y="40" width="118" height="64" rx="8"/>
+    <text class="title" x="373" y="65">D3 renderer</text>
+    <text class="sub" x="373" y="82">one of nine</text>
+    <text class="sub" x="373" y="95">owns the SVG</text>
+
+    <path class="arrow" d="M432 72 H454"/>
+    <rect class="box" x="458" y="40" width="90" height="64" rx="8"/>
+    <text class="title" x="503" y="65">SVG</text>
+    <text class="sub" x="503" y="84">in container</text>
+
+    <rect class="box-muted" x="314" y="156" width="118" height="48" rx="8"/>
+    <text class="title" x="373" y="178">Bundled JSON</text>
+    <text class="sub" x="373" y="194">datasets</text>
+
+    <path class="arrow" d="M373 156 V108"/>
+
+    <text class="sub" x="14" y="224" text-anchor="start">One route + one renderer per case study.</text>
+  </g>
+</svg>

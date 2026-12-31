@@ -20,6 +20,7 @@
   $: ({ introHtml, leftHtml, rightHtml } = cvHtml[$lang]);
 
   let showPhoto = false;
+  let readingView = false;
 
   if (typeof window !== 'undefined') {
     const saved = localStorage.getItem('cv:showPhoto');
@@ -31,12 +32,15 @@
       localStorage.setItem('cv:showPhoto', showPhoto ? '1' : '0');
     }
   }
+  function toggleReadingView() {
+    readingView = !readingView;
+  }
   $: cvFile = showPhoto ? cvContent.fileWithPhoto : cvContent.fileNoPhoto;
   $: cvHref = `/docs/${cvFile}`;
 
 </script>
 
-<div class="cv-controls mt-8 flex w-full justify-center items-center gap-6 print:hidden">
+<div class="cv-controls mt-8 flex w-full flex-wrap justify-center items-center gap-3 sm:gap-6 print:hidden">
   <button
     type="button"
     on:click={togglePhoto}
@@ -56,6 +60,22 @@
   <span>{showPhoto ? cvContent.photoSelected : cvContent.photoUnselected}</span>
   </button>
 
+  <button
+    type="button"
+    on:click={toggleReadingView}
+    aria-pressed={readingView}
+    aria-controls="cv-reading-view"
+    data-cv-reading-toggle
+    class="md:hidden inline-flex items-center px-4 py-2 gap-2 rounded-lg text-sm font-medium
+    shadow-sm dark:hover:shadow-white/40 transition-colors bg-white text-black hover:bg-gray-100 active:bg-white/70 dark:bg-gray-200 dark:hover:bg-gray-50 dark:active:bg-white"
+    title={cvContent.readingView}
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="M4 6h16M4 12h16M4 18h10" />
+    </svg>
+    <span>{cvContent.readingView}</span>
+  </button>
+
   <a
     href={cvHref}
     download={cvFile}
@@ -71,7 +91,7 @@
   </a>
 </div>
 
-<div class="cv-scale-wrapper">
+<div class={`cv-scale-wrapper${readingView ? ' max-md:hidden' : ''}`}>
   <div class="cv-container">
     <div class="cv-inner">
       {#if showPhoto}
@@ -103,6 +123,27 @@
           </aside>
         </div>
       </div>
+    </div>
+  </div>
+</div>
+
+<div id="cv-reading-view" class={`cv-reading ${readingView ? 'block md:hidden' : 'hidden'} print:hidden`}>
+  <div class="cv-reading-card">
+    {#if showPhoto}
+      <img
+        src="/images/cv/cv-photo.webp"
+        srcset={srcsetFor('/images/cv/cv-photo.webp') ?? undefined}
+        sizes="96px"
+        alt="Amanullah Manssur"
+        class="cv-reading-photo"
+        loading="lazy"
+        decoding="async"
+      />
+    {/if}
+    <div class="cv-fonts cv-reading-fonts">
+      <div class="cv-reading-intro">{@html introHtml}</div>
+      <section class="cv-reading-main">{@html leftHtml}</section>
+      <aside class="cv-reading-aside">{@html rightHtml}</aside>
     </div>
   </div>
 </div>

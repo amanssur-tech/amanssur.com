@@ -47,6 +47,14 @@ export default {
       live: "Live-Demo öffnen",
       repo: "Quellcode auf GitHub",
       back: "← Zurück zur Übersicht",
+      summary: "Kurzüberblick",
+      challenge: "Herausforderung",
+      role: "Rolle",
+      solution: "Lösung",
+      outcome: "Ergebnis",
+      related: "Weitere Arbeiten",
+      relatedProjects: "Weitere Projekte",
+      relatedArticles: "Weiterführender Artikel",
     },
   },
   articles: {
@@ -164,6 +172,10 @@ export default {
     cv: { name: "Lebenslauf", href: "/cv" },
   },
   cv: {
+    metaTitle: "Lebenslauf | Amanullah Manssur",
+    metaDescription:
+      "Lebenslauf von Amanullah Manssur: Erfahrung in Solutions Engineering, Enterprise SaaS, technischer Beratung, Systemintegration und Automatisierung.",
+    readingView: "Lesansicht",
     photoUnselected: "Foto einfügen",
     photoSelected: "Foto eingefügt",
     download: "Lebenslauf herunterladen (PDF)",
@@ -195,6 +207,7 @@ export default {
     viewProject: "Projekt ansehen",
     imagePreview: "Vorschau",
     heroImage: "Titelbild",
+    skipToContent: "Zum Hauptinhalt springen",
   },
   seo: {
     home: "Startseite",

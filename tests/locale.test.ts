@@ -47,6 +47,18 @@ test("Persian labels are inclusive and localized copy is populated", () => {
   assert.equal(languageName("fa", "en"), "Persian");
   assert.match(getProps("fa-AF", "navlinks").about.name, /^درباره/);
   assert.equal(getProps("de", "seo").caseStudy, "Fallstudie");
+  assert.equal(getProps("en", "cv").metaTitle, "CV | Amanullah Manssur");
+  assert.equal(
+    getProps("de", "cv").metaTitle,
+    "Lebenslauf | Amanullah Manssur",
+  );
+  assert.equal(
+    getProps("fa-AF", "cv").metaTitle,
+    "سوابق حرفه‌ای | امان‌الله منصور",
+  );
+  assert.equal(getProps("fa-AF", "navlinks").cv.name, "سی‌وی");
+  assert.equal(getProps("en", "ui").skipToContent, "Skip to main content");
+  assert.equal(getProps("en", "work").detail.summary, "Executive summary");
   assert.match(
     getProps("fa-AF", "meta").description,
     /انجنیر راه‌حل‌های تخنیکی/,

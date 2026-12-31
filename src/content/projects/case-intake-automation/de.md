@@ -12,6 +12,8 @@ Herein kommt man nur über ein privates n8n-Formular, jede Anfrage hat damit die
 
 Ein zweiter Workflow läuft einmal am Tag, liest alle offenen Vorgänge und erinnert an die, bei denen nichts passiert.
 
+<figure class="diagram"><a href="/images/projects/case-intake-automation/architecture.svg"><img class="adapts" src="/images/projects/case-intake-automation/architecture.svg" alt="Architekturdiagramm: Ein privates Eingabeformular speist einen n8n-Workflow, der Routing-Regeln anwendet und einen Vorgang in Google Sheets sowie eine Karte in Slack anlegt; ein separater täglicher n8n-Workflow liest offene Vorgänge und sendet Erinnerungen oder Eskalationen an Slack." /></a><figcaption>Ein privater Eingabeweg legt den Vorgang und die Slack-Karte an; ein separater täglicher Workflow liest die offenen Vorgänge wieder ein, um nachzufassen.</figcaption></figure>
+
 <a href="/images/projects/case-intake-automation/form.webp"><img src="/images/projects/case-intake-automation/form.webp" alt="Das private Formular: Name, E-Mail, Quelle, Zusammenfassung, Details, Wunschtermin, Kategorie-Hinweis und Anhangs-URL" class="form-shot" /></a>
 
 _Acht Felder, vier Pflicht. Mehr brauchte ich nicht, um eine Anfrage einzuordnen. Fehlt etwas, wird es markiert statt geraten._

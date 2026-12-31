@@ -39,6 +39,14 @@ export type TranslationSchema = {
       live: string;
       repo: string;
       back: string;
+      summary: string;
+      challenge: string;
+      role: string;
+      solution: string;
+      outcome: string;
+      related: string;
+      relatedProjects: string;
+      relatedArticles: string;
     };
   };
   articles: {
@@ -142,9 +150,12 @@ export type TranslationSchema = {
     cv: { name: string; href: string };
   };
   cv: {
+    metaTitle: string;
+    metaDescription: string;
     photoUnselected: string;
     photoSelected: string;
     download: string;
+    readingView: string;
     fileNoPhoto: string;
     fileWithPhoto: string;
   };
@@ -173,6 +184,7 @@ export type TranslationSchema = {
     viewProject: string;
     imagePreview: string;
     heroImage: string;
+    skipToContent: string;
   };
   seo: {
     home: string;
