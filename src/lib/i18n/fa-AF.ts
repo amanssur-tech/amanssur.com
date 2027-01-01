@@ -41,7 +41,6 @@ export default {
     empty: "هنوز پروژه‌ای منتشر نکرده‌ام. به‌زودی دوباره سر بزنید.",
     detail: {
       label: "مطالعهٔ موردی",
-      features: "نکات برجسته",
       tech: "تکنالوژی‌های مورد استفاده",
       live: "اجرای نسخهٔ نمایشی",
       repo: "مشاهدهٔ کد منبع در GitHub",
@@ -51,9 +50,9 @@ export default {
       role: "نقش",
       solution: "راه‌حل",
       outcome: "نتیجه",
-      related: "کارهای مرتبط",
-      relatedProjects: "پروژه‌های دیگر",
-      relatedArticles: "مقالهٔ مرتبط",
+      related: "بیشتر ببینید",
+      relatedProjects: "پروژه‌ها",
+      relatedArticles: "مقالات",
     },
   },
   articles: {

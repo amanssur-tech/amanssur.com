@@ -4,9 +4,10 @@
   import NavBar from '../components/layout/NavBar.svelte';
   import Footer from '../components/layout/Footer.svelte';
   import BackToTop from '../components/ui/BackToTop.svelte';
-  import { localeDir, type Lang } from '../lib/i18n';
+  import { getProps, localeDir, type Lang } from '../lib/i18n';
   import { setLanguageStore } from '../lib/i18n/lang-context';
   import { applyPageMetadata } from '../lib/page-metadata';
+  import { applyLocalizedStructuredData } from '../lib/structured-data-sync';
 
   export let lang: Lang = 'en';
 
@@ -19,6 +20,9 @@
       document.documentElement.lang = value;
       document.documentElement.dir = localeDir(value);
       applyPageMetadata(value);
+      applyLocalizedStructuredData(value);
+      const skipLink = document.getElementById('skip-to-content');
+      if (skipLink) skipLink.textContent = getProps(value, 'ui').skipToContent;
     });
     onDestroy(unsubscribe);
   }
@@ -33,7 +37,7 @@
   <main
     id="main-content"
     tabindex="-1"
-    class="*:last:after:block *:last:after:h-16 focus:outline-none"
+    class="*:last:after:block *:last:after:h-16 scroll-mt-24 focus:outline-none"
   >
     <slot />
   </main>

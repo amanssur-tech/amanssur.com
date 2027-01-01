@@ -41,9 +41,9 @@ _The same block after `tmd --to pdf`. The arrows are decoration here, because a 
 
 **A second parser inside the VS Code extension.** The extension runs in a WebView with no module system and no access to the installed package, so it carries its own copy in one browser script. Two implementations to keep in sync — a real cost, paid once to stay dependency-free.
 
-## What it is not
+## Project scope
 
-Not a file-explorer component. It doesn't read the filesystem, doesn't know what a file is, and has no icons or file-type colours. The tests cover the parser — seven cases around connectors, indentation and the file-or-folder heuristics — and nothing covers the renderers' visual output.
+This is a parser and renderer toolkit, not a file-explorer component. It works only with the tree text written in a document: it does not read the filesystem, know what a file is, or assign icons or colours by file type. The tests cover the parser — seven cases around connectors, indentation and file-or-folder heuristics — and do not cover the renderers' visual output.
 
 ## Links
 

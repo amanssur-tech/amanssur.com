@@ -17,7 +17,7 @@ export type ProjectSummaryCopy = {
 export type ProjectCopy = {
   title: string;
   description: string;
-  features: string[];
+  relatedDescription: string;
   summary: ProjectSummaryCopy;
 };
 
@@ -61,12 +61,8 @@ export const projectMeta: Record<string, ProjectMeta> = {
         title: "Case Intake and Routing Automation",
         description:
           "Turns scattered, incomplete requests into routed cases with an owner, priority and written reason in about three seconds, then follows up when a case stalls.",
-        features: [
-          "Every request leaves intake with a case ID, an owner and a priority in about three seconds.",
-          "Incomplete requests are flagged as Waiting for Info instead of entering the queue looking ready.",
-          "Routing decisions carry a one line written reason, so the queue stays explainable.",
-          "The follow-up sweep waits 24 hours between reminders and escalates on the third.",
-        ],
+        relatedDescription:
+          "Turns scattered requests into owned, prioritised cases in about three seconds, with written routing reasons and automatic follow-up.",
         summary: {
           challenge:
             "Requests arrived through a form, email, chat and calls in different shapes and urgency, so ownership, priority and follow-up depended on someone remembering.",
@@ -74,19 +70,15 @@ export const projectMeta: Record<string, ProjectMeta> = {
           solution:
             "One private intake form classifies each request with explicit category, priority and owner rules, writes one case to Google Sheets and posts a Slack card; a daily sweep follows up on stalled cases.",
           outcome:
-            "Every request becomes an owned case in about three seconds; incomplete requests are flagged instead of looking ready, and reminders or escalations happen without manual chasing.",
+            "In the demo, every request becomes an owned case in about three seconds; incomplete requests are flagged instead of looking ready, and reminders or escalations happen without manual chasing.",
         },
       },
       de: {
         title: "Case-Intake und Routing-Automation",
         description:
           "Aus verstreuten, unvollständigen Anfragen werden in rund drei Sekunden Vorgänge mit Zuständigkeit, Priorität und nachvollziehbarer Begründung; liegengebliebene Fälle werden automatisch nachverfolgt.",
-        features: [
-          "Jede Anfrage wird in rund drei Sekunden zu einem Vorgang mit Nummer, Zuständigkeit und Priorität.",
-          "Unvollständige Anfragen werden als „Waiting for Info“ markiert, statt als bearbeitbar in der Warteschlange zu landen.",
-          "Jede Zuweisung wird in einem Satz begründet, damit die Warteschlange nachvollziehbar bleibt.",
-          "Zwischen zwei Erinnerungen liegen 24 Stunden, nach der dritten wird eskaliert.",
-        ],
+        relatedDescription:
+          "Macht aus verstreuten Anfragen in rund drei Sekunden zugewiesene, priorisierte Vorgänge – mit schriftlicher Begründung und automatischem Nachfassen.",
         summary: {
           challenge:
             "Anfragen kamen über Formular, E-Mail, Chat und Telefon in unterschiedlicher Form und Dringlichkeit – Zuständigkeit, Priorität und Nachfassen hingen davon ab, ob sich jemand daran erinnerte.",
@@ -94,19 +86,15 @@ export const projectMeta: Record<string, ProjectMeta> = {
           solution:
             "Ein privates Eingabeformular ordnet jede Anfrage mit klaren Regeln für Kategorie, Priorität und Zuständigkeit ein, schreibt einen Vorgang in Google Sheets und postet eine Slack-Karte; ein täglicher Lauf verfolgt liegengebliebene Fälle weiter.",
           outcome:
-            "Jede Anfrage wird in rund drei Sekunden zu einem zugewiesenen Vorgang; unvollständige Anfragen werden markiert, statt fertig zu wirken, und Erinnerungen oder Eskalationen laufen ohne manuelles Nachfassen.",
+            "In der Demo wird jede Anfrage in rund drei Sekunden zu einem zugewiesenen Vorgang; unvollständige Anfragen werden markiert, statt fertig zu wirken, und Erinnerungen oder Eskalationen laufen ohne manuelles Nachfassen.",
         },
       },
       "fa-AF": {
         title: "ثبت، ارجاع و پیگیری خودکار درخواست‌ها",
         description:
           "درخواست‌های پراکنده و ناقص را در حدود سه ثانیه به پرونده‌هایی با مسئول، اولویت و دلیل ارجاع تبدیل می‌کند و درخواست‌های معطل‌مانده را پیگیری می‌کند.",
-        features: [
-          "در حدود سه ثانیه پس از ارسال فورم، شمارهٔ درخواست، اولویت و مسئول رسیدگی مشخص می‌شود.",
-          "درخواست‌های ناقص با وضعیت «در انتظار معلومات» ثبت می‌شوند و اولویت خود را حفظ می‌کنند.",
-          "سیستم در یک جمله توضیح می‌دهد که چرا درخواست را به بخش مربوط سپرده است.",
-          "بین دو یادآوری ۲۴ ساعت فاصله است. بار سوم، سیستم موضوع را به سطح بالاتر ارجاع می‌دهد.",
-        ],
+        relatedDescription:
+          "درخواست‌های پراکنده را در حدود سه ثانیه به پرونده‌های دارای مسئول و اولویت تبدیل می‌کند؛ با دلیل ارجاع و پیگیری خودکار.",
         summary: {
           challenge:
             "درخواست‌ها از فورم، ایمیل، چت و تماس‌های تلفنی با شکل و فوریت متفاوت می‌رسیدند؛ به همین دلیل مسئول رسیدگی، اولویت و پیگیری به حافظهٔ افراد وابسته بود.",
@@ -114,7 +102,7 @@ export const projectMeta: Record<string, ProjectMeta> = {
           solution:
             "یک فورم خصوصی هر درخواست را بر اساس قواعد روشن برای دسته، اولویت و مسئول رسیدگی طبقه‌بندی می‌کند، یک پرونده در Google Sheets ثبت می‌کند و کارت آن را در Slack می‌فرستد؛ یک بررسی روزانه پرونده‌های معطل‌مانده را پیگیری می‌کند.",
           outcome:
-            "هر درخواست در حدود سه ثانیه به پرونده‌ای با مسئول مشخص تبدیل می‌شود؛ درخواست‌های ناقص به‌جای آماده به نظر رسیدن علامت‌گذاری می‌شوند و یادآوری‌ها یا ارجاع‌ها بدون پیگیری دستی انجام می‌شوند.",
+            "در این نمونه، هر درخواست در حدود سه ثانیه به پرونده‌ای با مسئول مشخص تبدیل می‌شود؛ درخواست‌های ناقص به‌جای آماده به نظر رسیدن علامت‌گذاری می‌شوند و یادآوری‌ها یا ارجاع‌ها بدون پیگیری دستی انجام می‌شوند.",
         },
       },
     },
@@ -146,12 +134,8 @@ export const projectMeta: Record<string, ProjectMeta> = {
         title: "Tree Markdown Parser",
         description:
           "Turns fragile directory-tree code blocks into one shared structure that renders as collapsible HTML, Mermaid, plain text or PDF, so trees survive previews and exports.",
-        features: [
-          "Parses tree blocks into an AST, so every output renders the same tree.",
-          "Folders collapse through native details elements, with no JavaScript and no build step.",
-          "CLI, remark and markdown-it plugins, and a VS Code extension.",
-          "tmd --to pdf preprocesses the file and hands it to Pandoc with two stylesheets.",
-        ],
+        relatedDescription:
+          "Converts fragile Markdown directory trees into one structure that renders as collapsible HTML, Mermaid, plain text or PDF.",
         summary: {
           challenge:
             "Directory trees in documents were just fenced code-block text; they broke across fonts, indentation, previews, HTML and PDF exports and carried no real structure.",
@@ -166,12 +150,8 @@ export const projectMeta: Record<string, ProjectMeta> = {
         title: "Tree Markdown Parser",
         description:
           "Verwandelt zerbrechliche Baum-Blöcke aus Verzeichnisbäumen in eine gemeinsame Struktur, die als einklappbares HTML, Mermaid, Klartext oder PDF erscheint – damit Bäume Vorschauen und Exporte überstehen.",
-        features: [
-          "Liest Baum-Blöcke in einen AST ein, damit jede Ausgabe denselben Baum zeigt.",
-          "Ordner klappen über native details-Elemente auf, ohne JavaScript und ohne Build-Schritt.",
-          "CLI, remark- und markdown-it-Plugin sowie eine VS-Code-Erweiterung.",
-          "tmd --to pdf bereitet die Datei auf und übergibt sie mit zwei Stylesheets an Pandoc.",
-        ],
+        relatedDescription:
+          "Verwandelt fragile Markdown-Verzeichnisbäume in eine Struktur, die als einklappbares HTML, Mermaid, Klartext oder PDF erscheint.",
         summary: {
           challenge:
             "Verzeichnisbäume in Dokumenten waren nur Text in Code-Blöcken; sie zerbrachen durch Schriften, Einrückung, Vorschauen, HTML und PDF-Exporte und hatten keine echte Struktur.",
@@ -186,12 +166,8 @@ export const projectMeta: Record<string, ProjectMeta> = {
         title: "نمایش ساختار درختی در مارک‌داون",
         description:
           "بلوک‌های شکنندهٔ ساختار درختی را به یک ساختار مشترک تبدیل می‌کند که در قالب HTML بازشونده، Mermaid، متن ساده یا PDF نمایش داده می‌شود تا درخت‌ها در پیش‌نمایش و خروجی‌ها سالم بمانند.",
-        features: [
-          "پارسر از هر بلاک کد با برچسب «tree» یک ساختار درختی (AST) می‌سازد که مبنای همهٔ خروجی‌هاست.",
-          "در نسخهٔ HTML، فولدرها به کمک عنصر details باز و بسته می‌شوند. برای این کار به جاوااسکریپت یا مرحلهٔ جداگانهٔ ساخت نیاز نیست.",
-          "می‌توانید از این ابزار در ترمینل، در VS Code یا از طریق افزونه‌های remark و markdown-it استفاده کنید.",
-          "فرمان tmd --to pdf فایل را پیش‌پردازش می‌کند و همراه با دو فایل CSS به Pandoc می‌سپارد.",
-        ],
+        relatedDescription:
+          "درخت‌های پوشه در مارک‌داون را به یک ساختار تبدیل می‌کند که در قالب HTML بازشونده، Mermaid، متن ساده یا PDF نمایش داده می‌شود.",
         summary: {
           challenge:
             "درخت‌های پوشه در اسناد فقط متن داخل بلوک کد بودند؛ به‌خاطر فونت، فرورفتگی، پیش‌نمایش، HTML و خروجی PDF خراب می‌شدند و ساختار واقعی نداشتند.",
@@ -228,13 +204,8 @@ export const projectMeta: Record<string, ProjectMeta> = {
         title: "D3 Visualizations Dashboard",
         description:
           "Makes data answer a question at a glance: nine hand-built D3 chart types in a reusable React shell, with English/German copy, light/dark themes and one route per case study.",
-        features: [
-          "Modular React router with a dashboard landing page and a route per case study.",
-          "Custom useD3 hook that keeps SVG rendering in sync with React's lifecycle.",
-          "Nine D3 renderers, each owning one chart type, from bars and lines to parallel coordinates.",
-          "Bilingual copy via i18next, with the chosen language kept in a cookie.",
-          "Light and dark themes, responsive from 390 pixels up.",
-        ],
+        relatedDescription:
+          "Nine custom D3 charts in a reusable React shell, with English/German copy, light/dark themes and one route per case study.",
         summary: {
           challenge:
             "Many dashboards look finished without making their data easy to read or answering a clear question, especially on smaller screens.",
@@ -249,13 +220,8 @@ export const projectMeta: Record<string, ProjectMeta> = {
         title: "D3 Datenvisualisierungs-Dashboard",
         description:
           "Lässt Daten eine Frage auf einen Blick beantworten: neun selbst gebaute D3-Diagrammtypen in einer wiederverwendbaren React-Hülle, mit englischen und deutschen Texten, hellem und dunklem Modus und einer Route pro Fallstudie.",
-        features: [
-          "Modularer React-Router mit Übersichtsseite und einer eigenen Route pro Fallstudie.",
-          "Eigener useD3-Hook, der die SVG-Ausgabe im Takt von React hält.",
-          "Neun D3-Renderer, jeder für einen Diagrammtyp, von Balken und Linien bis zu parallelen Koordinaten.",
-          "Zweisprachige Texte über i18next, die gewählte Sprache bleibt im Cookie.",
-          "Heller und dunkler Modus, responsiv ab 390 Pixeln.",
-        ],
+        relatedDescription:
+          "Neun eigene D3-Diagramme in einer wiederverwendbaren React-Hülle, mit englischem und deutschem Text, hellem und dunklem Modus und einer Route pro Fallstudie.",
         summary: {
           challenge:
             "Viele Dashboards wirken fertig, machen ihre Daten aber weder leicht lesbar noch beantworten sie eine klare Frage – besonders auf kleinen Bildschirmen.",
@@ -270,13 +236,8 @@ export const projectMeta: Record<string, ProjectMeta> = {
         title: "داشبورد نمایش داده‌ها با D3",
         description:
           "داده‌ها را به‌گونه‌ای نمایش می‌دهد که پاسخ یک پرسش را در یک نگاه ببینید: نُه نوع نمودار D3 در یک پوستهٔ قابل استفادهٔ مجدد React، با متن انگلیسی و آلمانی، حالت روشن و تاریک و یک مسیر جدا برای هر مطالعهٔ موردی.",
-        features: [
-          "هر نمونه در React Router مسیر جداگانه‌ای دارد. می‌توان نمونهٔ تازه‌ای افزود، بی‌آن‌که صفحه‌های قبلی تغییر کنند.",
-          "هوک useD3 زمان رسم و به‌روزرسانی نمودارهای SVG را با تغییرات صفحه در React هماهنگ می‌کند.",
-          "برای هر یک از نُه نوع نمودار، از نمودار میله‌ای تا نمودار با محورهای موازی، یک تابع جداگانه در D3 نوشته‌ام.",
-          "با استفاده از i18next، متن‌ها به انگلیسی و آلمانی در دسترس‌اند. زبان انتخابی شما در یک کوکی ذخیره می‌شود.",
-          "هر دو حالت روشن و تاریک برای نمایشگرهایی با عرض ۳۹۰ پیکسل یا بیشتر طراحی شده‌اند.",
-        ],
+        relatedDescription:
+          "نُه نمودار اختصاصی D3 در یک پوستهٔ React با متن انگلیسی و آلمانی، حالت روشن و تاریک و یک مسیر جدا برای هر مطالعهٔ موردی.",
         summary: {
           challenge:
             "بسیاری از داشبوردها آماده به نظر می‌رسند، اما داده‌ها را آسان‌خوان نمی‌کنند و به پرسش روشنی پاسخ نمی‌دهند؛ به‌ویژه در نمایشگرهای کوچک.",

@@ -451,19 +451,21 @@
   }
 
   .cv-reading .cv-fonts .cv-reading-main li {
-    @apply block whitespace-normal bg-transparent p-0 text-base font-normal leading-relaxed text-gray-700 dark:text-gray-300;
+    @apply grid whitespace-normal bg-transparent p-0 text-base font-normal leading-relaxed text-gray-700 dark:text-gray-300;
+    grid-template-columns: 1.25em minmax(0, 1fr);
     margin: 0;
-    padding-inline-start: 1.25em;
-    text-indent: -1.25em;
   }
 
   .cv-reading .cv-fonts .cv-reading-main li + li {
     @apply mt-2;
   }
 
-  .cv-reading .cv-fonts .cv-reading-main li .bdot,
+  .cv-reading .cv-fonts .cv-reading-main li .bdot {
+    @apply inline text-start;
+  }
+
   .cv-reading .cv-fonts .cv-reading-main li .btxt {
-    @apply inline;
+    @apply block min-w-0 text-start;
   }
 
   .cv-reading .cv-fonts .cv-reading-main .role-head {

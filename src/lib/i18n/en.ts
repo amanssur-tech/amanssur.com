@@ -41,7 +41,6 @@ export default {
     empty: "No published projects yet. Check back soon.",
     detail: {
       label: "Case Study",
-      features: "Highlights",
       tech: "Tech Stack",
       live: "Launch live demo",
       repo: "View source on GitHub",
@@ -51,9 +50,9 @@ export default {
       role: "Role",
       solution: "Solution",
       outcome: "Outcome",
-      related: "Related work",
-      relatedProjects: "More projects",
-      relatedArticles: "Related article",
+      related: "Explore more",
+      relatedProjects: "Projects",
+      relatedArticles: "Articles",
     },
   },
   articles: {

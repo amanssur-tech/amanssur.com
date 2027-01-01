@@ -72,6 +72,9 @@ const metaByLang = Object.fromEntries(
 const activeMeta = metaByLang[lang];
 const title = metaTitle ?? activeMeta.title;
 const description = metaDescription ?? activeMeta.description;
+const titlesByLang = Object.fromEntries(
+  LANGUAGE_CODES.map((code) => [code, code === lang ? title : metaByLang[code].title]),
+) as Record<Lang, string>;
 const usesCvSheet = page === 'cv' || page.startsWith('test');
 // Link previews always get the JPEG twin, never the WebP: og:image is decoded by
 // whatever the crawler is, and several of them still refuse WebP. An image with
@@ -166,7 +169,7 @@ const htmlDir = LOCALE_DIR[lang];
     <StructuredData
       lang={lang}
       page={page}
-      title={title}
+      titles={titlesByLang}
       pathname={Astro.url.pathname}
       projects={projects}
       projectEntry={projectEntry}
@@ -181,6 +184,7 @@ const htmlDir = LOCALE_DIR[lang];
   </head>
   <body class={`${page}`}>
     <a
+      id="skip-to-content"
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[100] focus:rounded-xl focus:border focus:border-black/10 focus:bg-white focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-gray-900 focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-blue-600 dark:focus:border-white/20 dark:focus:bg-zinc-900 dark:focus:text-white"
       >{skipLabel}</a

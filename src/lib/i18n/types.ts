@@ -34,7 +34,6 @@ export type TranslationSchema = {
     empty: string;
     detail: {
       label: string;
-      features: string;
       tech: string;
       live: string;
       repo: string;

@@ -23,13 +23,22 @@
   let readingView = false;
 
   if (typeof window !== 'undefined') {
-    const saved = localStorage.getItem('cv:showPhoto');
-    if (saved) showPhoto = saved === '1';
+    try {
+      showPhoto = localStorage.getItem('cv:showPhoto') === '1';
+    } catch {
+      // Blocked storage must not stop the CV island from hydrating; the page
+      // falls back to the default photo setting for this visit.
+    }
   }
   function togglePhoto() {
     showPhoto = !showPhoto;
     if (typeof window !== 'undefined') {
-      localStorage.setItem('cv:showPhoto', showPhoto ? '1' : '0');
+      try {
+        localStorage.setItem('cv:showPhoto', showPhoto ? '1' : '0');
+      } catch {
+        // A quota or blocked write only loses persistence; the current view
+        // still reflects the toggle and the CV/PDF controls remain usable.
+      }
     }
   }
   function toggleReadingView() {

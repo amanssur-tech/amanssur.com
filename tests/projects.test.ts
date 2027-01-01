@@ -94,7 +94,12 @@ test("projectEntriesFor returns every localized entry for one slug", () => {
 test("every project copy has an executive summary and valid related slugs", () => {
   for (const [slug, meta] of Object.entries(projectMeta)) {
     for (const locale of ["en", "de", "fa-AF"] as const) {
-      const summary = meta.copy[locale].summary;
+      const copy = meta.copy[locale];
+      assert.ok(
+        copy.relatedDescription.trim(),
+        `${slug}/${locale} related description`,
+      );
+      const summary = copy.summary;
       assert.ok(summary.challenge.trim(), `${slug}/${locale} challenge`);
       assert.ok(summary.role.trim(), `${slug}/${locale} role`);
       assert.ok(summary.solution.trim(), `${slug}/${locale} solution`);

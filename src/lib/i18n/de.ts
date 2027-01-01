@@ -42,7 +42,6 @@ export default {
     empty: "Noch keine veröffentlichten Projekte. Schau bald wieder vorbei.",
     detail: {
       label: "Fallstudie",
-      features: "Highlights",
       tech: "Tech-Stack",
       live: "Live-Demo öffnen",
       repo: "Quellcode auf GitHub",
@@ -52,9 +51,9 @@ export default {
       role: "Rolle",
       solution: "Lösung",
       outcome: "Ergebnis",
-      related: "Weitere Arbeiten",
-      relatedProjects: "Weitere Projekte",
-      relatedArticles: "Weiterführender Artikel",
+      related: "Mehr entdecken",
+      relatedProjects: "Projekte",
+      relatedArticles: "Artikel",
     },
   },
   articles: {

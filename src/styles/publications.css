@@ -98,6 +98,12 @@
     @apply max-w-[560px] mx-auto my-7;
   }
 
+  /* Project architecture diagrams carry more detail than article figures and
+     can use most of the case-study column; article diagrams keep 560px. */
+  body.projectdetail .prose figure.diagram {
+    @apply max-w-[720px];
+  }
+
   .prose figure.diagram img {
     @apply m-0;
   }

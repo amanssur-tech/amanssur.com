@@ -83,7 +83,7 @@ _Die Erinnerung geht zuerst raus, der Eintrag entsteht erst, wenn Slack sie ange
 
 Der Eintrag entsteht nach dem Versand, nicht gleichzeitig. Scheitert Slack, bleibt `last_follow_up_at` unverändert, `follow_up_count` wird nicht erhöht, und der nächste Lauf versucht es erneut. Sonst zählt die Tabelle eine Erinnerung, die nie ankam.
 
-Die Wartezeit kam später. Die erste Version lief stündlich und schickte für jeden passenden Vorgang eine Erinnerung: 46 Erinnerungen für einen einzigen Vorgang in nicht einmal zwei Tagen. Eine Erinnerung, die ständig kommt, ist so gut wie keine.
+Die Wartezeit kam später: Der Nachfass-Lauf wartet jetzt 24 Stunden zwischen zwei Erinnerungen für einen Vorgang. Die erste Version lief stündlich und schickte für jeden passenden Vorgang eine Erinnerung: 46 Erinnerungen für einen einzigen Vorgang in nicht einmal zwei Tagen. Eine Erinnerung, die ständig kommt, ist so gut wie keine.
 
 ## Entscheidungen und Kompromisse
 
@@ -103,6 +103,6 @@ Die Wartezeit kam später. Die erste Version lief stündlich und schickte für j
 
 **Betrieb.** Status aus Slack zurückschreiben, damit ein Vorgang dort geschlossen wird, wo das Gespräch läuft. Prüfung der Formulardaten vor der Einordnung. Und eine Überwachung des Workflows, damit ein abgelaufener Zugang am selben Tag auffällt.
 
-## Was es nicht ist
+## Projektumfang
 
-Kein Produkt für Vorgangsverwaltung, und nicht im Echtbetrieb. Es läuft auf meinem Rechner gegen eine geteilte Tabelle, mit erfundenen Anfragen — eine funktionierende Demo des Ablaufs, klein genug, um sie vollständig zu erklären.
+Dieses Projekt ist eine funktionierende Demonstration mit erfundenen Daten in einer geteilten Google-Tabelle. Sie läuft lokal, ist nicht im Echtbetrieb eingesetzt und kein Produkt zur Vorgangsverwaltung. Ich habe sie gebaut, um den vollständigen Ablauf vom Eingang über die Zuweisung bis zum Nachfassen in einer kleinen, reproduzierbaren Umgebung zu zeigen, in der sich jede Entscheidung erklären lässt.

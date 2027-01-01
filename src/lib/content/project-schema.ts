@@ -12,7 +12,7 @@ const Summary = z.object({
 const Copy = z.object({
   title: z.string(),
   description: z.string(),
-  features: z.array(z.string()),
+  relatedDescription: z.string().min(1),
   summary: Summary,
 });
 

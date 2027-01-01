@@ -83,7 +83,7 @@ _The reminder goes out first, and the record is written only once Slack has acce
 
 The record is written after the send, not with it. If Slack fails, nothing is written to `last_follow_up_at` or `follow_up_count`, and the next sweep tries again. Writing both at once would count a reminder that never arrived.
 
-The cooldown came later. The first version ran hourly and fired on every qualifying case: 46 reminders against one case in under two days. A reminder that fires constantly is the same as no reminder.
+The cooldown came later: the sweep now waits 24 hours between reminders for a case. The first version ran hourly and fired on every qualifying case: 46 reminders against one case in under two days. A reminder that fires constantly is the same as no reminder.
 
 ## Decisions and tradeoffs
 
@@ -103,6 +103,6 @@ The cooldown came later. The first version ran hourly and fired on every qualify
 
 **Operations.** Status sync from Slack, so closing a case happens where the conversation is. Validation on the form payload before the classifier. Alerting on the workflow itself, so a dead credential gets noticed that day.
 
-## What it is not
+## Project scope
 
-Not a case management product, and not running in production. It runs on my machine against a shared sheet with fictional data — a working demo of the loop, small enough to explain in full.
+This project is a working demonstration built with fictional data in a shared Google Sheet. It runs locally, is not deployed to production, and is not a case-management product. I built it to show the complete intake, routing and follow-up loop in a small, reproducible environment where every decision can be explained.

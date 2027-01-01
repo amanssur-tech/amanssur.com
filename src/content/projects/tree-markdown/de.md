@@ -41,9 +41,9 @@ _Derselbe Block nach `tmd --to pdf`. Die Pfeile sind hier Dekoration, weil sich 
 
 **Der Parser doppelt in der VS-Code-Erweiterung.** Die Erweiterung läuft in einem WebView ohne Modulsystem und ohne Zugriff auf das installierte Paket, also trägt sie ihre eigene Kopie in einem Browser-Skript mit. Zwei Implementierungen, die synchron bleiben müssen — ein echter Preis, einmal gezahlt.
 
-## Was es nicht ist
+## Projektumfang
 
-Keine Datei-Explorer-Komponente. Es liest kein Dateisystem, weiß nicht, was eine Datei ist, und hat keine Icons oder Farben nach Dateityp. Die Tests decken den Parser ab — sieben Fälle rund um Verbindungszeichen, Einrückung und die Datei-oder-Ordner-Heuristik —, für die visuelle Ausgabe der Renderer gibt es keinen Test.
+Dies ist ein Parser- und Renderer-Toolkit, keine Datei-Explorer-Komponente. Es arbeitet nur mit dem Baumtext, der in einem Dokument steht: Es liest kein Dateisystem, weiß nicht, was eine Datei ist, und vergibt keine Icons oder Farben nach Dateityp. Die Tests decken den Parser ab — sieben Fälle rund um Verbindungszeichen, Einrückung und die Datei-oder-Ordner-Heuristik —; die visuelle Ausgabe der Renderer wird nicht getestet.
 
 ## Links
 

@@ -10,7 +10,7 @@ A growing collection of case studies. Each is a self-contained page with its own
 
 The current set runs from a bar chart comparing counts across cities to a parallel coordinates plot of five air-quality measures: line charts over time, a randomised bar chart that redraws every three seconds, a three-panel view of sales by time of day, and a dumbbell chart that toggles to a bubble scatterplot. One study pairs a misleading chart with its corrected version, because knowing why a chart lies is part of knowing how to draw one.
 
-Every page carries the same shell: English and German, light and dark.
+Every page carries the same shell: English and German, light and dark, with the chosen language kept in a cookie via i18next and layouts responsive from 390 pixels up.
 
 <a href="/images/projects/viz-dashboard/case-studies.webp"><img src="/images/projects/viz-dashboard/case-studies.webp" alt="The case study library: a grid of cards, each with a different chart preview, a description and tags" /></a>
 
@@ -36,6 +36,6 @@ Underneath sit nine renderers in `src/charts`, each a plain function that takes 
 
 **One route per study instead of one long page.** One page would have been faster to build and easier to share. Separate routes keep each chart on its own, so a heavy one can't drag the others down.
 
-## What it is not
+## Project scope
 
-Not a BI product. No auth, no persistence, no live data, no server. The tests are two Playwright smoke tests: the dashboard loads, the index is reachable. That catches a broken deploy and comes nowhere near calling the charts tested.
+This dashboard is a demonstration of data-visualization approaches, not a BI product. It has no authentication, no persistence, no live data and no server. Two Playwright smoke tests check that the dashboard loads and the case-study index is reachable; they catch a broken deploy but do not test the charts themselves.

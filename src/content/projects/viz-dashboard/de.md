@@ -10,7 +10,7 @@ Eine wachsende Sammlung von Fallstudien. Jede ist eine eigenständige Seite mit 
 
 Die aktuelle Auswahl reicht vom Balkendiagramm über Städte bis zum Parallelkoordinaten-Diagramm mit fünf Luftschadstoffen: Liniendiagramme über die Zeit, ein randomisiertes Balkendiagramm, das sich alle drei Sekunden neu zeichnet, eine Drei-Panel-Ansicht der Verkäufe nach Tageszeit und ein Dumbbell-Diagramm, das auf einen Bubble-Scatterplot umschaltet. Eine Fallstudie stellt bewusst ein irreführendes Diagramm neben die korrigierte Fassung: Wer weiß, warum ein Diagramm lügt, weiß auch, wie man eines zeichnet, das nicht lügt.
 
-Jede Seite trägt dieselbe Hülle: Deutsch und Englisch, hell und dunkel.
+Jede Seite trägt dieselbe Hülle: Deutsch und Englisch, hell und dunkel; die gewählte Sprache bleibt über i18next im Cookie, und die Layouts sind ab 390 Pixeln responsiv.
 
 <a href="/images/projects/viz-dashboard/case-studies.webp"><img src="/images/projects/viz-dashboard/case-studies.webp" alt="Die Bibliothek der Fallstudien: ein Raster aus Karten, jede mit einer anderen Diagrammvorschau, Beschreibung und Schlagwörtern" /></a>
 
@@ -36,6 +36,6 @@ Darunter liegen neun Renderer in `src/charts`, jeder eine schlichte Funktion, di
 
 **Eine Route pro Fallstudie statt einer langen Seite.** Eine einzige Seite wäre schneller gebaut und leichter zu teilen gewesen. Getrennte Routen halten jedes Diagramm für sich, sodass ein schweres die anderen nicht mitzieht.
 
-## Was es nicht ist
+## Projektumfang
 
-Kein BI-Produkt. Keine Anmeldung, keine Persistenz, keine Live-Daten, kein Server. Die Tests sind zwei Playwright-Smoke-Tests: Das Dashboard lädt, die Übersicht ist erreichbar. Das fängt ein kaputtes Deployment ab und ist weit davon entfernt, die Diagramme als getestet zu bezeichnen.
+Dieses Dashboard ist eine Demonstration verschiedener Datenvisualisierungs-Ansätze, kein BI-Produkt. Es hat keine Anmeldung, keine Persistenz, keine Live-Daten und keinen Server. Zwei Playwright-Smoke-Tests prüfen, ob das Dashboard lädt und die Übersicht der Fallstudien erreichbar ist; sie fangen ein kaputtes Deployment ab, testen aber nicht die Diagramme selbst.

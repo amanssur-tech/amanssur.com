@@ -234,6 +234,121 @@ test("skip link is the first focusable control and moves focus to main content",
   expect(blurredBox?.width ?? 0).toBeLessThanOrEqual(2);
 });
 
+test("skip link lands clear of the sticky nav before CV controls receive focus", async ({
+  page,
+}) => {
+  await page.goto("/cv");
+  await page.keyboard.press("Tab");
+  const skip = page.locator('body > a[href="#main-content"]');
+  await expect(skip).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#main-content")).toBeFocused();
+  await page.keyboard.press("Tab");
+
+  const active = page.locator(":focus");
+  await expect(active).toContainText("Include Photo");
+  const geometry = await page.evaluate(() => {
+    const nav = document.querySelector("nav.sticky")?.getBoundingClientRect();
+    const focused = document.activeElement;
+    const rect = focused?.getBoundingClientRect();
+    const hit = rect
+      ? document.elementFromPoint(
+          rect.left + rect.width / 2,
+          rect.top + rect.height / 2,
+        )
+      : null;
+    return {
+      navBottom: nav?.bottom ?? 0,
+      top: rect?.top ?? 0,
+      visible:
+        hit !== null &&
+        focused !== null &&
+        (hit === focused || focused.contains(hit)),
+    };
+  });
+  expect(geometry.top).toBeGreaterThanOrEqual(geometry.navBottom + 1);
+  expect(geometry.visible).toBe(true);
+});
+
+test("mobile CV reading view lines align for bullets in every direction", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  const measure = () =>
+    page.evaluate(() => {
+      const text = document.querySelector(
+        "#cv-reading-view .cv-reading-main li .btxt",
+      )?.firstChild;
+      if (!text) return null;
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const lines = new Map<number, { left: number; right: number }>();
+      for (const rect of [...range.getClientRects()]) {
+        if (rect.width <= 0 || rect.height <= 0) continue;
+        const key = Math.round(rect.top);
+        const line = lines.get(key);
+        if (line) {
+          line.left = Math.min(line.left, rect.left);
+          line.right = Math.max(line.right, rect.right);
+        } else {
+          lines.set(key, { left: rect.left, right: rect.right });
+        }
+      }
+      return [...lines.entries()]
+        .sort(([a], [b]) => a - b)
+        .map(([, line]) => line);
+    });
+
+  for (const lang of ["en", "de", "fa-AF"] as const) {
+    if (lang !== "en") {
+      await page
+        .context()
+        .addCookies([
+          { name: "lang", value: lang, url: new URL(page.url()).origin },
+        ]);
+    }
+    await page.goto("/cv");
+    await page.locator("[data-cv-reading-toggle]").click();
+    await expect(page.locator("#cv-reading-view")).toBeVisible();
+    const lines = await measure();
+    expect(lines, lang).not.toBeNull();
+    expect(lines!.length, lang).toBeGreaterThan(1);
+
+    const edge = lang === "fa-AF" ? "right" : "left";
+    const first = lines![0]!;
+    const offsets = lines!
+      .slice(1)
+      .map((line) => Math.abs(line[edge] - first[edge]));
+    expect(Math.max(...offsets), lang).toBeLessThan(1);
+  }
+});
+
+test("skip link follows in-place locale switching without reloading", async ({
+  page,
+}) => {
+  for (const route of [
+    "/",
+    "/cv",
+    "/projects/case-intake-automation",
+    "/legal",
+  ]) {
+    await page.goto(route);
+    const skip = page.locator('body > a[href="#main-content"]');
+    await selectLanguage(page, "en");
+    await expect(skip).toHaveText("Skip to main content");
+    await selectLanguage(page, "de");
+    await expect(skip).toHaveText("Zum Hauptinhalt springen");
+    await selectLanguage(page, "fa-AF");
+    await expect(skip).toHaveText("رفتن به محتوای اصلی");
+    await selectLanguage(page, "en");
+    await expect(skip).toHaveText("Skip to main content");
+    await skip.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#main-content")).toBeFocused();
+  }
+});
+
 test("mobile CV reading view is optional and keeps the A4 sheet as default", async ({
   page,
 }) => {
@@ -408,13 +523,18 @@ test("in-place language switches refresh title, description and social metadata"
   ).toBe(navigationCount);
 });
 
-test("project detail shows executive summary, architecture diagram and related work", async ({
+test("project detail shows hero, executive summary, diagram and related work", async ({
   page,
 }) => {
   await page.goto("/projects/case-intake-automation");
   await expect(page.locator("#executive-summary-heading")).toHaveText(
     "Executive summary",
   );
+  await expect(page.locator("main")).not.toContainText("Highlights");
+  await expect(
+    page.getByRole("heading", { name: "Project scope" }),
+  ).toBeVisible();
+
   const summary = page.locator(
     'section[aria-labelledby="executive-summary-heading"]',
   );
@@ -423,6 +543,21 @@ test("project detail shows executive summary, architecture diagram and related w
   await expect(summary).toContainText("Solution");
   await expect(summary).toContainText("Outcome");
   await expect(summary).toContainText("about three seconds");
+  await expect(summary.getByText("Tech Stack", { exact: true })).toBeVisible();
+  await expect(summary.getByText("n8n", { exact: true })).toBeVisible();
+
+  const hero = page.locator(
+    'img[alt="Case Intake and Routing Automation hero"]',
+  );
+  await expect
+    .poll(() => hero.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
+  const heroBox = await hero.boundingBox();
+  const summaryBox = await summary.boundingBox();
+  expect(heroBox).not.toBeNull();
+  expect(summaryBox).not.toBeNull();
+  expect(heroBox!.y).toBeLessThan(summaryBox!.y);
+  expect(heroBox!.width).toBeGreaterThan(700);
 
   const diagram = page.locator("article.prose figure.diagram img").first();
   await expect(diagram).toHaveAttribute(
@@ -435,12 +570,27 @@ test("project detail shows executive summary, architecture diagram and related w
       diagram.evaluate((image: HTMLImageElement) => image.naturalWidth),
     )
     .toBeGreaterThan(0);
+  const diagramBox = await diagram.boundingBox();
+  expect(diagramBox?.width).toBeGreaterThan(650);
+  expect(diagramBox?.width).toBeLessThanOrEqual(720);
 
   const related = page.locator('aside[aria-labelledby="related-work-heading"]');
   await expect(related).toBeVisible();
+  await expect(page.locator("#related-work-heading")).toHaveText(
+    "Explore more",
+  );
+  await expect(
+    related.getByRole("heading", { name: "Projects" }),
+  ).toBeVisible();
+  await expect(
+    related.getByRole("heading", { name: "Articles" }),
+  ).toBeVisible();
   await expect(
     related.locator('a[href="/projects/tree-markdown"]'),
-  ).toBeVisible();
+  ).toContainText("Converts fragile Markdown directory trees");
+  await expect(
+    related.locator('a[href="/projects/tree-markdown"] svg'),
+  ).toHaveCount(1);
   await expect(
     related.locator('a[href="/projects/viz-dashboard"]'),
   ).toBeVisible();
@@ -453,13 +603,24 @@ test("project detail shows executive summary, architecture diagram and related w
     "Kurzüberblick",
   );
   await expect(page.locator("#related-work-heading")).toHaveText(
-    "Weitere Arbeiten",
+    "Mehr entdecken",
   );
   await expect(
     related.locator('a[href="/projects/tree-markdown"]'),
-  ).toContainText("Verwandelt zerbrechliche");
+  ).toContainText("Verwandelt fragile");
 
   await page.goto("/projects/tree-markdown");
+  const treeSummary = page.locator(
+    'section[aria-labelledby="executive-summary-heading"]',
+  );
+  const live = page.locator('a[href*="marketplace.visualstudio.com"]').first();
+  const treeSummaryBox = await treeSummary.boundingBox();
+  const liveBox = await live.boundingBox();
+  expect(treeSummaryBox).not.toBeNull();
+  expect(liveBox).not.toBeNull();
+  expect(liveBox!.y).toBeGreaterThan(
+    treeSummaryBox!.y + treeSummaryBox!.height - 1,
+  );
   await expect(
     page.locator("article.prose figure.diagram img"),
   ).toHaveAttribute("src", "/images/projects/tree-markdown/architecture.svg");

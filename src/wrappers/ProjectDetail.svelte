@@ -23,13 +23,14 @@
 
   $: title = entryMeta ? entryMeta.copy[$lang].title : '';
   $: description = entryMeta ? entryMeta.copy[$lang].description : '';
-  $: features = entryMeta ? entryMeta.copy[$lang].features : [];
   $: summary = entryMeta ? entryMeta.copy[$lang].summary : null;
   $: relatedProjects = relatedProjectSlugs.flatMap((relatedSlug) => {
     const meta = getProjectMeta(relatedSlug);
     if (!meta?.published) return [];
     const copy = meta.copy[$lang];
-    return [{ slug: relatedSlug, title: copy.title, description: copy.description }];
+    return [
+      { slug: relatedSlug, title: copy.title, description: copy.relatedDescription },
+    ];
   });
   $: tech = entryMeta?.tech ?? [];
   $: bodyHtml = bodyHtmlByLang[$lang] || bodyHtmlByLang.en;
@@ -67,9 +68,31 @@
         <h1 class="mt-4 text-4xl font-bold text-gray-900 dark:text-white">{title}</h1>
         <p class="mt-4 text-lg text-gray-700 dark:text-gray-200 hyphens-none">{description}</p>
 
+        <div
+          class="mt-8 overflow-hidden rounded-3xl border border-black/10 bg-slate-100 shadow-inner shadow-black/5 dark:border-white/10 dark:bg-zinc-800/70"
+        >
+          <picture>
+            <source
+              srcset={srcsetFor(lightImage.webp) ?? lightImage.webp}
+              sizes={SIZES.projectHero}
+              type="image/webp"
+            />
+            <img
+              src={lightImage.jpg}
+              alt={`${title} ${ui.heroImage}`}
+              width={heroDims?.width}
+              height={heroDims?.height}
+              loading="lazy"
+              decoding="async"
+              sizes={SIZES.projectHero}
+              class="w-full object-cover"
+            />
+          </picture>
+        </div>
+
         {#if summary}
           <section
-            class="mt-6 rounded-2xl border border-black/10 bg-slate-50/80 p-5 dark:border-white/10 dark:bg-zinc-800/50"
+            class="mt-6 rounded-2xl border border-black/10 bg-slate-50/80 p-5 dark:border-white/10 dark:bg-zinc-800/50 sm:p-6"
             aria-labelledby="executive-summary-heading"
           >
             <h2
@@ -96,49 +119,12 @@
                 <dd class="mt-1 text-sm leading-relaxed text-gray-700 dark:text-gray-300 hyphens-none">{summary.outcome}</dd>
               </div>
             </dl>
-          </section>
-        {/if}
-
-        <div class="mt-10 grid gap-8 lg:grid-cols-[2fr,1fr]">
-          <div>
-            <div class="overflow-hidden rounded-3xl border border-black/10 bg-slate-100 shadow-inner shadow-black/5 dark:border-white/10 dark:bg-zinc-800/70">
-              <picture>
-                <source
-                  srcset={srcsetFor(lightImage.webp) ?? lightImage.webp}
-                  sizes={SIZES.projectHero}
-                  type="image/webp"
-                />
-                <img
-                  src={lightImage.jpg}
-                  alt={`${title} ${ui.heroImage}`}
-                  width={heroDims?.width}
-                  height={heroDims?.height}
-                  loading="lazy"
-                  decoding="async"
-                  sizes={SIZES.projectHero}
-                  class="w-full object-cover"
-                />
-              </picture>
-            </div>
-          </div>
-          <div class="space-y-6 rounded-3xl border border-black/5 bg-white/80 p-6 shadow-lg dark:border-white/10 dark:bg-zinc-900/80">
-            {#if features.length}
-              <div>
-                <p class="text-xs font-semibold uppercase tracking-[0.3em] text-gray-500 dark:text-gray-400">{workCopy.detail.features}</p>
-                <ul class="mt-3 space-y-2 text-gray-700 dark:text-gray-200">
-                  {#each features as item}
-                    <li class="flex gap-2 text-sm">
-                      <span aria-hidden="true">•</span>
-                      <span>{item}</span>
-                    </li>
-                  {/each}
-                </ul>
-              </div>
-            {/if}
 
             {#if tech.length}
-              <div>
-                <p class="text-xs font-semibold uppercase tracking-[0.3em] text-gray-500 dark:text-gray-400">{workCopy.detail.tech}</p>
+              <div class="mt-6 border-t border-black/10 pt-5 dark:border-white/10">
+                <p class="text-xs font-semibold uppercase tracking-[0.3em] text-gray-500 dark:text-gray-400">
+                  {workCopy.detail.tech}
+                </p>
                 <div class="mt-3 flex flex-wrap gap-2">
                   {#each tech as stack}
                     <span class="rounded-full border border-black/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-gray-700 dark:border-white/20 dark:text-gray-100">
@@ -148,31 +134,33 @@
                 </div>
               </div>
             {/if}
+          </section>
+        {/if}
 
-            <div class="flex flex-col gap-3">
-              {#if entryMeta && !entryMeta.hideLiveUrl}
-                <a
-                  href={entryMeta.liveUrl}
-                  target="_blank"
-                  rel="noopener"
-                  class="inline-flex items-center justify-center gap-2 rounded-2xl bg-black px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-black/90 dark:bg-white dark:text-black dark:shadow-white/20"
-                >
-                  {entryMeta.liveLabel?.[$lang] ?? workCopy.detail.live}
-                </a>
-              {/if}
-              {#if entryMeta && !entryMeta.hideRepoUrl}
-                <a
-                  href={entryMeta.repoUrl}
-                  target="_blank"
-                  rel="noopener"
-                  class="inline-flex items-center justify-center gap-2 rounded-2xl border border-black/10 px-4 py-3 text-sm font-semibold text-gray-900 transition hover:-translate-y-0.5 hover:bg-gray-50 dark:border-white/20 dark:text-white dark:hover:bg-white/10"
-                >
-                  {workCopy.detail.repo}
-                </a>
-              {/if}
-            </div>
+        {#if entryMeta && (!entryMeta.hideLiveUrl || !entryMeta.hideRepoUrl)}
+          <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+            {#if !entryMeta.hideLiveUrl}
+              <a
+                href={entryMeta.liveUrl}
+                target="_blank"
+                rel="noopener"
+                class="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-black px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-black/90 dark:bg-white dark:text-black dark:shadow-white/20"
+              >
+                {entryMeta.liveLabel?.[$lang] ?? workCopy.detail.live}
+              </a>
+            {/if}
+            {#if !entryMeta.hideRepoUrl}
+              <a
+                href={entryMeta.repoUrl}
+                target="_blank"
+                rel="noopener"
+                class="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border border-black/10 px-4 py-3 text-sm font-semibold text-gray-900 transition hover:-translate-y-0.5 hover:bg-gray-50 dark:border-white/20 dark:text-white dark:hover:bg-white/10"
+              >
+                {workCopy.detail.repo}
+              </a>
+            {/if}
           </div>
-        </div>
+        {/if}
       </div>
 
       {#if bodyHtml}
@@ -198,12 +186,20 @@
               {#each relatedProjects as item (item.slug)}
                 <a
                   href={`/projects/${item.slug}`}
-                  class="group block rounded-2xl border border-black/10 bg-white/80 p-5 text-start transition hover:-translate-y-0.5 hover:shadow-lg dark:border-white/10 dark:bg-zinc-900/80"
+                  class="group relative block rounded-2xl border border-black/10 bg-white/80 p-5 pe-12 text-start transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900 dark:border-white/10 dark:bg-zinc-900/80 dark:focus-visible:outline-white"
                 >
+                  <span
+                    aria-hidden="true"
+                    class="pointer-events-none absolute end-5 top-5 text-gray-500 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-gray-900 motion-reduce:transition-none dark:text-gray-400 dark:group-hover:text-white rtl:group-hover:-translate-x-0.5 rtl:-scale-x-100"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                  </span>
                   <span class="block text-lg font-semibold text-gray-900 group-hover:underline dark:text-white">
                     {item.title}
                   </span>
-                  <span class="mt-2 block line-clamp-3 text-sm leading-relaxed text-gray-600 dark:text-gray-300 hyphens-none">
+                  <span class="mt-2 block line-clamp-2 text-sm leading-relaxed text-gray-600 dark:text-gray-300 hyphens-none">
                     {item.description}
                   </span>
                 </a>
@@ -219,8 +215,16 @@
               {#each relatedArticles as article (article.slug)}
                 <a
                   href={`/articles/${article.slug}`}
-                  class="group block rounded-2xl border border-black/10 bg-white/80 p-5 text-start transition hover:-translate-y-0.5 hover:shadow-lg dark:border-white/10 dark:bg-zinc-900/80"
+                  class="group relative block rounded-2xl border border-black/10 bg-white/80 p-5 pe-12 text-start transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900 dark:border-white/10 dark:bg-zinc-900/80 dark:focus-visible:outline-white"
                 >
+                  <span
+                    aria-hidden="true"
+                    class="pointer-events-none absolute end-5 top-5 text-gray-500 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-gray-900 motion-reduce:transition-none dark:text-gray-400 dark:group-hover:text-white rtl:group-hover:-translate-x-0.5 rtl:-scale-x-100"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                  </span>
                   <span
                     class="block text-lg font-semibold text-gray-900 group-hover:underline dark:text-white"
                     dir="auto"
@@ -229,7 +233,7 @@
                     {article.title}
                   </span>
                   <span
-                    class="mt-2 block line-clamp-3 text-sm leading-relaxed text-gray-600 dark:text-gray-300 hyphens-none"
+                    class="mt-2 block line-clamp-2 text-sm leading-relaxed text-gray-600 dark:text-gray-300 hyphens-none"
                     dir="auto"
                     lang={article.lang}
                   >
